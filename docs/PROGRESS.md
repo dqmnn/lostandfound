@@ -38,8 +38,8 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## 2. Backend core (Sonnet)
 
-- [ ] `rules.ts` and `GET /meta`
-- [ ] Models, reference counter, indexes
+- [x] `rules.ts` and `GET /meta`
+- [x] Models, reference counter, indexes
 - [ ] Auth, roles, desk access, demo sign-in, error codes, rate limits, serializers
 - [ ] Reports: found, lost, edit, withdraw, close
 - [ ] Public feed with search, filters and paging

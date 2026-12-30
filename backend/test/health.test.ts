@@ -1,10 +1,10 @@
 import mongoose from 'mongoose'
 import request from 'supertest'
 import { describe, expect, it } from 'vitest'
-import { createApp } from '../src/app.ts'
+import { testApp } from './app.ts'
 import { useTestDatabase } from './db.ts'
 
-const app = createApp({ CORS_ORIGINS: ['http://allowed.test'] })
+const app = testApp({ CORS_ORIGINS: ['http://allowed.test'] })
 
 describe('with a database', () => {
   useTestDatabase()

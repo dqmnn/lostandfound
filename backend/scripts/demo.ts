@@ -1,5 +1,6 @@
 // The API half of `npm run demo`: a temporary database, seed data and the server.
-// It always uses its own database, whatever MONGO_URI says.
+// It always uses its own database, whatever MONGO_URI says, in demo mode with a new secret.
+import { randomBytes } from 'node:crypto'
 import { loadEnv } from '../src/config/env.ts'
 import { seedDemoData } from '../src/seed.ts'
 import { startServer } from '../src/server.ts'
@@ -12,6 +13,8 @@ async function start() {
     MONGO_URI: replSet.getUri('lostandfound-demo'),
     HOST: '127.0.0.1',
     PORT: process.env.API_PORT ?? '5000',
+    JWT_SECRET: randomBytes(32).toString('hex'),
+    DEMO_MODE: 'true',
   })
   const stopServer = await startServer(env, seedDemoData)
   process.send?.('ready')

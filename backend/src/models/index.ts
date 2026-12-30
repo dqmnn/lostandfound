@@ -1,0 +1,10 @@
+// Importing this registers every model, so that the database can create their indexes.
+export * from './AuditLog.ts'
+export * from './Campus.ts'
+export * from './Claim.ts'
+export * from './Counter.ts'
+export * from './Desk.ts'
+export * from './Item.ts'
+export * from './Notification.ts'
+export * from './Transaction.ts'
+export * from './User.ts'

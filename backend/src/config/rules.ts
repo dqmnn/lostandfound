@@ -1,0 +1,101 @@
+// Every limit, amount, category and time period in the app. Nothing else may hard-code one.
+
+export const categories = {
+  electronics: { minReward: 500 },
+  light_electronics: { minReward: 200 },
+  accessories: { minReward: 150 },
+  id_card: { minReward: 100 },
+  clothing: { minReward: 100 },
+  books: { minReward: 100 },
+  stationery: { minReward: 50 },
+  other: { minReward: 50 },
+} as const
+
+export type Category = keyof typeof categories
+export const categoryKeys = Object.keys(categories) as [Category, ...Category[]]
+
+export const locationKeys = [
+  'main_library',
+  'science_block',
+  'cafeteria',
+  'sports_complex',
+  'admin_block',
+  'lecture_hall',
+  'student_centre',
+  'parking_lot',
+  'other',
+] as const
+
+export type LocationKey = (typeof locationKeys)[number]
+
+export const money = {
+  currency: 'KES',
+  /** The finder's part of the reward, rounded down. The desk gets the rest. */
+  finderSharePercent: 80,
+  maxReward: 100_000,
+}
+
+export const claims = {
+  maxOpenPerPerson: 3,
+}
+
+export const time = {
+  /** Campus time (Nairobi), used to tell what "today" is. */
+  utcOffsetHours: 3,
+  reportExpiryHours: 48,
+  approvalExpiryHours: 48,
+  collectionFlagDays: 14,
+  disposalAfterDays: 90,
+}
+
+export const pickup = {
+  codeDigits: 6,
+  maxTries: 5,
+}
+
+export const photos = {
+  maxDimension: 1600,
+  maxBytes: 2 * 1024 * 1024,
+  types: ['image/jpeg', 'image/png', 'image/webp'],
+}
+
+export const text = {
+  nameMax: 80,
+  emailMax: 254,
+  phoneMax: 20,
+  titleMax: 80,
+  descriptionMax: 500,
+  detailMax: 500,
+  spotMax: 120,
+  reasonMax: 300,
+  searchMax: 80,
+}
+
+export const lists = {
+  pageSize: 20,
+}
+
+export const auth = {
+  passwordMin: 8,
+  /** bcrypt ignores everything after 72 bytes. */
+  passwordMaxBytes: 72,
+  bcryptCost: 12,
+  tokenDays: 7,
+  jwtSecretMin: 32,
+}
+
+const minute = 60_000
+
+export const rateLimits = {
+  /** Failed sign-ins only, per address. */
+  signIn: { limit: 10, windowMs: 15 * minute },
+  register: { limit: 10, windowMs: 60 * minute },
+  demoSignIn: { limit: 60, windowMs: 15 * minute },
+  /** Per signed-in person. */
+  claim: { limit: 20, windowMs: 60 * minute },
+  /** For the desk hand-over route (stage 3). */
+  pickup: { limit: 20, windowMs: 15 * minute },
+}
+
+/** Item references look like LF-0427. */
+export const reference = { prefix: 'LF', digits: 4 }

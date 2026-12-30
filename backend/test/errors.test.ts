@@ -2,11 +2,11 @@ import express from 'express'
 import request from 'supertest'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { createApp } from '../src/app.ts'
 import { AppError } from '../src/errors.ts'
 import { errorHandler } from '../src/middleware/errorHandler.ts'
+import { testApp } from './app.ts'
 
-const app = createApp({ CORS_ORIGINS: [] })
+const app = testApp()
 
 function throwing(error: unknown) {
   return express()

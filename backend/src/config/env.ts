@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { auth } from './rules.ts'
 
 const schema = z.object({
   MONGO_URI: z.string().regex(/^mongodb(\+srv)?:\/\//),
@@ -8,6 +9,13 @@ const schema = z.object({
     .string()
     .default('http://localhost:5173,http://127.0.0.1:5173')
     .transform((list) => list.split(',').map((origin) => origin.trim()).filter(Boolean)),
+  JWT_SECRET: z.string().min(auth.jwtSecretMin),
+  DEMO_MODE: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+  /** How many proxies in front of the API add to X-Forwarded-For. 0 trusts none. */
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 })
 
 export type Env = z.infer<typeof schema>
