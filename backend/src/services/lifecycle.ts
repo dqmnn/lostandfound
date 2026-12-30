@@ -2,7 +2,7 @@
 // status it expects in the update filter, and writes its audit entry and notifications.
 // Money is moved by the payment provider outside these transactions (services/checkout.ts).
 import { randomInt } from 'node:crypto'
-import type { ClientSession } from 'mongoose'
+import type { ClientSession, Types } from 'mongoose'
 import { claims, pickup, time, type Category, type WaiverReason } from '../config/rules.ts'
 import { transaction } from '../db.ts'
 import { AppError } from '../errors.ts'
@@ -699,5 +699,51 @@ export function disposeItem(user: UserDoc, ref: string, reason: string) {
     )
     await audit(session, 'item_disposed', user, { item: item._id, reason })
     await notify(session, item.reporter ? [item.reporter] : [], 'item_disposed', item._id)
+  })
+}
+
+// Expiry. The job may run twice at once, or find a record that has just changed: the filters
+// make the second change a no-op.
+
+export function expireReport(itemId: Types.ObjectId, now: Date) {
+  return transaction(async (session) => {
+    const item = await Item.findOneAndUpdate(
+      { _id: itemId, type: 'found', status: 'reported', expiresAt: { $lte: now } },
+      { status: 'expired', expiresAt: null },
+      after(session),
+    )
+    if (!item) return
+    await audit(session, 'report_expired', null, { item: item._id })
+    await notify(session, item.reporter ? [item.reporter] : [], 'report_expired', item._id)
+  })
+}
+
+/** An approval nobody paid for: the item is listed again and the held claims can be decided. */
+export function expireApproval(claimId: Types.ObjectId, now: Date) {
+  return transaction(async (session) => {
+    const claim = await Claim.findOneAndUpdate(
+      { _id: claimId, status: 'approved', expiresAt: { $lte: now } },
+      { status: 'expired', expiresAt: null },
+      after(session),
+    )
+    if (!claim) return
+    const item = expectMoved(
+      await Item.findOneAndUpdate(
+        { _id: claim.item, status: 'reserved' },
+        { status: 'at_desk' },
+        after(session),
+      ),
+    )
+    expectMoved(
+      await Transaction.findOneAndUpdate(
+        { claim: claim._id, status: 'awaiting_payment' },
+        { status: 'cancelled' },
+        after(session),
+      ),
+    )
+    await releaseLostReport(session, claim)
+    await audit(session, 'claim_expired', null, { item: item._id, claim: claim._id })
+    const told = [claim.claimant, ...(await deskStaff(session, item.desk!))]
+    await notify(session, told, 'claim_expired', item._id, claim._id)
   })
 }

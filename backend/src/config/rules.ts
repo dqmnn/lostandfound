@@ -53,6 +53,8 @@ export const time = {
   approvalExpiryHours: 48,
   collectionFlagDays: 14,
   disposalAfterDays: 90,
+  /** How often the server looks for what has expired. */
+  jobIntervalMinutes: 5,
 }
 
 export const pickup = {

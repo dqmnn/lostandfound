@@ -63,7 +63,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 - [x] Pickup code, lockout, reissue
 - [x] Waivers and walk-ins
 - [x] Disputes, moving desks, disposal
-- [ ] Expiry job
+- [x] Expiry job
 - [ ] Photos with permission checks
 - [ ] Matching, notifications, audit log
 - [ ] Admin routes: stats, ledger, users, desks

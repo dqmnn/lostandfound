@@ -16,6 +16,8 @@ export const notificationTypes = [
   'dispute_resolved',
   'item_moved',
   'item_disposed',
+  'report_expired',
+  'claim_expired',
 ] as const
 export type NotificationType = (typeof notificationTypes)[number]
 
