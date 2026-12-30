@@ -14,6 +14,7 @@ const schema = new Schema(
     decidedAt: { type: Date, default: null },
     /** When an approval that is not paid expires. */
     expiresAt: { type: Date, default: null },
+    paidAt: { type: Date, default: null },
   },
   { timestamps: true },
 )

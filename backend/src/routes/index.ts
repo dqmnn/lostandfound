@@ -1,7 +1,14 @@
 import { Router } from 'express'
 import { rateLimits } from '../config/rules.ts'
 import type { Env } from '../config/env.ts'
-import { approveClaim, createClaim, rejectClaim, withdrawClaim } from '../controllers/claims.ts'
+import {
+  approveClaim,
+  createClaim,
+  payClaim,
+  refundClaim,
+  rejectClaim,
+  withdrawClaim,
+} from '../controllers/claims.ts'
 import { checkIn, getItemClaims, getQueue } from '../controllers/desk.ts'
 import { getHealth } from '../controllers/health.ts'
 import {
@@ -18,14 +25,19 @@ import { getMeta } from '../controllers/meta.ts'
 import { authenticate, currentUser, requireRole } from '../middleware/auth.ts'
 import { handle, signedIn } from '../middleware/handle.ts'
 import { limiter } from '../middleware/rateLimit.ts'
+import { demoProvider, type PaymentProvider } from '../services/payments.ts'
 import { demoSignIn, login, register } from '../services/accounts.ts'
 import { publicUser } from '../serializers.ts'
 import * as schema from './schemas.ts'
 
-export type RouterConfig = Pick<Env, 'JWT_SECRET' | 'DEMO_MODE'>
+export type RouterConfig = Pick<Env, 'JWT_SECRET' | 'DEMO_MODE'> & {
+  /** Tests pass their own to watch it or to slow it down. */
+  payments?: PaymentProvider
+}
 
 /** Built for each app, so that each counts its rate limits for itself. */
-export function createApiRouter({ JWT_SECRET: secret, DEMO_MODE: demo }: RouterConfig): Router {
+export function createApiRouter(config: RouterConfig): Router {
+  const { JWT_SECRET: secret, DEMO_MODE: demo, payments = demoProvider } = config
   const router = Router()
   const visitor = authenticate(secret)
   const user = [visitor, requireRole()]
@@ -73,6 +85,8 @@ export function createApiRouter({ JWT_SECRET: secret, DEMO_MODE: demo }: RouterC
   )
   router.post('/claims/:id/withdraw', user, handle({}, withdrawClaim))
 
+  router.post('/claims/:id/pay', user, handle({}, payClaim(payments)))
+
   router.get('/me/items', user, handle({ query: schema.pageQuery }, myItems))
   router.get('/me/claims', user, handle({ query: schema.pageQuery }, myClaims))
 
@@ -80,7 +94,8 @@ export function createApiRouter({ JWT_SECRET: secret, DEMO_MODE: demo }: RouterC
   router.post('/desk/items/:ref/check-in', staff, handle({ body: schema.checkInBody }, checkIn))
   router.get('/desk/items/:ref/claims', staff, handle({ query: schema.pageQuery }, getItemClaims))
   router.post('/desk/claims/:id/approve', staff, handle({}, approveClaim))
-  router.post('/desk/claims/:id/reject', staff, handle({ body: schema.rejectBody }, rejectClaim))
+  router.post('/desk/claims/:id/reject', staff, handle({ body: schema.reasonBody }, rejectClaim))
+  router.post('/desk/claims/:id/refund', staff, handle({ body: schema.reasonBody }, refundClaim(payments)))
 
   return router
 }

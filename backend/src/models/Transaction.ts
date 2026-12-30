@@ -13,6 +13,10 @@ const schema = new Schema(
     amount: { type: Number, required: true },
     finderShare: { type: Number, required: true },
     deskShare: { type: Number, required: true },
+    /** What the payment provider calls the payment. */
+    providerRef: { type: String, default: null },
+    /** A release or refund the provider has not confirmed yet. */
+    providerPending: { type: Boolean, default: false },
   },
   { timestamps: true },
 )

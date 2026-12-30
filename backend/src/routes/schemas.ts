@@ -63,7 +63,7 @@ export const claimBody = z.union([
 
 export const checkInBody = z.object({ privateMarks: required(text.detailMax) })
 
-export const rejectBody = z.object({ reason: required(text.reasonMax) })
+export const reasonBody = z.object({ reason: required(text.reasonMax) })
 
 const cursor = optional(text.nameMax)
 

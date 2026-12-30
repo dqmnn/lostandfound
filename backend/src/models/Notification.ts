@@ -6,6 +6,8 @@ export const notificationTypes = [
   'claim_approved',
   'claim_rejected',
   'claim_withdrawn',
+  'claim_paid',
+  'claim_refunded',
 ] as const
 export type NotificationType = (typeof notificationTypes)[number]
 

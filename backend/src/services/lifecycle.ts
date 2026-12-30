@@ -1,31 +1,22 @@
 // The only place where a status changes. Every change happens inside a transaction, names the
 // status it expects in the update filter, and writes its audit entry and notifications.
-// MongoDB may run a transaction again after a conflict: callbacks touch nothing but the database.
-import mongoose, { type ClientSession, type Types } from 'mongoose'
+// Money is moved by the payment provider outside these transactions (services/checkout.ts).
+import type { ClientSession } from 'mongoose'
 import { claims, time } from '../config/rules.ts'
+import { transaction } from '../db.ts'
 import { AppError } from '../errors.ts'
-import { AuditLog } from '../models/AuditLog.ts'
 import { Claim, type ClaimDoc } from '../models/Claim.ts'
 import { nextReference } from '../models/Counter.ts'
 import { Item, type ItemDoc } from '../models/Item.ts'
-import { Notification, type NotificationType } from '../models/Notification.ts'
 import { Transaction } from '../models/Transaction.ts'
 import { User, type UserDoc } from '../models/User.ts'
 import { blockingClaimStatuses, openClaimStatuses, type ItemType } from '../models/statuses.ts'
 import { assertMayDecide, assertOwner, audienceOf } from './access.ts'
 import { splitReward } from './money.ts'
+import { audit, deskStaff, notify } from './records.ts'
 import { foundFields, lostFields, type FoundReport, type LostReport } from './reports.ts'
 
 const hoursFromNow = (hours: number) => new Date(Date.now() + hours * 3_600_000)
-
-async function transaction<T>(work: (session: ClientSession) => Promise<T>): Promise<T> {
-  const session = await mongoose.startSession()
-  try {
-    return await session.withTransaction(() => work(session))
-  } finally {
-    await session.endSession()
-  }
-}
 
 /** Stops the transaction when the record was not in the expected state. */
 function expectMoved<T>(result: T, code = 'INVALID_STATE'): NonNullable<T> {
@@ -34,35 +25,6 @@ function expectMoved<T>(result: T, code = 'INVALID_STATE'): NonNullable<T> {
 }
 
 const after = (session: ClientSession) => ({ session, returnDocument: 'after' as const })
-
-async function audit(
-  session: ClientSession,
-  action: string,
-  actor: UserDoc,
-  item: Types.ObjectId,
-  claim: Types.ObjectId | null = null,
-) {
-  await AuditLog.create([{ action, actor: actor._id, item, claim }], { session })
-}
-
-async function notify(
-  session: ClientSession,
-  users: Types.ObjectId[],
-  type: NotificationType,
-  item: Types.ObjectId,
-  claim: Types.ObjectId | null = null,
-) {
-  if (!users.length) return
-  await Notification.create(
-    users.map((user) => ({ user, type, item, claim })),
-    { session, ordered: true },
-  )
-}
-
-async function deskStaff(session: ClientSession, desk: Types.ObjectId) {
-  const staff = await User.find({ role: 'staff', desk, banned: false }).session(session)
-  return staff.map((user) => user._id)
-}
 
 async function itemByRef(session: ClientSession, ref: string, type?: ItemType) {
   const item = await Item.findOne({ ref, ...(type && { type }) }).session(session)
@@ -89,7 +51,7 @@ export async function reportFound(user: UserDoc, report: FoundReport) {
       ],
       { session },
     )
-    await audit(session, 'report_found', user, item!._id)
+    await audit(session, 'report_found', user, { item: item!._id })
     return item!
   })
 }
@@ -102,7 +64,7 @@ export async function reportLost(user: UserDoc, report: LostReport) {
       [{ ...fields, ref, type: 'lost', status: 'searching', reporter: user._id }],
       { session },
     )
-    await audit(session, 'report_lost', user, item!._id)
+    await audit(session, 'report_lost', user, { item: item!._id })
     return item!
   })
 }
@@ -119,7 +81,7 @@ export function withdrawReport(user: UserDoc, ref: string) {
         after(session),
       ),
     )
-    await audit(session, 'report_withdrawn', user, item._id)
+    await audit(session, 'report_withdrawn', user, { item: item._id })
     return moved
   })
 }
@@ -136,7 +98,7 @@ export function closeReport(user: UserDoc, ref: string) {
         after(session),
       ),
     )
-    await audit(session, 'report_closed', user, item._id)
+    await audit(session, 'report_closed', user, { item: item._id })
     return moved
   })
 }
@@ -157,7 +119,7 @@ export function checkIn(user: UserDoc, ref: string, privateMarks: string) {
         after(session),
       ),
     )
-    await audit(session, 'item_checked_in', user, item._id)
+    await audit(session, 'item_checked_in', user, { item: item._id })
     await notify(session, item.reporter ? [item.reporter] : [], 'item_checked_in', item._id)
     return moved
   })
@@ -179,7 +141,7 @@ async function takeLostReport(
       [{ ...proof.fields, ref: proof.ref, type: 'lost', status: 'matched', reporter: user._id }],
       { session },
     )
-    await audit(session, 'report_lost', user, lost!._id)
+    await audit(session, 'report_lost', user, { item: lost!._id })
     return lost!
   }
   const lost = expectMoved(
@@ -242,7 +204,7 @@ export async function createClaim(user: UserDoc, ref: string, proof: ClaimProof)
       [{ item: found._id, claimant: user._id, lostItem: lost._id, slot }],
       { session },
     )
-    await audit(session, 'claim_created', user, found._id, claim!._id)
+    await audit(session, 'claim_created', user, { item: found._id, claim: claim!._id })
     await notify(session, await deskStaff(session, found.desk!), 'claim_received', found._id, claim!._id)
     return { claim: claim!, item: found, lost }
   })
@@ -291,14 +253,14 @@ export function withdrawClaim(user: UserDoc, claimId: string) {
       )
     }
     const lost = await releaseLostReport(session, claim)
-    await audit(session, 'claim_withdrawn', user, claim.item, claim._id)
+    await audit(session, 'claim_withdrawn', user, { item: claim.item, claim: claim._id })
     await notify(session, await deskStaff(session, item!.desk!), 'claim_withdrawn', claim.item, claim._id)
     return { claim: moved, item: item!, lost }
   })
 }
 
-/** The claim and its item, for someone who may decide on them. */
-async function claimToDecide(session: ClientSession, user: UserDoc, claimId: string) {
+/** The claim and its item, for someone who may act on them. */
+async function claimAtDesk(session: ClientSession, user: UserDoc, claimId: string) {
   const claim = await Claim.findById(claimId).session(session)
   const item = claim && (await Item.findById(claim.item).session(session))
   // Claim ids are not guessable, so another desk's staff are simply told it is not there.
@@ -306,8 +268,13 @@ async function claimToDecide(session: ClientSession, user: UserDoc, claimId: str
     throw new AppError(404, 'NOT_FOUND')
   }
   await assertMayDecide(user, item, session)
-  if (claim.status !== 'pending') throw new AppError(409, 'INVALID_STATE')
   return { claim, item }
+}
+
+async function claimToDecide(session: ClientSession, user: UserDoc, claimId: string) {
+  const found = await claimAtDesk(session, user, claimId)
+  if (found.claim.status !== 'pending') throw new AppError(409, 'INVALID_STATE')
+  return found
 }
 
 export function approveClaim(user: UserDoc, claimId: string) {
@@ -348,7 +315,7 @@ export function approveClaim(user: UserDoc, claimId: string) {
       ],
       { session },
     )
-    await audit(session, 'claim_approved', user, item._id, claim._id)
+    await audit(session, 'claim_approved', user, { item: item._id, claim: claim._id })
     await notify(session, [claim.claimant], 'claim_approved', item._id, claim._id)
     return { claim: approved, payment: payment! }
   })
@@ -365,8 +332,90 @@ export function rejectClaim(user: UserDoc, claimId: string, reason: string) {
       ),
     )
     await releaseLostReport(session, claim)
-    await audit(session, 'claim_rejected', user, item._id, claim._id)
+    await audit(session, 'claim_rejected', user, { item: item._id, claim: claim._id })
     await notify(session, [claim.claimant], 'claim_rejected', item._id, claim._id)
     return { claim: rejected }
+  })
+}
+
+// Money and pickup
+
+/**
+ * The provider has the money: the claim is paid and the item waits for collection.
+ * Running it again for a paid claim changes nothing.
+ */
+export function confirmPayment(claimId: string, providerRef: string) {
+  return transaction(async (session) => {
+    const claim = await Claim.findById(claimId).session(session).orFail()
+    if (claim.status === 'paid') return
+
+    const now = new Date()
+    if (claim.status !== 'approved') throw new AppError(409, 'INVALID_STATE')
+    const paid = await Claim.findOneAndUpdate(
+      { _id: claim._id, status: 'approved', expiresAt: { $gt: now } },
+      { status: 'paid', paidAt: now, expiresAt: null },
+      after(session),
+    )
+    expectMoved(paid, 'APPROVAL_EXPIRED')
+    const item = expectMoved(
+      await Item.findOneAndUpdate(
+        { _id: claim.item, status: 'reserved' },
+        { status: 'ready_for_pickup' },
+        after(session),
+      ),
+    )
+    expectMoved(
+      await Transaction.findOneAndUpdate(
+        { claim: claim._id, status: 'awaiting_payment' },
+        { status: 'escrowed', providerRef },
+        after(session),
+      ),
+    )
+    const claimant = await User.findById(claim.claimant).session(session).orFail()
+    await audit(session, 'claim_paid', claimant, { item: item._id, claim: claim._id })
+    await notify(session, await deskStaff(session, item.desk!), 'claim_paid', item._id, claim._id)
+  })
+}
+
+/** Full refund of a paid claim, and the item is listed again. */
+async function refundPaidClaim(
+  session: ClientSession,
+  actor: UserDoc,
+  claim: ClaimDoc,
+  reason: string,
+  from: 'escrowed' | 'disputed',
+) {
+  expectMoved(
+    await Claim.findOneAndUpdate(
+      { _id: claim._id, status: 'paid' },
+      { status: 'refunded' },
+      after(session),
+    ),
+  )
+  expectMoved(
+    await Transaction.findOneAndUpdate(
+      { claim: claim._id, status: from },
+      { status: 'refunded', providerPending: true },
+      after(session),
+    ),
+    from === 'escrowed' ? 'DISPUTE_OPEN' : 'INVALID_STATE',
+  )
+  expectMoved(
+    await Item.findOneAndUpdate(
+      { _id: claim.item, status: 'ready_for_pickup' },
+      { status: 'at_desk' },
+      after(session),
+    ),
+  )
+  await releaseLostReport(session, claim)
+  await audit(session, 'claim_refunded', actor, { item: claim.item, claim: claim._id, reason })
+  await notify(session, [claim.claimant], 'claim_refunded', claim.item, claim._id)
+}
+
+/** A desk refund: the wrong item at the counter, or nobody came. Refunding twice refunds once. */
+export function refundClaim(user: UserDoc, claimId: string, reason: string) {
+  return transaction(async (session) => {
+    const { claim } = await claimAtDesk(session, user, claimId)
+    if (claim.status !== 'refunded') await refundPaidClaim(session, user, claim, reason, 'escrowed')
   })
 }
