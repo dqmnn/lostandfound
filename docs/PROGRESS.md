@@ -4,21 +4,27 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## Handover
 
-- **Last done:** stage 2, backend core. `npm run check` passes; the demo was run and sign-in, report, check-in, claim and approve were made as real requests.
-- **Next:** stage 3, backend services.
+- **Last done:** stage 3, backend services. `npm run check` passes; the demo was run and the whole flow, a waiver, a walk-in and a dispute were made as real requests by the three demo accounts.
+- **Next:** Review A (security review of stages 1 to 3), then stage 4.
 - **Known problems:**
   - The first three stage 2 commits each have one unused import, so lint and types fail on those commits alone. The later commits are fine.
-- **For stage 3:**
-  - Status changes go in `services/lifecycle.ts`: use `transaction()`, `expectMoved()`, `audit()` and `notify()`. Status lists are in `models/statuses.ts`.
-  - The limit on open claims is the `slot` index on `Claim`: a claim that leaves `pending`/`approved`/`paid` frees its place by itself. Claim creation writes the user and the item so that races conflict.
-  - Not built yet: the waiver request on a claim and the waiver on approve; rejecting held claims on return (staff can already reject a held claim by hand); a pickup view in `GET /desk/queue`; `rateLimits.pickup` is defined but unused; new notification types go in `models/Notification.ts`.
-  - Expiry: reports and approvals carry `expiresAt`. Check-in already refuses an expired report.
-  - Walk-ins: `reporter: null`; `splitReward` already charges the desk share only.
-  - Demo accounts have `demo: true`. Routes that change users must refuse to change them.
-  - Who sees what is decided by `services/access.ts` (use it for private photos) and `serializers.ts`.
-  - An ID card's public `title` is `null`; the web app supplies the words.
-  - Moving an item across campuses: decide whether `item.campus` (where it was found, used by the feed filter) changes.
-  - Desk screens: each claim from `GET /desk/items/:ref/claims` carries two timing facts, `reportedBeforeListing` and `editedAfterListing`. Show both as facts, not as a judgement.
+  - The backend tests take about 45 seconds, most of it database work. Once, `vitest` printed that the test database had to be killed at the end of a run; the tests had passed.
+- **For Review A:**
+  - A demo admin is one tap away and sees contact details, so anyone who registers on the public demo shows their email and phone to visitors. `PRODUCT.md` says admins see them.
+  - Uploads are limited per person and unused ones removed, but the number of reports, and so of attached photos, is not limited.
+- **API for the web app** (routes in `backend/src/routes/index.ts`, inputs in `schemas.ts`, answers in `serializers.ts`):
+  - Items carry `view` (`public`, `owner`, `staff`, `admin`), `walkIn` and `photo` (an id or null). Staff and admins also get `privateMarks`, `reporter`, `disposable`. `GET /me/items` adds `earning: {status, amount}` for a finder, or null. An ID card's public `title` and `photo` are null.
+  - Claim bodies: `{lostRef}` or `{lostReport}`, each with an optional `waiver: {reason: 'id_card'|'hardship', note?}`. Approve takes `{waiver?}`; a waived claim answers `paid` with amount 0.
+  - `GET /me/claims` rows, and the answers of pay, withdraw, dispute: `{id, status, createdAt, lostRef, item, payment: {status, amount}|null, waiverRequest, waiver, dispute, rejectReason, rejectCode, paidAt, expiresAt}`. `rejectCode` is `returned_to_other` when the system rejected it.
+  - `GET /claims/:id/pickup`: `{code, triesLeft, locked, disputed}`. `POST /desk/pickup {ref, code}`: `{ref, claimId, status}`.
+  - `GET /desk/queue?view=incoming|claims|pickup|shelf|disposal` (admins may add `desk=`): items, each with `pickup: {claimId, claimant, paidAt, amount, uncollected, disputed, locked}` or null.
+  - `GET /desk/items/:ref/claims`: the claim with `claimant`, `lostReport`, `reportedBeforeListing`, `editedAfterListing`, `payment`, `uncollected`, `locked`, `dispute`, `waiverRequest`. Show the timing facts as facts, not as a judgement.
+  - Check-in: `{privateMarks, photoId}`. Walk-in: a found report plus both. Move: `{desk}`. Refund, reject, dispute, dispose: `{reason}`. Resolve: `{resolution: 'refund'|'dismiss', note}`.
+  - `GET /me/matches`: `{items: [{lost, matches: [item]}], nextCursor}`; a page can hold fewer rows than usual. `GET /me/notifications`: `{items: [{id, type, ref, claimId, read, createdAt}], nextCursor, unread}`; `POST .../read {ids?}` marks those, or all. Types are listed in `models/Notification.ts`.
+  - Admin: `stats`, `ledger`, `disputes`, `users` (`PATCH {role?, desk?, banned?}`), `desks` (`{campus, name, place, hours: {days, open, close}}`), `audit`.
+  - **Photos:** `POST /photos` with the image itself as the body (JPEG, PNG or WebP, 2 MB) answers `{id}`; send that as `photoId`. A public photo works as `<img src="/api/photos/:id">`. A private one needs the token: `fetch` it with the `Authorization` header, then show `URL.createObjectURL(blob)` and revoke it after. `api()` reads JSON only, so both need their own helpers.
+  - **Error codes:** `VALIDATION` (with `fields`), `REWARD_TOO_LOW`, `UNAUTHENTICATED`, `BAD_CREDENTIALS`, `BANNED`, `FORBIDDEN`, `CONFLICT_OF_INTEREST`, `CANNOT_CLAIM_OWN`, `DEMO_ACCOUNT`, `OWN_ACCOUNT`, `NOT_FOUND`, `EMAIL_TAKEN`, `INVALID_STATE`, `ITEM_NOT_AVAILABLE`, `LOST_REPORT_UNAVAILABLE`, `CATEGORY_MISMATCH`, `ALREADY_CLAIMED`, `CLAIM_REJECTED`, `CLAIM_LIMIT`, `REPORT_EXPIRED`, `APPROVAL_EXPIRED`, `PAYMENT_FAILED`, `WAIVER_NOT_ALLOWED`, `WRONG_CODE` (`fields.triesLeft`), `CODE_LOCKED`, `DISPUTE_OPEN`, `CLAIMS_OPEN`, `TOO_EARLY`, `UNSUPPORTED_PHOTO`, `PAYLOAD_TOO_LARGE`, `RATE_LIMITED`, `INTERNAL`.
+  - The demo data is made again each day (campus time), with new ids, so an old token answers `UNAUTHENTICATED`: sign the person out. The demo student has one claim to pay, one to collect, a reward coming and a match to claim.
 - **For later stages:**
   - TypeScript is 6.0.3 in both apps: `typescript-eslint` does not run on 7.
   - API: routes go in `backend/src/routes/index.ts` with schemas in `routes/schemas.ts`; throw `AppError` for error codes, and a `ZodError` becomes `VALIDATION`. New variables go in `config/env.ts` and `.env.example`.
@@ -68,7 +74,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 - [x] Matching, notifications, audit log
 - [x] Admin routes: stats, ledger, users, desks
 - [x] Full seed and daily demo reset
-- [ ] Tests for every row of the rules table
+- [x] Tests for every row of the rules table
 
 ## Review A (Opus)
 
