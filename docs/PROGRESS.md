@@ -21,7 +21,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 ## 1. Foundation (Sonnet)
 
 - [ ] Clean-up: remove the Word lock file, Vite sample assets, `App.css`, template README, old Tailwind and PostCSS config; move the report and slides unchanged to `docs/coursework/`; root `.gitignore`, `.gitattributes`
-- [ ] Backend in TypeScript: `src/`, `app.ts` separate from `server.ts`, strict config, environment checked at start, `.env.example`
+- [x] Backend in TypeScript: `src/`, `app.ts` separate from `server.ts`, strict config, environment checked at start, `.env.example`
 - [ ] Frontend in TypeScript: strict config, Tailwind 4, TanStack Query, `fetch` wrapper; a single placeholder page. Delete all old pages and components
 - [ ] Remove replaced packages; check that TypeScript 7 works with the linter, else pin the newest version that does
 - [ ] Test setup: Vitest and Supertest with an in-memory replica set, Playwright using installed Edge

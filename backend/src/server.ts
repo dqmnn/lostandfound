@@ -1,0 +1,36 @@
+import { once } from 'node:events'
+import { createServer } from 'node:http'
+import { createApp } from './app.ts'
+import { loadEnv, type Env } from './config/env.ts'
+import { connectDatabase, disconnectDatabase } from './db.ts'
+
+/** Connects to the database, then listens. Returns a function that stops both. */
+export async function startServer(env: Env, beforeListen?: () => Promise<void>) {
+  await connectDatabase(env.MONGO_URI)
+  await beforeListen?.()
+
+  const server = createServer(createApp(env))
+  server.listen(env.PORT, env.HOST)
+  await once(server, 'listening')
+  console.log(`API listening on http://${env.HOST}:${env.PORT}`)
+
+  return async function stop(): Promise<void> {
+    const closed = once(server, 'close')
+    server.close()
+    server.closeAllConnections()
+    await closed
+    await disconnectDatabase()
+  }
+}
+
+if (import.meta.main) {
+  try {
+    const stop = await startServer(loadEnv())
+    for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+      process.once(signal, () => void stop().then(() => process.exit(0)))
+    }
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error)
+    process.exit(1)
+  }
+}
