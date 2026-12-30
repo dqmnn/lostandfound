@@ -67,7 +67,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 - [x] Photos with permission checks
 - [x] Matching, notifications, audit log
 - [x] Admin routes: stats, ledger, users, desks
-- [ ] Full seed and daily demo reset
+- [x] Full seed and daily demo reset
 - [ ] Tests for every row of the rules table
 
 ## Review A (Opus)

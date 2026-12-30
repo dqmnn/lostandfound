@@ -35,9 +35,12 @@ export interface LostReport {
 
 const invalid = (field: string, problem: string) => new AppError(400, 'VALIDATION', { [field]: problem })
 
+/** The date on campus, as YYYY-MM-DD. */
+export const campusDay = (at = new Date()) =>
+  new Date(at.getTime() + time.utcOffsetHours * 3_600_000).toISOString().slice(0, 10)
+
 function toDate(date: string): Date {
-  const today = new Date(Date.now() + time.utcOffsetHours * 3_600_000).toISOString().slice(0, 10)
-  if (date > today) throw invalid('date', 'in_future')
+  if (date > campusDay()) throw invalid('date', 'in_future')
   return new Date(`${date}T00:00:00Z`)
 }
 

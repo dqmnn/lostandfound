@@ -2,7 +2,6 @@
 // It always uses its own database, whatever MONGO_URI says, in demo mode with a new secret.
 import { randomBytes } from 'node:crypto'
 import { loadEnv } from '../src/config/env.ts'
-import { seedDemoData } from '../src/seed.ts'
 import { startServer } from '../src/server.ts'
 import { startReplSet } from './replSet.ts'
 
@@ -16,7 +15,7 @@ async function start() {
     JWT_SECRET: randomBytes(32).toString('hex'),
     DEMO_MODE: 'true',
   })
-  const stopServer = await startServer(env, seedDemoData)
+  const stopServer = await startServer(env)
   process.send?.('ready')
 
   return async () => {

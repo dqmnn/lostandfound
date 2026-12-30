@@ -7,10 +7,10 @@ import { startJobs } from './services/jobs.ts'
 import { demoProvider } from './services/payments.ts'
 
 /** Connects to the database, then listens. Returns a function that stops both. */
-export async function startServer(env: Env, beforeListen?: () => Promise<void>) {
+export async function startServer(env: Env) {
   await connectDatabase(env.MONGO_URI)
-  await beforeListen?.()
-  const stopJobs = await startJobs(demoProvider)
+  // Before listening, so that an empty demo database is seeded when the first request comes.
+  const stopJobs = await startJobs(demoProvider, env.DEMO_MODE)
 
   const server = createServer(createApp(env))
   server.listen(env.PORT, env.HOST)

@@ -4,6 +4,7 @@ import { time } from '../config/rules.ts'
 import { Claim } from '../models/Claim.ts'
 import { Item } from '../models/Item.ts'
 import { settle } from './checkout.ts'
+import { prepareDemo } from './demo.ts'
 import * as lifecycle from './lifecycle.ts'
 import type { PaymentProvider } from './payments.ts'
 import { removeUnusedPhotos } from './photos.ts'
@@ -18,7 +19,9 @@ async function each<T>(records: T[], work: (record: T) => Promise<unknown>) {
   }
 }
 
-export async function runJobs(provider: PaymentProvider, now = new Date()) {
+export async function runJobs(provider: PaymentProvider, now = new Date(), demo = false) {
+  // First, so that the rest works on the fresh data.
+  if (demo) await prepareDemo(now)
   const due = { $lte: now }
   await each(await Item.find({ type: 'found', status: 'reported', expiresAt: due }, '_id'), (item) =>
     lifecycle.expireReport(item._id, now),
@@ -31,11 +34,11 @@ export async function runJobs(provider: PaymentProvider, now = new Date()) {
 }
 
 /** Runs the jobs now and again at each interval. Returns a function that stops them. */
-export async function startJobs(provider: PaymentProvider) {
+export async function startJobs(provider: PaymentProvider, demo: boolean) {
   let running: Promise<void> | undefined
   const run = () => {
     // A run that outlasts the interval is not joined by another.
-    running ??= runJobs(provider)
+    running ??= runJobs(provider, new Date(), demo)
       .catch((error: unknown) => console.error(error))
       .finally(() => (running = undefined))
     return running

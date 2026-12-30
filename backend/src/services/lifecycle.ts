@@ -408,7 +408,7 @@ export function rejectClaim(user: UserDoc, claimId: string, reason: string) {
 
 // Money and pickup
 
-const newPickupCode = () =>
+export const newPickupCode = () =>
   String(randomInt(10 ** pickup.codeDigits)).padStart(pickup.codeDigits, '0')
 
 /**
