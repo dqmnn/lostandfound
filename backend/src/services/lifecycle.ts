@@ -7,12 +7,14 @@ import { claims, pickup, time, type Category, type WaiverReason } from '../confi
 import { transaction } from '../db.ts'
 import { AppError } from '../errors.ts'
 import { Claim, type ClaimDoc } from '../models/Claim.ts'
+import { Desk } from '../models/Desk.ts'
 import { nextReference } from '../models/Counter.ts'
 import { Item, type ItemDoc } from '../models/Item.ts'
 import { Transaction } from '../models/Transaction.ts'
 import { User, type UserDoc } from '../models/User.ts'
 import { blockingClaimStatuses, openClaimStatuses, type ItemType } from '../models/statuses.ts'
 import { assertMayDecide, assertOwner, audienceOf } from './access.ts'
+import { isDisposable } from './flags.ts'
 import { splitReward } from './money.ts'
 import { audit, deskStaff, notify } from './records.ts'
 import { foundFields, lostFields, type FoundReport, type LostReport } from './reports.ts'
@@ -577,4 +579,125 @@ export async function handOver(user: UserDoc, ref: string, code: string) {
   if ('claimId' in result) return result
   if (result.triesLeft <= 0) throw new AppError(409, 'CODE_LOCKED')
   throw new AppError(409, 'WRONG_CODE', { triesLeft: String(result.triesLeft) })
+}
+
+// Disputes
+
+/** The owner reports a problem before collecting. Pickup is blocked until an admin decides. */
+export function openDispute(user: UserDoc, claimId: string, reason: string) {
+  return transaction(async (session) => {
+    const claim = await Claim.findOne({ _id: claimId, claimant: user._id }).session(session)
+    if (!claim) throw new AppError(404, 'NOT_FOUND')
+    if (claim.status !== 'paid') throw new AppError(409, 'INVALID_STATE')
+    expectMoved(
+      await Transaction.findOneAndUpdate(
+        { claim: claim._id, status: 'escrowed' },
+        { status: 'disputed' },
+        after(session),
+      ),
+      'DISPUTE_OPEN',
+    )
+    // Writing the claim means a hand-over at the same moment cannot also go through.
+    expectMoved(
+      await Claim.findOneAndUpdate(
+        { _id: claim._id, status: 'paid' },
+        { dispute: { reason, openedAt: new Date() } },
+        after(session),
+      ),
+    )
+    const item = await Item.findById(claim.item).session(session).orFail()
+    const admins = await User.find({ role: 'admin', banned: false }).session(session)
+    await audit(session, 'dispute_opened', user, { item: item._id, claim: claim._id })
+    await notify(
+      session,
+      [...(await deskStaff(session, item.desk!)), ...admins.map((admin) => admin._id)],
+      'dispute_opened',
+      item._id,
+      claim._id,
+    )
+  })
+}
+
+/** An admin refunds in full, or dismisses the dispute so that pickup can go on. */
+export function resolveDispute(user: UserDoc, claimId: string, resolution: 'refund' | 'dismiss', note: string) {
+  return transaction(async (session) => {
+    const { claim, item } = await claimAtDesk(session, user, claimId)
+    // Sending the same refund again changes nothing.
+    if (resolution === 'refund' && claim.dispute?.resolution === 'refunded') return
+    const payment = await Transaction.findOne({ claim: claim._id }).session(session)
+    if (claim.status !== 'paid' || payment?.status !== 'disputed') throw new AppError(409, 'INVALID_STATE')
+
+    expectMoved(
+      await Claim.findOneAndUpdate(
+        { _id: claim._id, status: 'paid' },
+        {
+          'dispute.resolvedAt': new Date(),
+          'dispute.resolution': resolution === 'refund' ? 'refunded' : 'dismissed',
+          'dispute.note': note,
+        },
+        after(session),
+      ),
+    )
+    if (resolution === 'refund') {
+      await refundPaidClaim(session, user, claim, note, 'disputed')
+    } else {
+      expectMoved(
+        await Transaction.findOneAndUpdate(
+          { claim: claim._id, status: 'disputed' },
+          { status: 'escrowed' },
+          after(session),
+        ),
+      )
+    }
+    await audit(session, `dispute_${resolution === 'refund' ? 'refunded' : 'dismissed'}`, user, {
+      item: item._id,
+      claim: claim._id,
+      reason: note,
+    })
+    await notify(session, [claim.claimant], 'dispute_resolved', item._id, claim._id)
+  })
+}
+
+// Moving and disposal
+
+/** Another desk takes over an item. `campus` stays where it was found. */
+export function moveItem(user: UserDoc, ref: string, deskId: string) {
+  return transaction(async (session) => {
+    const item = await itemByRef(session, ref, 'found')
+    await assertMayDecide(user, item, session)
+    const desk = await Desk.findById(deskId).session(session)
+    if (!desk) throw new AppError(400, 'VALIDATION', { desk: 'unknown' })
+    if (desk._id.equals(item.desk)) throw new AppError(400, 'VALIDATION', { desk: 'same' })
+    expectMoved(
+      await Item.findOneAndUpdate(
+        { _id: item._id, status: 'at_desk' },
+        { desk: desk._id },
+        after(session),
+      ),
+    )
+    await audit(session, 'item_moved', user, { item: item._id, desk: desk._id, fromDesk: item.desk! })
+    await notify(session, await deskStaff(session, desk._id), 'item_moved', item._id)
+  })
+}
+
+export function disposeItem(user: UserDoc, ref: string, reason: string) {
+  return transaction(async (session) => {
+    const item = await itemByRef(session, ref, 'found')
+    await assertMayDecide(user, item, session)
+    if (item.status !== 'at_desk') throw new AppError(409, 'INVALID_STATE')
+    if (!isDisposable(item)) throw new AppError(409, 'TOO_EARLY')
+    // A new claim writes the item too, so it cannot slip in between this check and the update.
+    if (await Claim.exists({ item: item._id, status: { $in: openClaimStatuses } }).session(session)) {
+      throw new AppError(409, 'CLAIMS_OPEN')
+    }
+    expectMoved(
+      await Item.findOneAndUpdate(
+        { _id: item._id, status: 'at_desk' },
+        { status: 'disposed' },
+        after(session),
+      ),
+    )
+    await audit(session, 'item_disposed', user, { item: item._id, reason })
+    await notify(session, item.reporter ? [item.reporter] : [], 'item_disposed', item._id)
+  })
 }

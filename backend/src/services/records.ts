@@ -11,7 +11,7 @@ export async function audit(
   session: ClientSession,
   action: string,
   actor: UserDoc | null,
-  about: { item?: Id; claim?: Id | null; user?: Id; desk?: Id; reason?: string },
+  about: { item?: Id; claim?: Id | null; user?: Id; desk?: Id; fromDesk?: Id; reason?: string },
 ) {
   await AuditLog.create([{ action, actor: actor?._id ?? null, ...about }], { session })
 }

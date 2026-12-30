@@ -1,8 +1,10 @@
 // What each audience is sent. Every field is listed here; never return a whole document.
+import { pickup as codeRules } from './config/rules.ts'
 import type { ClaimDoc } from './models/Claim.ts'
 import type { ItemDoc } from './models/Item.ts'
 import type { UserDoc } from './models/User.ts'
 import type { Audience } from './services/access.ts'
+import { isDisposable, isUncollected } from './services/flags.ts'
 
 export const day = (date: Date) => date.toISOString().slice(0, 10)
 
@@ -69,11 +71,36 @@ export function serializeItem(item: ItemDoc, audience: Audience, reporter: UserD
     view: audience,
     ...ownerItem(item),
     privateMarks: item.privateMarks,
+    disposable: isDisposable(item),
     reporter: person(reporter, audience),
   }
 }
 
 const waiverOf = (waiver: ClaimDoc['waiver']) => waiver && { reason: waiver.reason, note: waiver.note }
+
+const disputeOf = (dispute: ClaimDoc['dispute']) =>
+  dispute && {
+    reason: dispute.reason,
+    openedAt: dispute.openedAt,
+    resolvedAt: dispute.resolvedAt,
+    resolution: dispute.resolution,
+    note: dispute.note,
+  }
+
+type Payment = { status: string; amount: number; finderShare: number; deskShare: number }
+
+/** A claim waiting to be collected, as the desk's list shows it. */
+export function pickupRow(claim: ClaimDoc, payment: Payment, claimant: UserDoc | null, audience: Audience) {
+  return {
+    claimId: claim.id,
+    claimant: person(claimant, audience),
+    paidAt: claim.paidAt,
+    amount: payment.amount,
+    uncollected: isUncollected(claim),
+    disputed: payment.status === 'disputed',
+    locked: claim.pickupTries >= codeRules.maxTries,
+  }
+}
 
 /** A claim as the person who made it sees it. The item stays in its public form. */
 export function ownClaim(
@@ -93,6 +120,7 @@ export function ownClaim(
     lostRef: lost.ref,
     waiverRequest: waiverOf(claim.waiverRequest),
     waiver: waiverOf(claim.waiver),
+    dispute: disputeOf(claim.dispute),
     item: publicItem(item),
     payment: payment && { status: payment.status, amount: payment.amount },
   }
@@ -105,6 +133,7 @@ export function deskClaim(
   lost: ItemDoc,
   claimant: UserDoc | null,
   audience: Audience,
+  payment: Payment | null,
 ) {
   return {
     id: claim.id,
@@ -116,6 +145,16 @@ export function deskClaim(
     waiverRequest: waiverOf(claim.waiverRequest),
     waiver: waiverOf(claim.waiver),
     lostReport: { ...ownerItem(lost), createdAt: lost.createdAt },
+    dispute: disputeOf(claim.dispute),
+    paidAt: claim.paidAt,
+    payment: payment && {
+      status: payment.status,
+      amount: payment.amount,
+      finderShare: payment.finderShare,
+      deskShare: payment.deskShare,
+    },
+    uncollected: isUncollected(claim),
+    locked: claim.status === 'paid' && claim.pickupTries >= codeRules.maxTries,
     // Facts about timing for staff to weigh. The app never judges the answers.
     reportedBeforeListing: item.listedAt != null && lost.createdAt < item.listedAt,
     /** The owner changed the report's words after the item became public. */

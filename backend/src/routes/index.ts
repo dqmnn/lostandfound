@@ -7,12 +7,14 @@ import {
   getPickup,
   handOver,
   reissueCode,
+  openDispute,
   payClaim,
+  resolveDispute,
   refundClaim,
   rejectClaim,
   withdrawClaim,
 } from '../controllers/claims.ts'
-import { checkIn, getItemClaims, getQueue, logWalkIn } from '../controllers/desk.ts'
+import { checkIn, disposeItem, getItemClaims, getQueue, logWalkIn, moveItem } from '../controllers/desk.ts'
 import { getHealth } from '../controllers/health.ts'
 import {
   closeItem,
@@ -90,6 +92,7 @@ export function createApiRouter(config: RouterConfig): Router {
 
   router.post('/claims/:id/pay', user, handle({}, payClaim(payments)))
 
+  router.post('/claims/:id/dispute', user, handle({ body: schema.reasonBody }, openDispute))
   router.get('/claims/:id/pickup', user, handle({}, getPickup))
 
   router.get('/me/items', user, handle({ query: schema.pageQuery }, myItems))
@@ -108,6 +111,16 @@ export function createApiRouter(config: RouterConfig): Router {
     keyGenerator: (_req, res) => currentUser(res.locals)!.id,
   })
   router.post('/desk/pickup', staff, pickupLimit, handle({ body: schema.pickupBody }, handOver(payments)))
+
+  router.post('/desk/items/:ref/move', staff, handle({ body: schema.moveBody }, moveItem))
+
+  const admin = [visitor, requireRole('admin')]
+  router.post(
+    '/admin/disputes/:id/resolve',
+    admin,
+    handle({ body: schema.resolveBody }, resolveDispute(payments)),
+  )
+  router.post('/admin/items/:ref/dispose', admin, handle({ body: schema.reasonBody }, disposeItem))
 
   return router
 }

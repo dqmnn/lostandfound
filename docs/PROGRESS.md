@@ -62,7 +62,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 - [x] Payment provider interface and demo provider; pay, refund, release
 - [x] Pickup code, lockout, reissue
 - [x] Waivers and walk-ins
-- [ ] Disputes, moving desks, disposal
+- [x] Disputes, moving desks, disposal
 - [ ] Expiry job
 - [ ] Photos with permission checks
 - [ ] Matching, notifications, audit log

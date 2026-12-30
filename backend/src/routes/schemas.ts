@@ -74,6 +74,12 @@ export const approveBody = z.object({ waiver }).prefault({})
 
 export const walkInBody = foundBody.extend({ privateMarks: required(text.detailMax) })
 
+const id = z.string().regex(/^[a-f\d]{24}$/)
+
+export const moveBody = z.object({ desk: id })
+
+export const resolveBody = z.object({ resolution: z.enum(['refund', 'dismiss']), note: required(text.reasonMax) })
+
 export const reasonBody = z.object({ reason: required(text.reasonMax) })
 
 const cursor = optional(text.nameMax)
@@ -92,9 +98,9 @@ export const feedQuery = z.object({
 export const pageQuery = z.object({ cursor })
 
 export const queueQuery = z.object({
-  view: z.enum(['incoming', 'claims']).default('incoming'),
+  view: z.enum(['incoming', 'claims', 'pickup', 'shelf', 'disposal']).default('incoming'),
   /** Admins only: one desk instead of all. */
-  desk: z.string().regex(/^[a-f\d]{24}$/).optional(),
+  desk: id.optional(),
   cursor,
 })
 

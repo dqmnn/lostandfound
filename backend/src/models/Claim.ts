@@ -7,6 +7,18 @@ const waiver = new Schema(
   { _id: false },
 )
 
+const dispute = new Schema(
+  {
+    reason: { type: String, required: true },
+    openedAt: { type: Date, required: true },
+    resolvedAt: { type: Date, default: null },
+    /** `refunded` or `dismissed`, once an admin has decided. */
+    resolution: { type: String, enum: ['refunded', 'dismissed', null], default: null },
+    note: { type: String, default: '' },
+  },
+  { _id: false },
+)
+
 const schema = new Schema(
   {
     item: { type: Schema.Types.ObjectId, ref: 'Item', required: true },
@@ -29,6 +41,8 @@ const schema = new Schema(
     /** Only the claimant is ever sent this, so it is left out of every query that does not ask. */
     pickupCode: { type: String, default: null, select: false },
     pickupTries: { type: Number, default: 0 },
+    /** The latest one. Its transaction says whether it is still open. */
+    dispute: { type: dispute, default: null },
   },
   { timestamps: true },
 )

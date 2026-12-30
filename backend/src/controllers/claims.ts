@@ -6,7 +6,7 @@ import { signedIn, type Input } from '../middleware/handle.ts'
 import { Claim } from '../models/Claim.ts'
 import { Item } from '../models/Item.ts'
 import { Transaction } from '../models/Transaction.ts'
-import type { approveBody, claimBody, pickupBody, reasonBody } from '../routes/schemas.ts'
+import type { approveBody, claimBody, pickupBody, reasonBody, resolveBody } from '../routes/schemas.ts'
 import { ownClaim } from '../serializers.ts'
 import * as checkout from '../services/checkout.ts'
 import * as lifecycle from '../services/lifecycle.ts'
@@ -57,6 +57,22 @@ export async function reissueCode(input: Input<undefined, undefined>) {
   const id = claimId(input)
   await lifecycle.reissueCode(signedIn(input), id)
   return { id, status: 'paid' }
+}
+
+export async function openDispute(input: Input<z.infer<typeof reasonBody>, undefined>) {
+  const id = claimId(input)
+  await lifecycle.openDispute(signedIn(input), id, input.body.reason)
+  return mine(id)
+}
+
+export function resolveDispute(provider: PaymentProvider) {
+  return async (input: Input<z.infer<typeof resolveBody>, undefined>) => {
+    const id = claimId(input)
+    const { resolution, note } = input.body
+    await lifecycle.resolveDispute(signedIn(input), id, resolution, note)
+    await checkout.settle(provider, id)
+    return { id, resolution: resolution === 'refund' ? 'refunded' : 'dismissed' }
+  }
 }
 
 export function payClaim(provider: PaymentProvider) {
