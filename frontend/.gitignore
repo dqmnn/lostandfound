@@ -25,3 +25,6 @@ dist-ssr
 
 node_modules/
 .env
+# Browser test output
+test-results
+playwright-report
