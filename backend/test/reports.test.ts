@@ -97,7 +97,7 @@ describe('changing a report', () => {
       location: 'cafeteria',
     })
 
-    await w.post(`/desk/items/${ref}/check-in`, w.staff, { privateMarks: 'mark' })
+    await w.checkIn(ref)
     expect((await edit(w.finder, { title: 'Too late' })).body).toEqual({
       error: { code: 'INVALID_STATE', fields: {} },
     })

@@ -42,6 +42,8 @@ function publicItem(item: ItemDoc) {
     title: idCard ? null : item.title,
     description: item.type === 'lost' && !idCard ? item.description : null,
     reward: item.type === 'lost' ? item.reward : null,
+    /** `GET /photos/:id`. An ID card has no public photo. */
+    photo: idCard ? null : (item.photo?.toString() ?? null),
     /** The finder has no account, so an owner pays the desk's share only. */
     walkIn: item.type === 'found' && item.reporter === null,
   }
@@ -53,6 +55,7 @@ function ownerItem(item: ItemDoc) {
     title: item.title,
     description: item.description,
     exactSpot: item.exactSpot,
+    photo: item.photo?.toString() ?? null,
     details: {
       contents: item.details?.contents ?? '',
       marks: item.details?.marks ?? '',

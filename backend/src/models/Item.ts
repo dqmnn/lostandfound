@@ -19,6 +19,7 @@ const schema = new Schema(
     title: { type: String, required: true },
     /** Public for lost items, private for found items. */
     description: { type: String, default: '' },
+    photo: { type: Schema.Types.ObjectId, ref: 'Photo', default: null },
     /** The day it was found or lost, at midnight UTC. */
     date: { type: Date, required: true },
 

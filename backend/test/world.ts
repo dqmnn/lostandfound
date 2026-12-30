@@ -10,6 +10,9 @@ import { User } from '../src/models/User.ts'
 import type { Role } from '../src/models/statuses.ts'
 import { secret } from './app.ts'
 
+/** The first bytes of a PNG file, which is what the server goes by. */
+export const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13])
+
 export const today = () => new Date().toISOString().slice(0, 10)
 
 export const tokenFor = (id: string) => jwt.sign({}, secret, { subject: id, expiresIn: '1h' })
@@ -77,6 +80,17 @@ export async function world(app: Express) {
     ...changes,
   })
 
+  /** Uploads a small picture and returns its id. */
+  async function photo(who: Person) {
+    const res = await api.post('/api/photos').set(who.auth).set('Content-Type', 'image/png').send(png)
+    if (res.status !== 201) throw new Error(`upload failed: ${res.text}`)
+    return (res.body as { id: string }).id
+  }
+
+  async function checkIn(ref: string, who: Person = staff, privateMarks = 'scratch near the zip') {
+    return post(`/desk/items/${ref}/check-in`, who, { privateMarks, photoId: await photo(who) })
+  }
+
   async function reported(changes: object = {}, who: Person = finder) {
     const res = await post('/items/found', who, foundReport(changes))
     if (res.status !== 201) throw new Error(`report failed: ${res.text}`)
@@ -88,7 +102,7 @@ export async function world(app: Express) {
     const ref = await reported(changes, who)
     // The other person with the right to check in, when the staff member is the finder.
     const by = who === staff ? admin : staff
-    const res = await post(`/desk/items/${ref}/check-in`, by, { privateMarks: 'scratch near the zip' })
+    const res = await checkIn(ref, by)
     if (res.status !== 200) throw new Error(`check-in failed: ${res.text}`)
     return ref
   }
@@ -137,6 +151,8 @@ export async function world(app: Express) {
 
   return {
     campus,
+    photo,
+    checkIn,
     approved,
     paid,
     codeOf,

@@ -6,6 +6,7 @@ import { Item } from '../models/Item.ts'
 import { settle } from './checkout.ts'
 import * as lifecycle from './lifecycle.ts'
 import type { PaymentProvider } from './payments.ts'
+import { removeUnusedPhotos } from './photos.ts'
 
 async function each<T>(records: T[], work: (record: T) => Promise<unknown>) {
   for (const record of records) {
@@ -25,6 +26,7 @@ export async function runJobs(provider: PaymentProvider, now = new Date()) {
   await each(await Claim.find({ status: 'approved', expiresAt: due }, '_id'), (claim) =>
     lifecycle.expireApproval(claim._id, now),
   )
+  await removeUnusedPhotos(now)
   await settle(provider)
 }
 

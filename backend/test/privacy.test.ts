@@ -16,7 +16,7 @@ async function secrets(category: 'electronics' | 'id_card') {
     description: 'secret-finder-description',
     exactSpot: 'secret-exact-spot',
   })
-  await w.post(`/desk/items/${found}/check-in`, w.staff, { privateMarks: 'secret-private-marks' })
+  await w.checkIn(found, w.staff, 'secret-private-marks')
   const claim = await w.claim(found, w.owner, {
     category,
     title: 'Wanjiru title-lost',

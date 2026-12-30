@@ -66,6 +66,10 @@ export const photos = {
   maxDimension: 1600,
   maxBytes: 2 * 1024 * 1024,
   types: ['image/jpeg', 'image/png', 'image/webp'],
+  /** Uploads not yet used by anything that are kept per person; older ones go. */
+  maxUnattached: 10,
+  /** How long an unused upload is kept. */
+  unusedHours: 24,
 }
 
 export const text = {
@@ -102,7 +106,9 @@ export const rateLimits = {
   demoSignIn: { limit: 60, windowMs: 15 * minute },
   /** Per signed-in person. */
   claim: { limit: 20, windowMs: 60 * minute },
-  /** For the desk hand-over route (stage 3). */
+  /** Per signed-in person. */
+  upload: { limit: 60, windowMs: 60 * minute },
+  /** Desk hand-over, per signed-in person. */
   pickup: { limit: 20, windowMs: 15 * minute },
 }
 

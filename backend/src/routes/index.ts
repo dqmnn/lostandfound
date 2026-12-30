@@ -1,5 +1,5 @@
-import { Router } from 'express'
-import { rateLimits } from '../config/rules.ts'
+import express, { Router } from 'express'
+import { photos, rateLimits } from '../config/rules.ts'
 import type { Env } from '../config/env.ts'
 import {
   approveClaim,
@@ -27,6 +27,7 @@ import {
 } from '../controllers/items.ts'
 import { myClaims, myItems } from '../controllers/me.ts'
 import { getMeta } from '../controllers/meta.ts'
+import { getPhoto, uploadPhoto } from '../controllers/photos.ts'
 import { authenticate, currentUser, requireRole } from '../middleware/auth.ts'
 import { handle, signedIn } from '../middleware/handle.ts'
 import { limiter } from '../middleware/rateLimit.ts'
@@ -94,6 +95,14 @@ export function createApiRouter(config: RouterConfig): Router {
 
   router.post('/claims/:id/dispute', user, handle({ body: schema.reasonBody }, openDispute))
   router.get('/claims/:id/pickup', user, handle({}, getPickup))
+
+  const uploadLimit = limiter(rateLimits.upload, {
+    keyGenerator: (_req, res) => currentUser(res.locals)!.id,
+  })
+  // Its own size limit: the body is read only once the person is known.
+  const imageBody = express.raw({ type: () => true, limit: photos.maxBytes })
+  router.post('/photos', user, uploadLimit, imageBody, uploadPhoto)
+  router.get('/photos/:id', visitor, getPhoto)
 
   router.get('/me/items', user, handle({ query: schema.pageQuery }, myItems))
   router.get('/me/claims', user, handle({ query: schema.pageQuery }, myClaims))

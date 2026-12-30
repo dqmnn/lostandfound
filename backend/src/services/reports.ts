@@ -1,12 +1,14 @@
 // Checks what a report says against the campus lists and the money rules, and edits reports.
 import { Types } from 'mongoose'
 import { categories, time, type Category, type LocationKey } from '../config/rules.ts'
+import { transaction } from '../db.ts'
 import { AppError } from '../errors.ts'
 import { Campus } from '../models/Campus.ts'
 import { Desk } from '../models/Desk.ts'
 import { Item, type ItemDoc } from '../models/Item.ts'
 import type { UserDoc } from '../models/User.ts'
 import { assertOwner } from './access.ts'
+import { attachPhoto, detachPhoto } from './photos.ts'
 
 export interface FoundReport {
   title: string
@@ -16,6 +18,7 @@ export interface FoundReport {
   date: string
   description?: string | undefined
   exactSpot?: string | undefined
+  photoId?: string | undefined
 }
 
 export interface LostReport {
@@ -26,6 +29,7 @@ export interface LostReport {
   date: string
   reward: number
   description?: string | undefined
+  photoId?: string | undefined
   details: { contents?: string | undefined; marks: string; lastSpot?: string | undefined }
 }
 
@@ -43,6 +47,9 @@ async function checkLocation(campusKey: string, location: LocationKey) {
   if (!campus.locations.includes(location)) throw invalid('location', 'not_on_campus')
 }
 
+/** Absent unless one was sent, so that an edit without a photo leaves the old one. */
+const photoOf = (id: string | undefined) => (id ? { photo: new Types.ObjectId(id) } : {})
+
 export async function foundFields(report: FoundReport) {
   const desk = Types.ObjectId.isValid(report.desk) ? await Desk.findById(report.desk) : null
   if (!desk) throw invalid('desk', 'unknown')
@@ -56,6 +63,7 @@ export async function foundFields(report: FoundReport) {
     date: toDate(report.date),
     description: report.description ?? '',
     exactSpot: report.exactSpot ?? '',
+    ...photoOf(report.photoId),
   }
 }
 
@@ -77,20 +85,27 @@ export async function lostFields(report: LostReport) {
       marks: report.details.marks,
       lastSpot: report.details.lastSpot ?? '',
     },
+    ...photoOf(report.photoId),
   }
 }
 
 /** A found report can change until it is handed in; a lost report while nobody is claiming with it. */
 const editableStatus = { found: 'reported', lost: 'searching' } as const
 
-async function save(item: ItemDoc, fields: object) {
-  const saved = await Item.findOneAndUpdate(
-    { _id: item._id, status: editableStatus[item.type] },
-    { $set: fields },
-    { returnDocument: 'after' },
-  )
-  if (!saved) throw new AppError(409, 'INVALID_STATE')
-  return saved
+function save(user: UserDoc, item: ItemDoc, fields: { photo?: Types.ObjectId } & Record<string, unknown>) {
+  return transaction(async (session) => {
+    const saved = await Item.findOneAndUpdate(
+      { _id: item._id, status: editableStatus[item.type] },
+      { $set: fields },
+      { returnDocument: 'after', session },
+    )
+    if (!saved) throw new AppError(409, 'INVALID_STATE')
+    if (fields.photo && !item.photo?.equals(fields.photo)) {
+      await attachPhoto(session, user, fields.photo, item._id)
+      await detachPhoto(session, item.photo)
+    }
+    return saved
+  })
 }
 
 /** Everything a lost report says, apart from the reward, in a form that can be compared. */
@@ -105,6 +120,7 @@ const wording = (report: Omit<Awaited<ReturnType<typeof lostFields>>, 'reward'>)
     report.details.contents,
     report.details.marks,
     report.details.lastSpot,
+    report.photo?.toString() ?? '',
   ])
 
 /** `parse` validates the changes for the type of item being edited. */
@@ -126,7 +142,7 @@ export async function editReport(
   }
   if (item.type === 'found') {
     const report = { ...current, desk: item.desk!.toString(), exactSpot: item.exactSpot }
-    return save(item, await foundFields({ ...report, ...parse.found() }))
+    return save(user, item, await foundFields({ ...report, ...parse.found() }))
   }
   const report = {
     ...current,
@@ -135,6 +151,13 @@ export async function editReport(
     details: { ...item.details!, marks: item.details!.marks },
   }
   const fields = await lostFields({ ...report, ...parse.lost() })
-  const before = wording({ ...current, ...report, date: item.date, details: report.details })
-  return save(item, wording(fields) === before ? fields : { ...fields, editedAt: new Date() })
+  const before = wording({
+    ...current,
+    ...report,
+    date: item.date,
+    details: report.details,
+    ...(item.photo && { photo: item.photo }),
+  })
+  const after = { photo: item.photo ?? undefined, ...fields }
+  return save(user, item, wording(after) === before ? fields : { ...fields, editedAt: new Date() })
 }

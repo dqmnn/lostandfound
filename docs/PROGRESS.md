@@ -64,7 +64,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 - [x] Waivers and walk-ins
 - [x] Disputes, moving desks, disposal
 - [x] Expiry job
-- [ ] Photos with permission checks
+- [x] Photos with permission checks
 - [ ] Matching, notifications, audit log
 - [ ] Admin routes: stats, ledger, users, desks
 - [ ] Full seed and daily demo reset

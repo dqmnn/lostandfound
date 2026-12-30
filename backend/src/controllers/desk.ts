@@ -87,14 +87,13 @@ export async function getQueue(input: Input<undefined, z.infer<typeof queueQuery
 
 export async function logWalkIn(input: Input<z.infer<typeof walkInBody>, undefined>) {
   const user = signedIn(input)
-  const { privateMarks, ...report } = input.body
-  const item = await lifecycle.logWalkIn(user, report, privateMarks)
+  const item = await lifecycle.logWalkIn(user, input.body)
   return show(item, (await audienceOf(user, item))!)
 }
 
 export async function checkIn(input: Input<z.infer<typeof checkInBody>, undefined>) {
   const user = signedIn(input)
-  const item = await lifecycle.checkIn(user, input.params.ref!, input.body.privateMarks)
+  const item = await lifecycle.checkIn(user, input.params.ref!, input.body)
   return show(item, (await audienceOf(user, item))!)
 }
 

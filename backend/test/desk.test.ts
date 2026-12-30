@@ -12,7 +12,6 @@ import { person, today, world } from './world.ts'
 
 const app = testApp()
 const code = (value: string) => ({ error: { code: value, fields: {} } })
-const marks = { privateMarks: 'mark' }
 const reason = { reason: 'Marks do not match' }
 
 useTestDatabase()
@@ -21,7 +20,7 @@ describe('check-in', () => {
   it('is for the item’s desk and admins only', async () => {
     const w = await world(app)
     const ref = await w.reported()
-    const checkIn = (who: typeof w.owner) => w.post(`/desk/items/${ref}/check-in`, who, marks)
+    const checkIn = (who: typeof w.owner) => w.checkIn(ref, who, 'mark')
 
     expect((await checkIn(w.owner)).body).toEqual(code('FORBIDDEN'))
     expect((await checkIn(w.finder)).body).toEqual(code('FORBIDDEN'))
@@ -37,7 +36,7 @@ describe('check-in', () => {
     expect(await Notification.countDocuments({ user: w.finder.id, type: 'item_checked_in' })).toBe(1)
 
     const second = await w.reported()
-    expect((await w.post(`/desk/items/${second}/check-in`, w.admin, marks)).status).toBe(200)
+    expect((await w.checkIn(second, w.admin)).status).toBe(200)
   })
 
   it('refuses staff and admins who found the item', async () => {
@@ -45,7 +44,7 @@ describe('check-in', () => {
 
     for (const who of [w.staff, w.admin]) {
       const ref = await w.reported({}, who)
-      const res = await w.post(`/desk/items/${ref}/check-in`, who, marks)
+      const res = await w.checkIn(ref, who)
       expect(res.body).toEqual(code('CONFLICT_OF_INTEREST'))
     }
   })
@@ -55,7 +54,7 @@ describe('check-in', () => {
     const ref = await w.reported()
     await Item.updateOne({ ref }, { expiresAt: new Date(Date.now() - 1000) })
 
-    const res = await w.post(`/desk/items/${ref}/check-in`, w.staff, marks)
+    const res = await w.checkIn(ref)
 
     expect(res.body).toEqual(code('REPORT_EXPIRED'))
     expect((await w.get('/desk/queue', w.staff)).body).toMatchObject({ items: [] })

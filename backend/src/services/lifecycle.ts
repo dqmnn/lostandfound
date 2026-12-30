@@ -16,6 +16,7 @@ import { blockingClaimStatuses, openClaimStatuses, type ItemType } from '../mode
 import { assertMayDecide, assertOwner, audienceOf } from './access.ts'
 import { isDisposable } from './flags.ts'
 import { splitReward } from './money.ts'
+import { attachPhoto, detachPhoto } from './photos.ts'
 import { audit, deskStaff, notify } from './records.ts'
 import { foundFields, lostFields, type FoundReport, type LostReport } from './reports.ts'
 
@@ -54,6 +55,7 @@ export async function reportFound(user: UserDoc, report: FoundReport) {
       ],
       { session },
     )
+    if (item!.photo) await attachPhoto(session, user, item!.photo, item!._id)
     await audit(session, 'report_found', user, { item: item!._id })
     return item!
   })
@@ -67,6 +69,7 @@ export async function reportLost(user: UserDoc, report: LostReport) {
       [{ ...fields, ref, type: 'lost', status: 'searching', reporter: user._id }],
       { session },
     )
+    if (item!.photo) await attachPhoto(session, user, item!.photo, item!._id)
     await audit(session, 'report_lost', user, { item: item!._id })
     return item!
   })
@@ -108,7 +111,13 @@ export function closeReport(user: UserDoc, ref: string) {
 
 // Desk intake
 
-export function checkIn(user: UserDoc, ref: string, privateMarks: string) {
+export interface Intake {
+  privateMarks: string
+  /** The photo the desk takes. It replaces whatever the finder sent. */
+  photoId: string
+}
+
+export function checkIn(user: UserDoc, ref: string, { privateMarks, photoId }: Intake) {
   return transaction(async (session) => {
     const item = await itemByRef(session, ref, 'found')
     await assertMayDecide(user, item, session)
@@ -118,10 +127,12 @@ export function checkIn(user: UserDoc, ref: string, privateMarks: string) {
     const moved = expectMoved(
       await Item.findOneAndUpdate(
         { _id: item._id, status: 'reported', expiresAt: { $gt: now } },
-        { status: 'at_desk', listedAt: now, expiresAt: null, privateMarks },
+        { status: 'at_desk', listedAt: now, expiresAt: null, privateMarks, photo: photoId },
         after(session),
       ),
     )
+    await attachPhoto(session, user, moved.photo!, item._id)
+    await detachPhoto(session, item.photo)
     await audit(session, 'item_checked_in', user, { item: item._id })
     await notify(session, item.reporter ? [item.reporter] : [], 'item_checked_in', item._id)
     return moved
@@ -129,7 +140,8 @@ export function checkIn(user: UserDoc, ref: string, privateMarks: string) {
 }
 
 /** A finder with no account hands an item straight to the desk, so it is listed at once. */
-export async function logWalkIn(user: UserDoc, report: FoundReport, privateMarks: string) {
+export async function logWalkIn(user: UserDoc, report: FoundReport & Intake) {
+  const { privateMarks } = report
   if (user.role !== 'admin' && !user.desk?.equals(report.desk)) throw new AppError(403, 'FORBIDDEN')
   const fields = await foundFields(report)
   const ref = await nextReference()
@@ -149,6 +161,7 @@ export async function logWalkIn(user: UserDoc, report: FoundReport, privateMarks
       ],
       { session },
     )
+    await attachPhoto(session, user, item!.photo!, item!._id)
     await audit(session, 'walk_in_logged', user, { item: item!._id })
     return item!
   })
@@ -181,6 +194,7 @@ async function takeLostReport(
       [{ ...proof.fields, ref: proof.ref, type: 'lost', status: 'matched', reporter: user._id }],
       { session },
     )
+    if (lost!.photo) await attachPhoto(session, user, lost!.photo, lost!._id)
     await audit(session, 'report_lost', user, { item: lost!._id })
     return lost!
   }

@@ -29,6 +29,8 @@ export const loginBody = z.object({ email, password: string().min(1).max(text.em
 
 export const demoBody = z.object({ role: z.enum(roles) })
 
+const id = z.string().regex(/^[a-f\d]{24}$/)
+
 export const foundBody = z.object({
   title: required(text.titleMax),
   category: z.enum(categoryKeys),
@@ -37,6 +39,7 @@ export const foundBody = z.object({
   date: z.iso.date(),
   description: optional(text.descriptionMax),
   exactSpot: optional(text.spotMax),
+  photoId: id.optional(),
 })
 
 export const lostBody = z.object({
@@ -47,6 +50,7 @@ export const lostBody = z.object({
   date: z.iso.date(),
   reward: z.int().max(money.maxReward),
   description: optional(text.descriptionMax),
+  photoId: id.optional(),
   details: z.object({
     contents: optional(text.detailMax),
     marks: required(text.detailMax),
@@ -63,7 +67,8 @@ export const claimBody = z.union([
   z.strictObject({ lostReport: lostBody.omit({ category: true }), waiver }),
 ])
 
-export const checkInBody = z.object({ privateMarks: required(text.detailMax) })
+/** The photo the desk takes. */
+export const checkInBody = z.object({ privateMarks: required(text.detailMax), photoId: id })
 
 export const pickupBody = z.object({
   ref: required(text.nameMax),
@@ -72,9 +77,7 @@ export const pickupBody = z.object({
 
 export const approveBody = z.object({ waiver }).prefault({})
 
-export const walkInBody = foundBody.extend({ privateMarks: required(text.detailMax) })
-
-const id = z.string().regex(/^[a-f\d]{24}$/)
+export const walkInBody = foundBody.extend(checkInBody.shape)
 
 export const moveBody = z.object({ desk: id })
 

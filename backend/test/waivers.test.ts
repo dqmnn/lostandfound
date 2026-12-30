@@ -79,12 +79,16 @@ describe('a waiver', () => {
 })
 
 describe('a walk-in', () => {
-  const body = (w: Awaited<ReturnType<typeof world>>) => ({ ...w.foundReport(), privateMarks: 'initials inside' })
+  const body = async (w: Awaited<ReturnType<typeof world>>, who = w.staff) => ({
+    ...w.foundReport(),
+    privateMarks: 'initials inside',
+    photoId: await w.photo(who),
+  })
 
   it('is listed at once with no finder, records who logged it, and costs the desk share', async () => {
     const w = await world(app)
 
-    const res = await w.post('/desk/walk-ins', w.staff, body(w))
+    const res = await w.post('/desk/walk-ins', w.staff, await body(w))
 
     expect(res.status).toBe(201)
     expect(res.body).toMatchObject({ status: 'at_desk', walkIn: true, reporter: null })
@@ -99,9 +103,9 @@ describe('a walk-in', () => {
   it('is logged by staff at their own desk, or by an admin', async () => {
     const w = await world(app)
 
-    expect((await w.post('/desk/walk-ins', w.owner, body(w))).status).toBe(403)
-    expect((await w.post('/desk/walk-ins', w.otherStaff, body(w))).body).toEqual(code('FORBIDDEN'))
+    expect((await w.post('/desk/walk-ins', w.owner, await body(w))).status).toBe(403)
+    expect((await w.post('/desk/walk-ins', w.otherStaff, await body(w, w.otherStaff))).body).toEqual(code('FORBIDDEN'))
     expect((await w.post('/desk/walk-ins', w.staff, w.foundReport())).status).toBe(400)
-    expect((await w.post('/desk/walk-ins', w.admin, body(w))).status).toBe(201)
+    expect((await w.post('/desk/walk-ins', w.admin, await body(w, w.admin))).status).toBe(201)
   })
 })
