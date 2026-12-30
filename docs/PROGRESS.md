@@ -4,8 +4,8 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## Handover
 
-- **Last done:** stage 0, setup.
-- **Next:** the owner approves the mock-ups, then stage 1.
+- **Last done:** stage 0, setup. The owner approved the mock-ups on 31 December 2026.
+- **Next:** stage 1, foundation.
 - **Known problems:** none yet. New packages are installed but the old JavaScript app is still in place and the old packages are still listed; stage 1 replaces both.
 
 ## 0. Setup (Opus)
@@ -16,7 +16,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 - [x] Test database program
 - [x] Handover files
 - [x] Phone mock-ups
-- [ ] Owner approves the look
+- [x] Owner approves the look
 
 ## 1. Foundation (Sonnet)
 
