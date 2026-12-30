@@ -103,6 +103,24 @@ describe('changing a report', () => {
     })
   })
 
+  it('checks an edited lost report by the same rules, and only while nobody claims with it', async () => {
+    const w = await world(app)
+    const ref = await w.lost()
+    const edit = (body: object) => w.api.patch(`/api/items/${ref}`).set(w.owner.auth).send(body)
+
+    const low = await edit({ reward: categories.electronics.minReward - 1 })
+    expect(low.body).toMatchObject({ error: { code: 'REWARD_TOO_LOW' } })
+    expect((await edit({ title: 'Grey bag' })).body).toMatchObject({
+      title: 'Grey bag',
+      details: { marks: 'a torn strap' },
+    })
+
+    const item = await w.listed()
+    expect((await w.post(`/items/${item}/claims`, w.owner, { lostRef: ref })).status).toBe(201)
+    expect((await edit({ title: 'New words' })).status).toBe(409)
+    expect((await w.post(`/items/${ref}/close`, w.owner)).status).toBe(409)
+  })
+
   it('lets a finder withdraw before hand-in, and nobody else', async () => {
     const w = await world(app)
     const ref = await w.reported()

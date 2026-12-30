@@ -1,7 +1,8 @@
 import { Router } from 'express'
 import { rateLimits } from '../config/rules.ts'
 import type { Env } from '../config/env.ts'
-import { checkIn, getQueue } from '../controllers/desk.ts'
+import { approveClaim, createClaim, rejectClaim, withdrawClaim } from '../controllers/claims.ts'
+import { checkIn, getItemClaims, getQueue } from '../controllers/desk.ts'
 import { getHealth } from '../controllers/health.ts'
 import {
   closeItem,
@@ -12,9 +13,9 @@ import {
   patchItem,
   withdrawItem,
 } from '../controllers/items.ts'
-import { myItems } from '../controllers/me.ts'
+import { myClaims, myItems } from '../controllers/me.ts'
 import { getMeta } from '../controllers/meta.ts'
-import { authenticate, requireRole } from '../middleware/auth.ts'
+import { authenticate, currentUser, requireRole } from '../middleware/auth.ts'
 import { handle, signedIn } from '../middleware/handle.ts'
 import { limiter } from '../middleware/rateLimit.ts'
 import { demoSignIn, login, register } from '../services/accounts.ts'
@@ -61,10 +62,25 @@ export function createApiRouter({ JWT_SECRET: secret, DEMO_MODE: demo }: RouterC
   router.post('/items/:ref/withdraw', user, handle({}, withdrawItem))
   router.post('/items/:ref/close', user, handle({}, closeItem))
 
+  const claimLimit = limiter(rateLimits.claim, {
+    keyGenerator: (_req, res) => currentUser(res.locals)!.id,
+  })
+  router.post(
+    '/items/:ref/claims',
+    user,
+    claimLimit,
+    handle({ body: schema.claimBody, status: 201 }, createClaim),
+  )
+  router.post('/claims/:id/withdraw', user, handle({}, withdrawClaim))
+
   router.get('/me/items', user, handle({ query: schema.pageQuery }, myItems))
+  router.get('/me/claims', user, handle({ query: schema.pageQuery }, myClaims))
 
   router.get('/desk/queue', staff, handle({ query: schema.queueQuery }, getQueue))
   router.post('/desk/items/:ref/check-in', staff, handle({ body: schema.checkInBody }, checkIn))
+  router.get('/desk/items/:ref/claims', staff, handle({ query: schema.pageQuery }, getItemClaims))
+  router.post('/desk/claims/:id/approve', staff, handle({}, approveClaim))
+  router.post('/desk/claims/:id/reject', staff, handle({ body: schema.rejectBody }, rejectClaim))
 
   return router
 }
