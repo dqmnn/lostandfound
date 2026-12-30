@@ -6,6 +6,7 @@ import { Item } from '../src/models/Item.ts'
 import { Notification } from '../src/models/Notification.ts'
 import { Transaction } from '../src/models/Transaction.ts'
 import { runJobs } from '../src/services/jobs.ts'
+import { expireApproval, expireReport } from '../src/services/lifecycle.ts'
 import { demoProvider } from '../src/services/payments.ts'
 import { testApp } from './app.ts'
 import { useTestDatabase } from './db.ts'
@@ -56,6 +57,20 @@ describe('the expiry job', () => {
       error: { code: 'APPROVAL_EXPIRED' },
     })
     expect((await w.post(`/desk/claims/${held}/approve`, w.staff)).status).toBe(200)
+  })
+
+  it('leaves a record alone that is no longer due when its turn comes', async () => {
+    const w = await world(app)
+    const report = (await Item.findOne({ ref: await w.reported() }))!
+    const id = await w.claimed(await w.listed())
+    await w.post(`/desk/claims/${id}/approve`, w.staff)
+    const claim = (await Claim.findById(id))!
+
+    await expireReport(report._id, new Date())
+    await expireApproval(claim._id, new Date())
+
+    expect(await statusOf(report.ref)).toBe('reported')
+    expect((await Claim.findById(id))!.status).toBe('approved')
   })
 
   it('does everything once when run twice at once', async () => {

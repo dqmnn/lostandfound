@@ -1,3 +1,5 @@
+import { once } from 'node:events'
+import { rm } from 'node:fs/promises'
 import type { TestProject } from 'vitest/node'
 import { startReplSet } from '../scripts/replSet.ts'
 
@@ -11,7 +13,14 @@ declare module 'vitest' {
 export default async function setup(project: TestProject) {
   const replSet = await startReplSet()
   project.provide('mongoUri', replSet.getUri())
+  const servers = replSet.servers.map((server) => server.instanceInfo!)
   return async () => {
-    await replSet.stop()
+    // A normal stop first saves every database, which takes over ten seconds, only to delete them.
+    for (const { instance, dbPath } of servers) {
+      const mongod = instance.mongodProcess
+      if (mongod?.kill()) await once(mongod, 'exit')
+      await rm(dbPath, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 })
+    }
+    await replSet.stop({ doCleanup: false })
   }
 }
