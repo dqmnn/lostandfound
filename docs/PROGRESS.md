@@ -26,7 +26,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 - [x] Remove replaced packages; check that TypeScript 7 works with the linter, else pin the newest version that does
 - [x] Test setup: Vitest and Supertest with an in-memory replica set, Playwright using installed Edge
 - [x] Root scripts `setup`, `demo`, `check` (parts run side by side); `npm start` still starts the backend
-- [ ] GitHub Actions running `check`
+- [x] GitHub Actions running `check`
 
 ## 2. Backend core (Sonnet)
 
