@@ -18,6 +18,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
   - Who sees what is decided by `services/access.ts` (use it for private photos) and `serializers.ts`.
   - An ID card's public `title` is `null`; the web app supplies the words.
   - Moving an item across campuses: decide whether `item.campus` (where it was found, used by the feed filter) changes.
+  - Desk screens: each claim from `GET /desk/items/:ref/claims` carries two timing facts, `reportedBeforeListing` and `editedAfterListing`. Show both as facts, not as a judgement.
 - **For later stages:**
   - TypeScript is 6.0.3 in both apps: `typescript-eslint` does not run on 7.
   - API: routes go in `backend/src/routes/index.ts` with schemas in `routes/schemas.ts`; throw `AppError` for error codes, and a `ZodError` becomes `VALIDATION`. New variables go in `config/env.ts` and `.env.example`.

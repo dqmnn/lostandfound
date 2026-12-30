@@ -105,7 +105,9 @@ export function deskClaim(
     rejectReason: claim.rejectReason,
     claimant: person(claimant, audience),
     lostReport: { ...ownerItem(lost), createdAt: lost.createdAt },
-    /** The only warning the app works out. It never judges the answers. */
+    // Facts about timing for staff to weigh. The app never judges the answers.
     reportedBeforeListing: item.listedAt != null && lost.createdAt < item.listedAt,
+    /** The owner changed the report's words after the item became public. */
+    editedAfterListing: item.listedAt != null && lost.editedAt != null && lost.editedAt > item.listedAt,
   }
 }

@@ -8,7 +8,7 @@ import { Transaction } from '../src/models/Transaction.ts'
 import { splitReward } from '../src/services/money.ts'
 import { testApp } from './app.ts'
 import { useTestDatabase } from './db.ts'
-import { person, world } from './world.ts'
+import { person, today, world } from './world.ts'
 
 const app = testApp()
 const code = (value: string) => ({ error: { code: value, fields: {} } })
@@ -220,6 +220,31 @@ describe('the desk views', () => {
     })
     expect((await w.get('/desk/queue', w.owner)).status).toBe(403)
     expect((await w.get('/desk/queue', await person('staff'))).status).toBe(403)
+  })
+
+  it.each([
+    ['edited after listing', 'after', { details: { marks: 'copied from the listing' } }, true],
+    ['edited before listing', 'before', { title: 'Grey bag' }, false],
+    ['given a new reward only', 'after', { reward: categories.electronics.minReward + 1 }, false],
+    [
+      'saved with the same values',
+      'after',
+      { title: ' My bag ', location: 'cafeteria', date: today(), details: { marks: 'a torn strap' } },
+      false,
+    ],
+  ] as const)('says whether an early report was %s', async (_case, when, changes, expected) => {
+    const w = await world(app)
+    const lost = await w.lost()
+    const edit = () => w.api.patch(`/api/items/${lost}`).set(w.owner.auth).send(changes)
+
+    if (when === 'before') expect((await edit()).status).toBe(200)
+    const ref = await w.listed()
+    if (when === 'after') expect((await edit()).status).toBe(200)
+    await w.post(`/items/${ref}/claims`, w.owner, { lostRef: lost })
+
+    expect((await w.get(`/desk/items/${ref}/claims`, w.staff)).body).toMatchObject({
+      items: [{ reportedBeforeListing: true, editedAfterListing: expected }],
+    })
   })
 
   it('shows claims with the timing fact, names to staff and contact details to admins', async () => {

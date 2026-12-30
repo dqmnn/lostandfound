@@ -34,6 +34,8 @@ const schema = new Schema(
 
     /** Lost only. */
     reward: { type: Number, default: null },
+    /** Lost only: when the owner last changed what the report says. The reward does not count. */
+    editedAt: { type: Date, default: null },
     /** When staff checked it in and it became public. */
     listedAt: { type: Date, default: null },
     /** When an item not yet handed in expires. */

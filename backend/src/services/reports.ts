@@ -93,6 +93,20 @@ async function save(item: ItemDoc, fields: object) {
   return saved
 }
 
+/** Everything a lost report says, apart from the reward, in a form that can be compared. */
+const wording = (report: Omit<Awaited<ReturnType<typeof lostFields>>, 'reward'>) =>
+  JSON.stringify([
+    report.title,
+    report.category,
+    report.campus,
+    report.location,
+    report.date,
+    report.description,
+    report.details.contents,
+    report.details.marks,
+    report.details.lastSpot,
+  ])
+
 /** `parse` validates the changes for the type of item being edited. */
 export async function editReport(
   user: UserDoc,
@@ -120,5 +134,7 @@ export async function editReport(
     reward: item.reward!,
     details: { ...item.details!, marks: item.details!.marks },
   }
-  return save(item, await lostFields({ ...report, ...parse.lost() }))
+  const fields = await lostFields({ ...report, ...parse.lost() })
+  const before = wording({ ...current, ...report, date: item.date, details: report.details })
+  return save(item, wording(fields) === before ? fields : { ...fields, editedAt: new Date() })
 }
