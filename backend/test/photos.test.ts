@@ -67,6 +67,17 @@ describe('uploading', () => {
     expect(await Photo.countDocuments({ _id: await photoOf(used) })).toBe(1)
   })
 
+  it('stops when all photos together reach the storage limit', async () => {
+    const { w, send } = await setUp()
+    const huge = await Photo.create({ owner: w.owner.id, type: 'image/png', data: png, size: photos.maxStoredBytes })
+
+    const res = await send(png)
+    expect([res.status, res.body]).toMatchObject([507, { error: { code: 'STORAGE_FULL' } }])
+
+    await huge.deleteOne()
+    expect((await send(png)).status).toBe(201)
+  })
+
   it('limits how often one person can upload', async () => {
     const w = await world(testApp())
     const statuses: number[] = []

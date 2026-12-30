@@ -23,11 +23,12 @@ export function isDuplicateKey(error: unknown): boolean {
 
 export async function register(
   details: { name: string; email: string; password: string; phone?: string | undefined },
-  secret: string,
+  { secret, demo }: { secret: string; demo: boolean },
 ) {
   const { name, email, password, phone } = details
   try {
-    const user = await User.create({ name, email, phone, passwordHash: await hashPassword(password) })
+    const passwordHash = await hashPassword(password)
+    const user = await User.create({ name, email, phone, passwordHash, contactHidden: demo })
     return session(user, secret)
   } catch (error) {
     if (isDuplicateKey(error)) throw new AppError(409, 'EMAIL_TAKEN')

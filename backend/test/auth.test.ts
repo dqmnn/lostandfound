@@ -137,13 +137,13 @@ describe('demo sign-in', () => {
 })
 
 describe('rate limits', () => {
-  const failTimes = async (limited: ReturnType<typeof testApp>, times: number, from: (n: number) => string) => {
+  const failTimes = async (limited: ReturnType<typeof testApp>, times: number, from: (n: number) => string, email?: (n: number) => string) => {
     const statuses: number[] = []
     for (let n = 0; n < times; n++) {
       const res = await request(limited)
         .post('/api/auth/login')
         .set('X-Forwarded-For', from(n))
-        .send({ email: 'nobody@people.test', password: 'wrong' })
+        .send({ email: email?.(n) ?? 'nobody@people.test', password: 'wrong' })
       statuses.push(res.status)
     }
     return statuses
@@ -154,6 +154,31 @@ describe('rate limits', () => {
     const statuses = await failTimes(testApp(), limit + 1, (n) => `203.0.113.${n}`)
 
     expect(statuses).toEqual([...Array<number>(limit).fill(401), 429])
+  })
+
+  it('keeps one account’s failures from the others at the same address, up to a higher limit', async () => {
+    const shared = testApp()
+    const sameAddress = () => ''
+    await failTimes(shared, limit + 1, sameAddress)
+
+    const rest = rateLimits.signInPerAddress.limit - limit
+    const others = await failTimes(shared, rest + 1, sameAddress, (n) => `person-${n}@people.test`)
+
+    expect(others.slice(0, rest - 1)).toEqual(Array(rest - 1).fill(401))
+    expect(others.at(-1)).toBe(429)
+  })
+
+  it('counts visitors who share a demo account by their address', async () => {
+    const proxied = testApp({ TRUST_PROXY: 1 })
+    const shared = await person()
+    await User.updateOne({ _id: shared.id }, { demo: true })
+    const report = async (from: string) =>
+      (await request(proxied).post('/api/items/lost').set(shared.auth).set('X-Forwarded-For', from).send({})).status
+
+    for (let n = 0; n < rateLimits.report.limit; n++) expect(await report('203.0.113.1')).toBe(400)
+
+    expect(await report('203.0.113.1')).toBe(429)
+    expect(await report('203.0.113.2')).toBe(400)
   })
 
   it('behind one proxy, counts the address that the proxy added', async () => {

@@ -39,9 +39,9 @@ import {
 import { myClaims, myItems, myMatches, myNotifications, readNotifications } from '../controllers/me.ts'
 import { getMeta } from '../controllers/meta.ts'
 import { getPhoto, uploadPhoto } from '../controllers/photos.ts'
-import { authenticate, currentUser, requireRole } from '../middleware/auth.ts'
+import { authenticate, requireRole } from '../middleware/auth.ts'
 import { handle, signedIn } from '../middleware/handle.ts'
-import { limiter } from '../middleware/rateLimit.ts'
+import { byAccount, byPerson, limiter } from '../middleware/rateLimit.ts'
 import { demoProvider, type PaymentProvider } from '../services/payments.ts'
 import { demoSignIn, login, register } from '../services/accounts.ts'
 import { publicUser } from '../serializers.ts'
@@ -66,11 +66,12 @@ export function createApiRouter(config: RouterConfig): Router {
   router.post(
     '/auth/register',
     limiter(rateLimits.register),
-    handle({ body: schema.registerBody, status: 201 }, ({ body }) => register(body, secret)),
+    handle({ body: schema.registerBody, status: 201 }, ({ body }) => register(body, { secret, demo })),
   )
   router.post(
     '/auth/login',
-    limiter(rateLimits.signIn, { skipSuccessfulRequests: true }),
+    limiter(rateLimits.signInPerAddress, { skipSuccessfulRequests: true }),
+    limiter(rateLimits.signIn, { skipSuccessfulRequests: true, keyGenerator: byAccount }),
     handle({ body: schema.loginBody }, ({ body }) => login(body.email, body.password, secret)),
   )
   if (demo) {
@@ -84,16 +85,15 @@ export function createApiRouter(config: RouterConfig): Router {
 
   router.get('/items', visitor, handle({ query: schema.feedQuery }, listItems))
   router.get('/items/:ref', visitor, handle({}, getItem))
-  router.post('/items/found', user, handle({ body: schema.foundBody, status: 201 }, createFound))
-  router.post('/items/lost', user, handle({ body: schema.lostBody, status: 201 }, createLost))
+  const reportLimit = limiter(rateLimits.report, { keyGenerator: byPerson })
+  router.post('/items/found', user, reportLimit, handle({ body: schema.foundBody, status: 201 }, createFound))
+  router.post('/items/lost', user, reportLimit, handle({ body: schema.lostBody, status: 201 }, createLost))
   // Validated once the type of item is known.
   router.patch('/items/:ref', user, handle({ body: schema.anyBody }, patchItem))
   router.post('/items/:ref/withdraw', user, handle({}, withdrawItem))
   router.post('/items/:ref/close', user, handle({}, closeItem))
 
-  const claimLimit = limiter(rateLimits.claim, {
-    keyGenerator: (_req, res) => currentUser(res.locals)!.id,
-  })
+  const claimLimit = limiter(rateLimits.claim, { keyGenerator: byPerson })
   router.post(
     '/items/:ref/claims',
     user,
@@ -107,9 +107,7 @@ export function createApiRouter(config: RouterConfig): Router {
   router.post('/claims/:id/dispute', user, handle({ body: schema.reasonBody }, openDispute))
   router.get('/claims/:id/pickup', user, handle({}, getPickup))
 
-  const uploadLimit = limiter(rateLimits.upload, {
-    keyGenerator: (_req, res) => currentUser(res.locals)!.id,
-  })
+  const uploadLimit = limiter(rateLimits.upload, { keyGenerator: byPerson })
   // Its own size limit: the body is read only once the person is known.
   const imageBody = express.raw({ type: () => true, limit: photos.maxBytes })
   router.post('/photos', user, uploadLimit, imageBody, uploadPhoto)
@@ -131,9 +129,7 @@ export function createApiRouter(config: RouterConfig): Router {
   router.post('/desk/claims/:id/refund', staff, handle({ body: schema.reasonBody }, refundClaim(payments)))
 
   router.post('/desk/claims/:id/reissue-code', staff, handle({}, reissueCode))
-  const pickupLimit = limiter(rateLimits.pickup, {
-    keyGenerator: (_req, res) => currentUser(res.locals)!.id,
-  })
+  const pickupLimit = limiter(rateLimits.pickup, { keyGenerator: byPerson })
   router.post('/desk/pickup', staff, pickupLimit, handle({ body: schema.pickupBody }, handOver(payments)))
 
   router.post('/desk/items/:ref/move', staff, handle({ body: schema.moveBody }, moveItem))

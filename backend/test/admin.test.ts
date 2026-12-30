@@ -1,10 +1,11 @@
+import request from 'supertest'
 import { describe, expect, it } from 'vitest'
 import { lists } from '../src/config/rules.ts'
 import { AuditLog } from '../src/models/AuditLog.ts'
 import { User } from '../src/models/User.ts'
 import { testApp } from './app.ts'
 import { useTestDatabase } from './db.ts'
-import { person, world, type Person } from './world.ts'
+import { person, tokenFor, world, type Person } from './world.ts'
 
 const app = testApp()
 const code = (value: string) => ({ error: { code: value, fields: {} } })
@@ -51,6 +52,33 @@ describe('admin routes', () => {
       money: { disputed: { amount: 500 } },
       disputes: 1,
     })
+  })
+
+  it('hide the contact details of people who registered on the public demo', async () => {
+    const { w } = await setUp()
+    const register = async (demo: boolean) => {
+      const email = `visitor-${String(demo)}@people.test`
+      const body = { name: 'Visitor', email, phone: '+254 711 222 333', password: 'long enough' }
+      const res = await request(testApp({ DEMO_MODE: demo })).post('/api/auth/register').send(body)
+      expect(res.body).toMatchObject({ user: { email } })
+      return email
+    }
+    const hidden = await register(true)
+    const shown = await register(false)
+
+    const users = await w.get('/admin/users', w.admin)
+
+    expect(users.text).toContain(shown)
+    expect(users.text).not.toContain(hidden)
+    const { items } = users.body as { items: object[] }
+    expect(items.slice(0, 2)).toMatchObject([{ email: shown }, { name: 'Visitor', email: null, phone: null }])
+
+    // The same holds wherever an admin sees a person.
+    const visitor = (await User.findOne({ email: hidden }))!
+    const auth = { Authorization: `Bearer ${tokenFor(visitor.id)}` }
+    const ref = await w.listed({}, { id: visitor.id, name: 'Visitor', email: hidden, phone: '', auth })
+    const item = await w.get(`/items/${ref}`, w.admin)
+    expect(item.body).toMatchObject({ reporter: { name: 'Visitor', email: null, phone: null } })
   })
 
   it('page their lists', async () => {

@@ -246,6 +246,19 @@ describe('the desk views', () => {
     })
   })
 
+  it('says when the claimant works at the desk and could have read its notes', async () => {
+    const w = await world(app)
+    const ref = await w.listed()
+    await w.claimed(ref)
+    await w.claimed(ref, w.otherStaff)
+    await w.claimed(ref, w.staff)
+
+    // Newest first.
+    expect((await w.get(`/desk/items/${ref}/claims`, w.admin)).body).toMatchObject({
+      items: [{ claimantWorksHere: true }, { claimantWorksHere: false }, { claimantWorksHere: false }],
+    })
+  })
+
   it('shows claims with the timing fact, names to staff and contact details to admins', async () => {
     const w = await world(app)
     const early = await w.lost()

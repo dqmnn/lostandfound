@@ -19,11 +19,21 @@ function typeOf(data: Buffer) {
   return null
 }
 
+/** Adds up the sizes from their index, without reading any photo. */
+async function storedBytes() {
+  const [total] = await Photo.aggregate<{ bytes: number }>([
+    { $match: { size: { $gte: 0 } } },
+    { $group: { _id: null, bytes: { $sum: '$size' } } },
+  ])
+  return total?.bytes ?? 0
+}
+
 /** Keeps an upload that nothing uses yet. Only a few of those are kept for each person. */
 export async function savePhoto(user: UserDoc, data: unknown) {
   const type = Buffer.isBuffer(data) ? typeOf(data) : null
   if (!Buffer.isBuffer(data) || !type) throw new AppError(415, 'UNSUPPORTED_PHOTO')
-  const photo = await Photo.create({ owner: user._id, type, data })
+  if ((await storedBytes()) + data.length > photos.maxStoredBytes) throw new AppError(507, 'STORAGE_FULL')
+  const photo = await Photo.create({ owner: user._id, type, data, size: data.length })
 
   const older = await Photo.find({ owner: user._id, item: null }, '_id')
     .sort({ createdAt: -1, _id: -1 })

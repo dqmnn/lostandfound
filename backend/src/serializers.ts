@@ -3,7 +3,7 @@ import { pickup as codeRules } from './config/rules.ts'
 import type { ClaimDoc } from './models/Claim.ts'
 import type { ItemDoc } from './models/Item.ts'
 import type { UserDoc } from './models/User.ts'
-import type { Audience } from './services/access.ts'
+import { worksAt, type Audience } from './services/access.ts'
 import { isDisposable, isUncollected } from './services/flags.ts'
 
 export const day = (date: Date) => date.toISOString().slice(0, 10)
@@ -19,11 +19,15 @@ export function publicUser(user: UserDoc) {
   }
 }
 
+/** Null for someone who registered on the public demo, where anyone can be an admin. */
+const contactOf = (user: UserDoc) =>
+  user.contactHidden ? { email: null, phone: null } : { email: user.email, phone: user.phone }
+
 /** Another person as staff see them (name) or as an admin does (with contact details). */
 export function person(user: UserDoc | null, audience: Audience) {
   if (!user) return null
   return audience === 'admin'
-    ? { id: user.id, name: user.name, email: user.email, phone: user.phone }
+    ? { id: user.id, name: user.name, ...contactOf(user) }
     : { name: user.name }
 }
 
@@ -145,6 +149,8 @@ export function deskClaim(
     rejectReason: claim.rejectReason,
     rejectCode: claim.rejectCode,
     claimant: person(claimant, audience),
+    /** The claimant works at this desk, so they could have read what it recorded. */
+    claimantWorksHere: claimant !== null && worksAt(claimant, item),
     waiverRequest: waiverOf(claim.waiverRequest),
     waiver: waiverOf(claim.waiver),
     lostReport: { ...ownerItem(lost), createdAt: lost.createdAt },
@@ -210,7 +216,7 @@ export function auditEntry(
 }
 
 export function adminUser(user: UserDoc) {
-  return { ...publicUser(user), banned: user.banned, demo: user.demo, createdAt: user.createdAt }
+  return { ...publicUser(user), ...contactOf(user), banned: user.banned, demo: user.demo, createdAt: user.createdAt }
 }
 
 export function adminDesk(desk: {

@@ -66,6 +66,8 @@ export const photos = {
   maxDimension: 1600,
   maxBytes: 2 * 1024 * 1024,
   types: ['image/jpeg', 'image/png', 'image/webp'],
+  /** All photos together. A free database holds 512 MB. */
+  maxStoredBytes: 300 * 1024 * 1024,
   /** Uploads not yet used by anything that are kept per person; older ones go. */
   maxUnattached: 10,
   /** How long an unused upload is kept. */
@@ -122,11 +124,14 @@ export const auth = {
 const minute = 60_000
 
 export const rateLimits = {
-  /** Failed sign-ins only, per address. */
+  /** Failed sign-ins only, per address and account: a campus network shares one address. */
   signIn: { limit: 10, windowMs: 15 * minute },
+  /** Failed sign-ins only, per address, whatever the account. */
+  signInPerAddress: { limit: 100, windowMs: 15 * minute },
   register: { limit: 10, windowMs: 60 * minute },
   demoSignIn: { limit: 60, windowMs: 15 * minute },
   /** Per signed-in person. */
+  report: { limit: 30, windowMs: 24 * 60 * minute },
   claim: { limit: 20, windowMs: 60 * minute },
   /** Per signed-in person. */
   upload: { limit: 60, windowMs: 60 * minute },

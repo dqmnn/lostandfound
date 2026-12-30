@@ -13,6 +13,8 @@ const schema = new Schema(
     banned: { type: Boolean, default: false },
     /** A shared account of the public demo. */
     demo: { type: Boolean, default: false },
+    /** Registered on the public demo, where anyone can sign in as an admin. */
+    contactHidden: { type: Boolean, default: false },
     /** Raised on every claim, so that one person's simultaneous claims queue up. */
     claimSeq: { type: Number, default: 0 },
   },

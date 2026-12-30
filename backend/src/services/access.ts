@@ -16,7 +16,7 @@ const hasClaimed = async (user: UserDoc, item: ItemDoc, session: ClientSession |
   item.type === 'found' &&
   (await Claim.exists({ item: item._id, claimant: user._id }).session(session)) !== null
 
-const worksAt = (user: UserDoc, item: ItemDoc) =>
+export const worksAt = (user: UserDoc, item: ItemDoc) =>
   user.role === 'admin' || (user.role === 'staff' && item.desk !== null && same(user.desk, item.desk!))
 
 /**

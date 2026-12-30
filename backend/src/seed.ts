@@ -117,12 +117,8 @@ export async function seedDemoData(now = new Date()): Promise<void> {
 
   let photoCount = 0
   async function picture(category: Category, owner: Id, item: Id) {
-    const photo = await Photo.create({
-      owner,
-      item,
-      type: 'image/png',
-      data: drawing(category, photoCount++),
-    })
+    const data = drawing(category, photoCount++)
+    const photo = await Photo.create({ owner, item, type: 'image/png', data, size: data.length })
     await Item.updateOne({ _id: item }, { photo: photo._id })
   }
 
