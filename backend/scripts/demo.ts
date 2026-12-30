@@ -14,6 +14,7 @@ async function start() {
     PORT: process.env.API_PORT ?? '5000',
   })
   const stopServer = await startServer(env, seedDemoData)
+  process.send?.('ready')
 
   return async () => {
     await stopServer()
