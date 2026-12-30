@@ -164,3 +164,47 @@ export function deskClaim(
     editedAfterListing: item.listedAt != null && lost.editedAt != null && lost.editedAt > item.listedAt,
   }
 }
+
+type Id = { toString(): string } | null | undefined
+
+export function notification(
+  row: { _id: Id; type: string; claim?: Id; read: boolean; createdAt: Date },
+  ref: string,
+) {
+  return {
+    id: row._id!.toString(),
+    type: row.type,
+    ref,
+    claimId: row.claim?.toString() ?? null,
+    read: row.read,
+    createdAt: row.createdAt,
+  }
+}
+
+export function auditEntry(
+  row: {
+    _id: Id
+    action: string
+    createdAt: Date
+    claim?: Id
+    user?: Id
+    desk?: Id
+    fromDesk?: Id
+    reason?: string | null
+  },
+  actor: UserDoc | null,
+  ref: string | null,
+) {
+  return {
+    id: row._id!.toString(),
+    action: row.action,
+    at: row.createdAt,
+    actor: actor && { id: actor.id, name: actor.name },
+    ref,
+    claimId: row.claim?.toString() ?? null,
+    userId: row.user?.toString() ?? null,
+    deskId: row.desk?.toString() ?? null,
+    fromDeskId: row.fromDesk?.toString() ?? null,
+    reason: row.reason ?? null,
+  }
+}

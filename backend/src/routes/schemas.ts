@@ -1,6 +1,6 @@
 // What each route accepts. Unknown fields are dropped, so they cannot reach the database.
 import { z } from 'zod'
-import { auth, categoryKeys, locationKeys, money, pickup, text, waivers } from '../config/rules.ts'
+import { auth, categoryKeys, lists, locationKeys, money, pickup, text, waivers } from '../config/rules.ts'
 import { itemTypes, roles } from '../models/statuses.ts'
 
 // Every free-text value starts here. MongoDB cannot search for a NUL character, so none is taken.
@@ -82,6 +82,8 @@ export const walkInBody = foundBody.extend(checkInBody.shape)
 export const moveBody = z.object({ desk: id })
 
 export const resolveBody = z.object({ resolution: z.enum(['refund', 'dismiss']), note: required(text.reasonMax) })
+
+export const readBody = z.object({ ids: z.array(id).max(lists.pageSize).optional() }).prefault({})
 
 export const reasonBody = z.object({ reason: required(text.reasonMax) })
 

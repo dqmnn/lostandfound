@@ -1,6 +1,7 @@
 import express, { Router } from 'express'
 import { photos, rateLimits } from '../config/rules.ts'
 import type { Env } from '../config/env.ts'
+import { listAudit } from '../controllers/admin.ts'
 import {
   approveClaim,
   createClaim,
@@ -25,7 +26,7 @@ import {
   patchItem,
   withdrawItem,
 } from '../controllers/items.ts'
-import { myClaims, myItems } from '../controllers/me.ts'
+import { myClaims, myItems, myMatches, myNotifications, readNotifications } from '../controllers/me.ts'
 import { getMeta } from '../controllers/meta.ts'
 import { getPhoto, uploadPhoto } from '../controllers/photos.ts'
 import { authenticate, currentUser, requireRole } from '../middleware/auth.ts'
@@ -107,6 +108,10 @@ export function createApiRouter(config: RouterConfig): Router {
   router.get('/me/items', user, handle({ query: schema.pageQuery }, myItems))
   router.get('/me/claims', user, handle({ query: schema.pageQuery }, myClaims))
 
+  router.get('/me/matches', user, handle({ query: schema.pageQuery }, myMatches))
+  router.get('/me/notifications', user, handle({ query: schema.pageQuery }, myNotifications))
+  router.post('/me/notifications/read', user, handle({ body: schema.readBody }, readNotifications))
+
   router.get('/desk/queue', staff, handle({ query: schema.queueQuery }, getQueue))
   router.post('/desk/walk-ins', staff, handle({ body: schema.walkInBody, status: 201 }, logWalkIn))
   router.post('/desk/items/:ref/check-in', staff, handle({ body: schema.checkInBody }, checkIn))
@@ -124,6 +129,7 @@ export function createApiRouter(config: RouterConfig): Router {
   router.post('/desk/items/:ref/move', staff, handle({ body: schema.moveBody }, moveItem))
 
   const admin = [visitor, requireRole('admin')]
+  router.get('/admin/audit', admin, handle({ query: schema.pageQuery }, listAudit))
   router.post(
     '/admin/disputes/:id/resolve',
     admin,

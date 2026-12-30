@@ -84,6 +84,28 @@ export const text = {
   searchMax: 80,
 }
 
+/** How a lost report is scored against a found item of the same category. */
+export const matching = {
+  sameCampus: 3,
+  /** On top of the campus. */
+  sameLocation: 2,
+  /** Lost and found at most this many days apart. */
+  closeDays: 2,
+  closeDate: 3,
+  nearDays: 7,
+  nearDate: 1,
+  /** Per word the two titles share. */
+  sharedWord: 2,
+  maxWordPoints: 4,
+  wordMin: 3,
+  commonWords: ['the', 'and', 'with', 'for', 'lost', 'found'],
+  threshold: 6,
+  /** Found this long before the day the owner says it was lost, people misremember. */
+  daysBefore: 1,
+  daysAfter: 30,
+  perReport: 5,
+}
+
 export const lists = {
   pageSize: 20,
 }

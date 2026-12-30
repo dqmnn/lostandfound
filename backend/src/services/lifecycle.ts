@@ -15,6 +15,7 @@ import { User, type UserDoc } from '../models/User.ts'
 import { blockingClaimStatuses, openClaimStatuses, type ItemType } from '../models/statuses.ts'
 import { assertMayDecide, assertOwner, audienceOf } from './access.ts'
 import { isDisposable } from './flags.ts'
+import { ownersToTell } from './matching.ts'
 import { splitReward } from './money.ts'
 import { attachPhoto, detachPhoto } from './photos.ts'
 import { audit, deskStaff, notify } from './records.ts'
@@ -135,6 +136,7 @@ export function checkIn(user: UserDoc, ref: string, { privateMarks, photoId }: I
     await detachPhoto(session, item.photo)
     await audit(session, 'item_checked_in', user, { item: item._id })
     await notify(session, item.reporter ? [item.reporter] : [], 'item_checked_in', item._id)
+    await notify(session, await ownersToTell(moved, session), 'match_found', item._id)
     return moved
   })
 }
@@ -163,6 +165,7 @@ export async function logWalkIn(user: UserDoc, report: FoundReport & Intake) {
     )
     await attachPhoto(session, user, item!.photo!, item!._id)
     await audit(session, 'walk_in_logged', user, { item: item!._id })
+    await notify(session, await ownersToTell(item!, session), 'match_found', item!._id)
     return item!
   })
 }
