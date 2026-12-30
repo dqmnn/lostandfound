@@ -12,7 +12,7 @@ import {
   rejectClaim,
   withdrawClaim,
 } from '../controllers/claims.ts'
-import { checkIn, getItemClaims, getQueue } from '../controllers/desk.ts'
+import { checkIn, getItemClaims, getQueue, logWalkIn } from '../controllers/desk.ts'
 import { getHealth } from '../controllers/health.ts'
 import {
   closeItem,
@@ -96,9 +96,10 @@ export function createApiRouter(config: RouterConfig): Router {
   router.get('/me/claims', user, handle({ query: schema.pageQuery }, myClaims))
 
   router.get('/desk/queue', staff, handle({ query: schema.queueQuery }, getQueue))
+  router.post('/desk/walk-ins', staff, handle({ body: schema.walkInBody, status: 201 }, logWalkIn))
   router.post('/desk/items/:ref/check-in', staff, handle({ body: schema.checkInBody }, checkIn))
   router.get('/desk/items/:ref/claims', staff, handle({ query: schema.pageQuery }, getItemClaims))
-  router.post('/desk/claims/:id/approve', staff, handle({}, approveClaim))
+  router.post('/desk/claims/:id/approve', staff, handle({ body: schema.approveBody }, approveClaim))
   router.post('/desk/claims/:id/reject', staff, handle({ body: schema.reasonBody }, rejectClaim))
   router.post('/desk/claims/:id/refund', staff, handle({ body: schema.reasonBody }, refundClaim(payments)))
 

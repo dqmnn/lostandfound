@@ -1,5 +1,11 @@
 import { model, Schema, type HydratedDocument, type InferSchemaType } from 'mongoose'
+import { waivers } from '../config/rules.ts'
 import { blockingClaimStatuses, claimStatuses, openClaimStatuses, rejectCodes } from './statuses.ts'
+
+const waiver = new Schema(
+  { reason: { type: String, enum: waivers.reasons, required: true }, note: { type: String, default: '' } },
+  { _id: false },
+)
 
 const schema = new Schema(
   {
@@ -9,6 +15,9 @@ const schema = new Schema(
     status: { type: String, enum: claimStatuses, default: 'pending' },
     /** Which of the person's few open claims this is. */
     slot: { type: Number, required: true },
+    /** What the claimant asked for, and what the desk granted. */
+    waiverRequest: { type: waiver, default: null },
+    waiver: { type: waiver, default: null },
     rejectReason: { type: String, default: null },
     /** Set instead of a reason when the system rejects: a key the web app turns into words. */
     rejectCode: { type: String, enum: [...rejectCodes, null], default: null },

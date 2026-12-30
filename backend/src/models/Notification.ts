@@ -11,6 +11,7 @@ export const notificationTypes = [
   'item_returned',
   'reward_released',
   'code_reissued',
+  'reward_waived',
 ] as const
 export type NotificationType = (typeof notificationTypes)[number]
 

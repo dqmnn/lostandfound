@@ -39,6 +39,13 @@ export const claims = {
   maxOpenPerPerson: 3,
 }
 
+export const waivers = {
+  /** `id_card` applies to ID cards only. */
+  reasons: ['id_card', 'hardship'],
+} as const
+
+export type WaiverReason = (typeof waivers.reasons)[number]
+
 export const time = {
   /** Campus time (Nairobi), used to tell what "today" is. */
   utcOffsetHours: 3,

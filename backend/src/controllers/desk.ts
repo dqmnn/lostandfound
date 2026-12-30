@@ -4,7 +4,7 @@ import { signedIn, type Input } from '../middleware/handle.ts'
 import { Claim } from '../models/Claim.ts'
 import { Item } from '../models/Item.ts'
 import { User } from '../models/User.ts'
-import type { checkInBody, pageQuery, queueQuery } from '../routes/schemas.ts'
+import type { checkInBody, pageQuery, queueQuery, walkInBody } from '../routes/schemas.ts'
 import { deskClaim } from '../serializers.ts'
 import { assertMayDecide, audienceOf } from '../services/access.ts'
 import * as lifecycle from '../services/lifecycle.ts'
@@ -38,6 +38,13 @@ export async function getQueue(input: Input<undefined, z.infer<typeof queueQuery
     ),
   )
   return toPage(rows, (item) => item.date, (item) => shown.get(item.ref)!)
+}
+
+export async function logWalkIn(input: Input<z.infer<typeof walkInBody>, undefined>) {
+  const user = signedIn(input)
+  const { privateMarks, ...report } = input.body
+  const item = await lifecycle.logWalkIn(user, report, privateMarks)
+  return show(item, (await audienceOf(user, item))!)
 }
 
 export async function checkIn(input: Input<z.infer<typeof checkInBody>, undefined>) {

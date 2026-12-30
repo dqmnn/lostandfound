@@ -3,7 +3,7 @@
 // Money is moved by the payment provider outside these transactions (services/checkout.ts).
 import { randomInt } from 'node:crypto'
 import type { ClientSession } from 'mongoose'
-import { claims, pickup, time } from '../config/rules.ts'
+import { claims, pickup, time, type Category, type WaiverReason } from '../config/rules.ts'
 import { transaction } from '../db.ts'
 import { AppError } from '../errors.ts'
 import { Claim, type ClaimDoc } from '../models/Claim.ts'
@@ -126,9 +126,46 @@ export function checkIn(user: UserDoc, ref: string, privateMarks: string) {
   })
 }
 
+/** A finder with no account hands an item straight to the desk, so it is listed at once. */
+export async function logWalkIn(user: UserDoc, report: FoundReport, privateMarks: string) {
+  if (user.role !== 'admin' && !user.desk?.equals(report.desk)) throw new AppError(403, 'FORBIDDEN')
+  const fields = await foundFields(report)
+  const ref = await nextReference()
+  return transaction(async (session) => {
+    const [item] = await Item.create(
+      [
+        {
+          ...fields,
+          ref,
+          type: 'found',
+          status: 'at_desk',
+          reporter: null,
+          loggedBy: user._id,
+          privateMarks,
+          listedAt: new Date(),
+        },
+      ],
+      { session },
+    )
+    await audit(session, 'walk_in_logged', user, { item: item!._id })
+    return item!
+  })
+}
+
 // Claims
 
-export type ClaimProof = { lostRef: string } | { lostReport: Omit<LostReport, 'category'> }
+export interface Waiver {
+  reason: WaiverReason
+  note?: string | undefined
+}
+
+function assertWaiverFits(waiver: Waiver | undefined, category: Category) {
+  if (waiver?.reason === 'id_card' && category !== 'id_card') throw new AppError(409, 'WAIVER_NOT_ALLOWED')
+}
+
+export type ClaimProof = ({ lostRef: string } | { lostReport: Omit<LostReport, 'category'> }) & {
+  waiver?: Waiver | undefined
+}
 
 /** A lost report that this claim uses, marked as matched. */
 async function takeLostReport(
@@ -200,9 +237,10 @@ export async function createClaim(user: UserDoc, ref: string, proof: ClaimProof)
     )
     if (slot === undefined) throw new AppError(409, 'CLAIM_LIMIT')
 
+    assertWaiverFits(proof.waiver, found.category)
     const lost = await takeLostReport(session, user, found, prepared)
     const [claim] = await Claim.create(
-      [{ item: found._id, claimant: user._id, lostItem: lost._id, slot }],
+      [{ item: found._id, claimant: user._id, lostItem: lost._id, slot, waiverRequest: proof.waiver }],
       { session },
     )
     await audit(session, 'claim_created', user, { item: found._id, claim: claim!._id })
@@ -278,13 +316,16 @@ async function claimToDecide(session: ClientSession, user: UserDoc, claimId: str
   return found
 }
 
-export function approveClaim(user: UserDoc, claimId: string) {
+/** A waived claim has nothing to pay, so it goes straight to the state a paid one reaches. */
+export function approveClaim(user: UserDoc, claimId: string, waiver?: Waiver) {
   return transaction(async (session) => {
     const { claim, item } = await claimToDecide(session, user, claimId)
+    assertWaiverFits(waiver, item.category)
+    const now = new Date()
     expectMoved(
       await Item.findOneAndUpdate(
         { _id: item._id, status: 'at_desk' },
-        { status: 'reserved' },
+        { status: waiver ? 'ready_for_pickup' : 'reserved' },
         after(session),
       ),
       'ITEM_NOT_AVAILABLE',
@@ -293,10 +334,11 @@ export function approveClaim(user: UserDoc, claimId: string) {
       await Claim.findOneAndUpdate(
         { _id: claim._id, status: 'pending' },
         {
-          status: 'approved',
           decidedBy: user._id,
-          decidedAt: new Date(),
-          expiresAt: hoursFromNow(time.approvalExpiryHours),
+          decidedAt: now,
+          ...(waiver
+            ? { status: 'paid', paidAt: now, pickupCode: newPickupCode(), waiver }
+            : { status: 'approved', expiresAt: hoursFromNow(time.approvalExpiryHours) }),
         },
         after(session),
       ),
@@ -310,14 +352,20 @@ export function approveClaim(user: UserDoc, claimId: string) {
           desk: item.desk!,
           payer: claim.claimant,
           finder: item.reporter,
-          status: 'awaiting_payment',
-          ...splitReward(lost.reward!, item.reporter !== null),
+          ...(waiver
+            ? { status: 'escrowed', amount: 0, finderShare: 0, deskShare: 0 }
+            : { status: 'awaiting_payment', ...splitReward(lost.reward!, item.reporter !== null) }),
         },
       ],
       { session },
     )
-    await audit(session, 'claim_approved', user, { item: item._id, claim: claim._id })
+    const about = { item: item._id, claim: claim._id }
+    await audit(session, 'claim_approved', user, about)
     await notify(session, [claim.claimant], 'claim_approved', item._id, claim._id)
+    if (waiver) {
+      await audit(session, 'reward_waived', user, { ...about, reason: waiver.reason })
+      await notify(session, item.reporter ? [item.reporter] : [], 'reward_waived', item._id, claim._id)
+    }
     return { claim: approved, payment: payment! }
   })
 }

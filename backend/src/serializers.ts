@@ -40,6 +40,8 @@ function publicItem(item: ItemDoc) {
     title: idCard ? null : item.title,
     description: item.type === 'lost' && !idCard ? item.description : null,
     reward: item.type === 'lost' ? item.reward : null,
+    /** The finder has no account, so an owner pays the desk's share only. */
+    walkIn: item.type === 'found' && item.reporter === null,
   }
 }
 
@@ -71,6 +73,8 @@ export function serializeItem(item: ItemDoc, audience: Audience, reporter: UserD
   }
 }
 
+const waiverOf = (waiver: ClaimDoc['waiver']) => waiver && { reason: waiver.reason, note: waiver.note }
+
 /** A claim as the person who made it sees it. The item stays in its public form. */
 export function ownClaim(
   claim: ClaimDoc,
@@ -87,6 +91,8 @@ export function ownClaim(
     paidAt: claim.paidAt,
     expiresAt: claim.expiresAt,
     lostRef: lost.ref,
+    waiverRequest: waiverOf(claim.waiverRequest),
+    waiver: waiverOf(claim.waiver),
     item: publicItem(item),
     payment: payment && { status: payment.status, amount: payment.amount },
   }
@@ -107,6 +113,8 @@ export function deskClaim(
     rejectReason: claim.rejectReason,
     rejectCode: claim.rejectCode,
     claimant: person(claimant, audience),
+    waiverRequest: waiverOf(claim.waiverRequest),
+    waiver: waiverOf(claim.waiver),
     lostReport: { ...ownerItem(lost), createdAt: lost.createdAt },
     // Facts about timing for staff to weigh. The app never judges the answers.
     reportedBeforeListing: item.listedAt != null && lost.createdAt < item.listedAt,

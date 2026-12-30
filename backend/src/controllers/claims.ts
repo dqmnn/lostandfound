@@ -6,7 +6,7 @@ import { signedIn, type Input } from '../middleware/handle.ts'
 import { Claim } from '../models/Claim.ts'
 import { Item } from '../models/Item.ts'
 import { Transaction } from '../models/Transaction.ts'
-import type { claimBody, pickupBody, reasonBody } from '../routes/schemas.ts'
+import type { approveBody, claimBody, pickupBody, reasonBody } from '../routes/schemas.ts'
 import { ownClaim } from '../serializers.ts'
 import * as checkout from '../services/checkout.ts'
 import * as lifecycle from '../services/lifecycle.ts'
@@ -86,8 +86,9 @@ export async function withdrawClaim(input: Input<undefined, undefined>) {
   return ownClaim(claim, item, lost)
 }
 
-export async function approveClaim(input: Input<undefined, undefined>) {
-  const { claim, payment } = await lifecycle.approveClaim(signedIn(input), claimId(input))
+export async function approveClaim(input: Input<z.infer<typeof approveBody>, undefined>) {
+  const { waiver } = input.body
+  const { claim, payment } = await lifecycle.approveClaim(signedIn(input), claimId(input), waiver)
   return {
     id: claim.id,
     status: claim.status,

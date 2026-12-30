@@ -9,6 +9,8 @@ const schema = new Schema(
     status: { type: String, enum: itemStatuses, required: true },
     /** Null for a walk-in: a finder with no account. */
     reporter: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    /** The staff member who logged a walk-in. */
+    loggedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     category: { type: String, enum: categoryKeys, required: true },
     campus: { type: String, required: true },
     location: { type: String, enum: locationKeys, required: true },

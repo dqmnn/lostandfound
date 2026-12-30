@@ -1,6 +1,6 @@
 // What each route accepts. Unknown fields are dropped, so they cannot reach the database.
 import { z } from 'zod'
-import { auth, categoryKeys, locationKeys, money, pickup, text } from '../config/rules.ts'
+import { auth, categoryKeys, locationKeys, money, pickup, text, waivers } from '../config/rules.ts'
 import { itemTypes, roles } from '../models/statuses.ts'
 
 // Every free-text value starts here. MongoDB cannot search for a NUL character, so none is taken.
@@ -54,11 +54,13 @@ export const lostBody = z.object({
   }),
 })
 
+const waiver = z.object({ reason: z.enum(waivers.reasons), note: optional(text.reasonMax) }).optional()
+
 /** A claim names one of the person's lost reports, or writes one. */
 export const claimBody = z.union([
-  z.strictObject({ lostRef: required(text.nameMax) }),
+  z.strictObject({ lostRef: required(text.nameMax), waiver }),
   // The category is the found item's.
-  z.strictObject({ lostReport: lostBody.omit({ category: true }) }),
+  z.strictObject({ lostReport: lostBody.omit({ category: true }), waiver }),
 ])
 
 export const checkInBody = z.object({ privateMarks: required(text.detailMax) })
@@ -67,6 +69,10 @@ export const pickupBody = z.object({
   ref: required(text.nameMax),
   code: z.string().regex(new RegExp(`^\\d{${pickup.codeDigits}}$`)),
 })
+
+export const approveBody = z.object({ waiver }).prefault({})
+
+export const walkInBody = foundBody.extend({ privateMarks: required(text.detailMax) })
 
 export const reasonBody = z.object({ reason: required(text.reasonMax) })
 
