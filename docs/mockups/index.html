@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lost property mock-ups</title>
+<meta name="claude:search" content="Phone mock-ups for a campus lost and found app, shown as six screens: browse, item, claim, pickup code, staff desk and claim comparison. Found items are drawn as manila paper tags with ink stamps on a white page. For reviewing the look before the app is built.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+:root{
+  --page:#fff; --ink:#131c33; --soft:#56607a; --line:#d5dae6; --wash:#f2f4f9;
+  --stamp:#1d3fb0; --stamp-deep:#152f86; --manila:#ecd09a; --manila-edge:#c9a563; --manila-ink:#5a4218;
+  --red:#b3261e;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#e3e7f0;color:var(--ink);font:400 16px/1.45 Archivo,Arial,sans-serif;color-scheme:light;font-variant-numeric:tabular-nums}
+::selection{background:var(--stamp);color:#fff}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0;padding:0}ul{list-style:none}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--stamp);outline-offset:2px}
+.c{font-stretch:72%;letter-spacing:0}
+
+/* board */
+.top{padding:28px 20px 4px;max-width:1300px;margin:auto}
+.top h1{font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:700;font-stretch:76%}
+.top p{max-width:62ch;margin-top:8px;color:#3d4763}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,372px),1fr));gap:36px 28px;padding:24px 20px 60px;max-width:1300px;margin:auto}
+.board figcaption{font-weight:600;margin-bottom:10px}
+.phone{background:var(--page);height:800px;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 10px 28px #1a254a26}
+.scroller{flex:1;overflow-y:auto;scrollbar-width:none}
+
+/* app parts */
+.pad{padding:0 16px}
+.bar{display:flex;align-items:center;gap:8px;min-height:56px;padding:0 16px}
+.bar b{font-size:20px;font-weight:700;font-stretch:76%}
+.bar .end{margin-left:auto}
+.ico{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;border-radius:8px;margin:0 -10px}
+.link{border:0;background:none;color:var(--stamp);font-weight:600;min-height:44px;padding:0;text-align:left}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:6px;background:var(--stamp);color:#fff;font-weight:700;font-size:17px;padding:0 16px}
+.btn:hover{background:var(--stamp-deep)}
+.btn.line{background:none;color:var(--stamp);box-shadow:inset 0 0 0 2px var(--stamp)}
+.btn.no{background:none;color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.act{padding:12px 16px 14px;border-top:1px solid var(--line);background:var(--page)}
+.act small{display:block;color:var(--soft);font-size:14px;text-align:center;margin-top:8px}
+.search{display:flex;align-items:center;gap:10px;height:54px;border:2px solid var(--ink);border-radius:6px;padding:0 14px}
+.search input{border:0;outline:0;background:none;width:100%;font-size:17px}
+.search input::placeholder{color:var(--soft)}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-top:14px}
+.tabs button{border:0;background:none;padding:0;min-height:44px;font-weight:600;color:var(--soft);border-bottom:3px solid transparent}
+.tabs .on{color:var(--ink);border-color:var(--stamp)}
+.nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--line);background:var(--page)}
+.nav button{border:0;background:none;min-height:60px;font-size:13px;font-weight:600;color:var(--soft);display:grid;place-items:center;align-content:center;gap:3px}
+.nav .on{color:var(--stamp)}
+
+/* the tag */
+.tag{position:relative;background:var(--manila);color:var(--ink);clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%,0 22px);padding:34px 10px 11px;display:block;width:100%;border:0;text-align:left}
+.tag::before{content:"";position:absolute;left:50%;top:9px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--page);box-shadow:0 0 0 4px var(--manila-edge)}
+.tag .pic{aspect-ratio:1/.86;background:#cdd5e4;overflow:hidden}
+.tag .pic svg{display:block;width:100%;height:100%}
+.tag .ref{font-weight:700;font-size:21px;line-height:1;font-stretch:68%;margin-top:9px;display:flex;justify-content:space-between;align-items:baseline}
+.tag h3{font-size:16px;line-height:1.2;font-weight:600;margin-top:5px}
+.tag p{font-size:14px;line-height:1.35;color:var(--manila-ink);margin-top:3px}
+.tags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;padding:14px 16px 20px}
+.big{margin:22px 16px 0;padding:50px 16px 16px;width:auto;clip-path:polygon(38px 0,calc(100% - 38px) 0,100% 38px,100% 100%,0 100%,0 38px)}
+.big::before{top:14px;width:22px;height:22px;margin-left:-11px;box-shadow:0 0 0 6px var(--manila-edge)}
+.big .ref{font-size:46px;margin-top:14px}
+.big h2{font-size:23px;line-height:1.15;font-weight:700;margin-top:2px}
+.string{position:absolute;left:50%;top:-44px;width:3px;height:70px;background:var(--stamp);margin-left:-1.5px;z-index:2;border-radius:0 0 2px 2px}
+.stamp{display:inline-block;border:3px solid currentColor;color:var(--stamp);font-weight:800;font-stretch:70%;font-size:22px;line-height:1;padding:7px 10px 6px;border-radius:5px;transform:rotate(-7deg);background:#ffffffd9}
+.big .stamp{position:absolute;right:22px;top:62px}
+.form{border-top:1.5px solid var(--manila-edge);margin-top:12px}
+.form div{display:grid;grid-template-columns:86px 1fr;gap:10px;padding:8px 0;border-bottom:1.5px solid var(--manila-edge);font-size:15px}
+.form dt{color:var(--manila-ink)}.form dd{font-weight:600}
+
+/* rows and sections */
+h2.h{font-size:19px;font-weight:700;line-height:1.2;margin:24px 0 8px}
+.rows>li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.rows>li:last-child{border-bottom:1px solid var(--line)}
+.rows .ref{font-weight:700;font-stretch:68%;font-size:19px;width:64px}
+.rows h3{font-size:16px;font-weight:600;line-height:1.25}
+.rows p{font-size:14px;color:var(--soft);line-height:1.35}
+.rows .go{color:var(--stamp);font-weight:700;border:0;background:none;min-height:44px;padding:0 2px}
+.split{display:flex;height:44px;border-radius:5px;overflow:hidden;font-weight:700;font-size:15px;margin-top:10px}
+.split span{display:flex;align-items:center;padding:0 12px}
+.split span{white-space:nowrap}.split .a{flex:1;background:var(--stamp);color:#fff}.split .b{flex:none;background:var(--ink);color:#fff}
+.note{color:var(--soft);font-size:15px;margin-top:8px}
+.field{margin-top:18px}.field label,.field .lab{display:block;font-weight:600;margin-bottom:6px}
+.field textarea,.field .pick{width:100%;border:1.5px solid #7c87a3;border-radius:6px;padding:11px 12px;background:#fff;font-size:16px;line-height:1.4;resize:none;display:block}
+.field textarea:focus{border-color:var(--stamp)}
+.check{display:grid;grid-template-columns:26px 1fr;gap:10px;margin-top:18px;align-items:start}
+.check input{width:24px;height:24px;margin:0;accent-color:var(--stamp)}
+.code{font-size:76px;font-weight:800;font-stretch:66%;line-height:.95;letter-spacing:.01em;display:flex;justify-content:center;gap:18px}
+.slip{background:var(--stamp);color:#fff;padding:18px 16px 24px;text-align:center}
+.slip p{font-size:16px;margin-bottom:8px}
+.qr{width:190px;margin:-2px auto 0;padding:12px;background:#fff;display:block}
+.cmp{border-top:2px solid var(--ink);margin-top:14px}
+.cmp h3{font-size:16px;font-weight:700;padding:12px 0 6px}
+.cmp .rec{background:var(--manila);padding:9px 12px;font-size:15px;font-weight:600}
+.cmp .two{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-top:0}
+.cmp .two p{background:#fff;padding:9px 12px;font-size:15px;line-height:1.35}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.who h3{font-size:17px}.who p{font-size:14px;color:var(--soft);line-height:1.35;margin-top:2px}
+.who .warn{color:var(--red);font-weight:600}
+@media(max-width:480px){.board{padding-inline:0;gap:44px}.board figcaption,.top{padding-inline:16px}.phone{border-radius:0;height:780px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Lost property desk, on a phone</h1>
+  <p>Six screens to agree on before the app is built. Every found item is a paper tag with a reference; everything else stays plain and quick to read. Names, items and amounts are samples.</p>
+</header>
+<main class="board" id="board"></main>
+<script>
+{
+const svg=(b,bg)=>`<svg viewBox="0 0 200 172" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="172" fill="${bg}"/><path d="M0 122H200V172H0z" fill="#0b1430" opacity=".13"/>${b}</svg>`;
+const pics={
+ bag:svg(`<ellipse cx="103" cy="146" rx="72" ry="9" fill="#0b1430" opacity=".28"/><path d="M76 52c0-26 48-26 48 0" fill="none" stroke="#20242f" stroke-width="8"/><rect x="34" y="50" width="132" height="94" rx="11" fill="#2d3342"/><path d="M34 61q0-11 11-11h110q11 0 11 11v30H34z" fill="#3b4256"/><rect x="48" y="101" width="104" height="33" rx="5" fill="#252a37"/><path d="M48 108h104" stroke="#8d95a8" stroke-width="2.5"/><rect x="92" y="84" width="16" height="17" rx="3" fill="#a9b0bf"/>`,"#c3cede"),
+ brolly:svg(`<ellipse cx="104" cy="150" rx="66" ry="7" fill="#0b1430" opacity=".25"/><path d="M100 36v96q0 16 14 16t14-14" fill="none" stroke="#6d4322" stroke-width="7" stroke-linecap="round"/><path d="M22 92q8-62 78-64 70 2 78 64-14-12-26 0-14-13-26 0-13-13-26 0-13-13-26 0-12-13-26 0-12-12-26 0z" fill="#a62f3b"/><path d="M74 92q2-46 26-64 24 18 26 64-13-13-26 0-13-13-26 0z" fill="#c6434e"/><path d="M100 18v12" stroke="#6d4322" stroke-width="5" stroke-linecap="round"/>`,"#d5dccf"),
+ watch:svg(`<ellipse cx="104" cy="152" rx="40" ry="7" fill="#0b1430" opacity=".25"/><path d="M80 10h40l5 38H75zM75 118h50l-5 38H80z" fill="#5d646f"/><path d="M84 10h12l-3 38H80zM80 118h12l3 38H84z" fill="#7d8591"/><rect x="60" y="43" width="80" height="80" rx="17" fill="#99a2ae"/><rect x="68" y="51" width="64" height="64" rx="9" fill="#2a3134"/><rect x="74" y="63" width="52" height="32" rx="3" fill="#b9c5a8"/><text x="100" y="87" text-anchor="middle" font-family="Archivo,Arial" font-size="21" font-weight="700" fill="#29301f">10:42</text><path d="M140 74h6v12h-6z" fill="#7d8591"/>`,"#d9d3c9"),
+ keys:svg(`<ellipse cx="106" cy="146" rx="60" ry="8" fill="#0b1430" opacity=".22"/><circle cx="80" cy="54" r="27" fill="none" stroke="#8a93a3" stroke-width="7"/><g transform="rotate(24 88 80)"><circle cx="88" cy="88" r="17" fill="#c99b3d"/><circle cx="88" cy="83" r="6" fill="#d8dfd6"/><path d="M82 103h12v44l-6 6-6-6v-7h-5v-7h5v-7h-5v-7h5z" fill="#c99b3d"/></g><g transform="rotate(-34 100 76)"><circle cx="100" cy="86" r="17" fill="#9ba4b1"/><circle cx="100" cy="81" r="6" fill="#d8dfd6"/><path d="M94 101h12v46l-6 6-6-6z" fill="#9ba4b1"/><path d="M106 118h6v6h-6zM106 130h6v6h-6z" fill="#9ba4b1"/></g>`,"#d8dfd6"),
+ calc:svg(`<ellipse cx="104" cy="156" rx="50" ry="6" fill="#0b1430" opacity=".26"/><rect x="58" y="14" width="84" height="140" rx="10" fill="#39404f"/><rect x="67" y="25" width="66" height="30" rx="3" fill="#aebd9f"/>${[0,1,2,3,4].map(r=>[0,1,2,3].map(c=>`<rect x="${68+c*17}" y="${65+r*17}" width="13" height="11" rx="2.5" fill="${c==3?'#d08a3c':'#d3d8e2'}"/>`).join('')).join('')}`,"#cbd6e6"),
+ id:`<svg viewBox="0 0 200 172" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="172" fill="#dfe4ee"/><rect x="38" y="44" width="124" height="80" rx="8" fill="#fff" stroke="#56607a" stroke-width="3"/><path d="M52 62h32v40H52zM94 66h52M94 80h40M94 94h46" stroke="#a9b2c6" stroke-width="7" fill="#a9b2c6"/><text x="100" y="149" text-anchor="middle" font-family="Archivo,Arial" font-size="15" font-weight="600" fill="#3d4763">Photo kept private</text></svg>`
+};
+const I={
+ find:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',add:'<path d="M12 5v14M5 12h14"/>',
+ mine:'<path d="M8 3h8l3 4v14H5V7zM12 7.5v.01M8.500 12.500h7M8.500 16.500h5"/>',desk:'<path d="M3 10h18M5 10v10M19 10v10M8 10V6h8v4M9 14h6"/>',
+ back:'<path d="m14 5-7 7 7 7"/>',share:'<path d="M12 15V4M8 7l4-4 4 4M5 12v8h14v-8"/>',bell:'<path d="M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4"/>',tune:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'};
+const ic=n=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const nav=(on,staff)=>`<nav class="nav" aria-label="Main">${[['find','Browse'],['add','Report'],['mine','My items'],...(staff?[['desk','Desk']]:[])].map(([i,t])=>`<button class="${t==on?'on':''}">${ic(i)}${t}</button>`).join('')}</nav>`;
+const head=(t,end='share')=>`<div class="bar"><button class="ico" aria-label="Back">${ic('back')}</button><b>${t}</b>${end?`<button class="ico end" aria-label="${end=='share'?'Share':'Notifications'}">${ic(end)}</button>`:''}</div>`;
+const tag=([p,r,t,w,d])=>`<li><button class="tag"><div class="pic">${pics[p]}</div><div class="ref">${r}</div><h3>${t}</h3><p>${w}<br>${d}</p></button></li>`;
+const row=([r,t,s,g])=>`<li><span class="ref">${r}</span><div><h3>${t}</h3><p>${s}</p></div><button class="go">${g}</button></li>`;
+
+/* sample QR: finder corners plus a fixed pattern, not scannable */
+let q='',s=7;for(let y=0;y<25;y++)for(let x=0;x<25;x++){s=(s*73+41)%1009;const c=(a,b)=>x>=a&&x<a+8&&y>=b&&y<b+8;if(!c(0,0)&&!c(17,0)&&!c(0,17)&&s%2)q+=`M${x} ${y}h1v1h-1z`}
+const f=(x,y)=>`<path d="M${x} ${y}h7v7h-7zM${x+1} ${y+1}v5h5v-5z" fill-rule="evenodd"/><path d="M${x+2} ${y+2}h3v3h-3z"/>`;
+const qr=`<svg class="qr" viewBox="0 0 25 25" fill="#131c33" role="img" aria-label="Pickup QR code, sample">${f(0,0)+f(18,0)+f(0,18)}<path d="${q}"/></svg>`;
+
+const screens=[
+['Browse',`<div class="scroller"><div class="bar"><b>Lost property</b><button class="link end">Main campus</button></div>
+<div class="pad"><label class="search">${ic('find')}<input id="q" placeholder="What did you lose?" aria-label="Search found items"></label>
+<div class="tabs"><button class="on">Found, 46</button><button>Lost, 31</button><button class="ico" style="margin:0 -10px 0 auto" aria-label="Filters">${ic('tune')}</button></div></div>
+<ul class="tags">${[['bag','LF-0427','Black laptop bag','Main Library','Today'],['brolly','LF-0426','Red umbrella','Cafeteria','Today'],['id','LF-0424','Student ID card','Lecture Hall','Yesterday'],['watch','LF-0421','Digital watch','Sports Complex','Mon 12 Oct'],['keys','LF-0419','Two keys on a ring','Parking Lot','Mon 12 Oct'],['calc','LF-0415','Calculator','Science Block','Fri 9 Oct']].map(tag).join('')}</ul></div>${nav('Browse')}`],
+
+['Item',`<div class="scroller">${head('')}<div style="position:relative;margin-top:-14px"><span class="string"></span><article class="tag big"><div class="pic">${pics.bag}</div><span class="stamp">At the desk</span><div class="ref">LF-0427</div><h2>Black laptop bag</h2>
+<dl class="form"><div><dt>Found</dt><dd>Main Library, Wed 14 Oct</dd></div><div><dt>Held at</dt><dd>Library Desk, ground floor</dd></div><div><dt>Desk open</dt><dd>Mon to Fri, 8:00 to 17:00</dd></div></dl></article></div>
+<div class="pad"><h2 class="h">What it costs to get back</h2><p>KES 500, paid only after staff agree it is yours.</p><div class="split"><span class="a">400 to the finder</span><span class="b">100 to the desk</span></div><p class="note">Can't pay, or it's an ID card? You can ask for the fee to be waived.</p></div></div>
+<div class="act"><button class="btn">This is mine</button></div>`],
+
+['Claim',`<div class="scroller">${head('Claim LF-0427','')}<div class="pad"><p>Describe what only the owner would know. Staff compare this with the bag at the desk.</p>
+<div class="field"><span class="lab">Your lost report</span><button class="pick" style="text-align:left">Black laptop bag, lost Tue 13 Oct</button></div>
+<div class="field"><label for="c1">What was inside?</label><textarea id="c1" rows="2">Grey HP charger, a blue notebook and a half-finished sudoku book</textarea></div>
+<div class="field"><label for="c2">Any marks, stickers or damage?</label><textarea id="c2" rows="2">Left zip pull is missing, tied with green thread</textarea></div>
+<div class="field"><label for="c3">Where did you last have it?</label><textarea id="c3" rows="1">Second floor, by the window</textarea></div>
+<label class="check"><input type="checkbox" id="w"><span>Ask for the KES 500 fee to be waived<br><span class="note">Staff will ask you why.</span></span></label></div></div>
+<div class="act"><button class="btn">Send claim</button><small>You can send one claim for this item.</small></div>`],
+
+['Pickup code',`<div class="scroller">${head('Collect your bag','bell')}<div class="slip"><p>Show this at the Library Desk</p><div class="code"><span>482</span><span>913</span></div></div>
+<div style="background:var(--stamp);height:96px;margin-bottom:-96px"></div><div style="position:relative">${qr}</div>
+<div class="pad"><h2 class="h">Before you hand over the code</h2><p>Look inside the bag first. Once staff enter the code, the finder is paid and it can't be undone.</p>
+<ul class="rows" style="margin-top:16px"><li><span class="ref">LF-0427</span><div><h3>Black laptop bag</h3><p>Library Desk, open until 17:00</p></div><span></span></li><li><span class="ref">500</span><div><h3>KES held safely</h3><p>Demo payment, no real money</p></div><span></span></li></ul>
+<button class="link" style="margin-top:6px">Something is wrong with this item</button></div></div>${nav('My items')}`],
+
+['Desk, for staff',`<div class="scroller"><div class="bar"><b>Library Desk</b><button class="ico end" aria-label="Notifications">${ic('bell')}</button></div><div class="pad"><label class="search">${ic('find')}<input id="d" inputmode="numeric" placeholder="Reference or pickup code" aria-label="Reference or pickup code"></label>
+<h2 class="h">Claims to decide</h2><ul class="rows">${[['LF-0427','Black laptop bag','2 claims, oldest 5 hours ago','Compare'],['LF-0424','Student ID card','1 claim, waiver asked','Review']].map(row).join('')}</ul>
+<h2 class="h">Waiting to be handed in</h2><ul class="rows">${[['LF-0430','Water bottle','Reported 20 minutes ago','Check in'],['LF-0429','Phone charger','Expires tomorrow, 9:40','Check in']].map(row).join('')}</ul>
+<h2 class="h">Ready to collect</h2><ul class="rows">${[['LF-0402','Denim jacket','Paid 3 days ago','Hand over']].map(row).join('')}</ul>
+<div style="padding:18px 0"><button class="btn line">Log an item someone brought in</button></div></div></div>${nav('Desk',1)}`],
+
+['Compare claims, for staff',`<div class="scroller">${head('LF-0427, 2 claims','')}<div class="pad"><div class="who"><div><h3>Achieng O.</h3><p>Reported it lost 1 day before it was listed</p></div><div><h3>Brian K.</h3><p class="warn">Reported it lost 2 hours after it was listed</p></div></div>
+<div class="cmp">${[['What was inside?','Charger (HP), blue notebook, sudoku book','Grey HP charger, a blue notebook and a sudoku book','A laptop and some books'],['Marks or damage','Left zip pull missing, green thread','Left zip pull is missing, tied with green thread','No damage'],['Where it was found','2nd floor, window desks','Second floor, by the window','In the library']].map(([h,r,a,b])=>`<h3>${h}</h3><p class="rec">At the desk: ${r}</p><div class="two"><p>${a}</p><p>${b}</p></div>`).join('')}</div>
+<p class="note" style="padding-bottom:16px">Approving one keeps the other on hold until the bag is collected.</p></div></div>
+<div class="act" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn">Approve</button><button class="btn no">Reject</button></div>`]
+];
+document.getElementById('board').innerHTML=screens.map(([t,h])=>`<figure><figcaption>${t}</figcaption><div class="phone">${h}</div></figure>`).join('');
+}
+</script>
+</body>
+</html>
