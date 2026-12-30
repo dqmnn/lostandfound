@@ -44,7 +44,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 - [x] Reports: found, lost, edit, withdraw, close
 - [x] Public feed with search, filters and paging
 - [x] Lifecycle service: check-in, claims, approve, reject, withdraw
-- [ ] Tests, including two people approving at once and private fields never leaking
+- [x] Tests, including two people approving at once and private fields never leaking
 
 ## 3. Backend services (Sonnet)
 
