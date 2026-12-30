@@ -93,6 +93,21 @@ describe('tokens', () => {
 
     expect(exp - iat).toBe(auth.tokenDays * 24 * 60 * 60)
   })
+
+  it('stops a banned person and applies a new role at once', async () => {
+    const user = await person()
+    const queue = () => request(app).get('/api/desk/queue').set(user.auth)
+    expect((await queue()).status).toBe(403)
+
+    await User.updateOne({ _id: user.id }, { role: 'admin' })
+    expect((await queue()).status).toBe(200)
+
+    await User.updateOne({ _id: user.id }, { banned: true })
+    for (const path of ['/api/desk/queue', '/api/auth/me', '/api/items']) {
+      const res = await request(app).get(path).set(user.auth)
+      expect(res.body).toEqual({ error: { code: 'BANNED', fields: {} } })
+    }
+  })
 })
 
 describe('demo sign-in', () => {

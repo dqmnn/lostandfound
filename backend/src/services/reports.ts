@@ -1,0 +1,124 @@
+// Checks what a report says against the campus lists and the money rules, and edits reports.
+import { Types } from 'mongoose'
+import { categories, time, type Category, type LocationKey } from '../config/rules.ts'
+import { AppError } from '../errors.ts'
+import { Campus } from '../models/Campus.ts'
+import { Desk } from '../models/Desk.ts'
+import { Item, type ItemDoc } from '../models/Item.ts'
+import type { UserDoc } from '../models/User.ts'
+import { assertOwner } from './access.ts'
+
+export interface FoundReport {
+  title: string
+  category: Category
+  location: LocationKey
+  desk: string
+  date: string
+  description?: string | undefined
+  exactSpot?: string | undefined
+}
+
+export interface LostReport {
+  title: string
+  category: Category
+  campus: string
+  location: LocationKey
+  date: string
+  reward: number
+  description?: string | undefined
+  details: { contents?: string | undefined; marks: string; lastSpot?: string | undefined }
+}
+
+const invalid = (field: string, problem: string) => new AppError(400, 'VALIDATION', { [field]: problem })
+
+function toDate(date: string): Date {
+  const today = new Date(Date.now() + time.utcOffsetHours * 3_600_000).toISOString().slice(0, 10)
+  if (date > today) throw invalid('date', 'in_future')
+  return new Date(`${date}T00:00:00Z`)
+}
+
+async function checkLocation(campusKey: string, location: LocationKey) {
+  const campus = await Campus.findOne({ key: campusKey })
+  if (!campus) throw invalid('campus', 'unknown')
+  if (!campus.locations.includes(location)) throw invalid('location', 'not_on_campus')
+}
+
+export async function foundFields(report: FoundReport) {
+  const desk = Types.ObjectId.isValid(report.desk) ? await Desk.findById(report.desk) : null
+  if (!desk) throw invalid('desk', 'unknown')
+  await checkLocation(desk.campus, report.location)
+  return {
+    title: report.title,
+    category: report.category,
+    campus: desk.campus,
+    location: report.location,
+    desk: desk._id,
+    date: toDate(report.date),
+    description: report.description ?? '',
+    exactSpot: report.exactSpot ?? '',
+  }
+}
+
+export async function lostFields(report: LostReport) {
+  await checkLocation(report.campus, report.location)
+  if (report.reward < categories[report.category].minReward) {
+    throw new AppError(400, 'REWARD_TOO_LOW', { reward: 'too_small' })
+  }
+  return {
+    title: report.title,
+    category: report.category,
+    campus: report.campus,
+    location: report.location,
+    date: toDate(report.date),
+    reward: report.reward,
+    description: report.description ?? '',
+    details: {
+      contents: report.details.contents ?? '',
+      marks: report.details.marks,
+      lastSpot: report.details.lastSpot ?? '',
+    },
+  }
+}
+
+/** A found report can change until it is handed in; a lost report while nobody is claiming with it. */
+const editableStatus = { found: 'reported', lost: 'searching' } as const
+
+async function save(item: ItemDoc, fields: object) {
+  const saved = await Item.findOneAndUpdate(
+    { _id: item._id, status: editableStatus[item.type] },
+    { $set: fields },
+    { returnDocument: 'after' },
+  )
+  if (!saved) throw new AppError(409, 'INVALID_STATE')
+  return saved
+}
+
+/** `parse` validates the changes for the type of item being edited. */
+export async function editReport(
+  user: UserDoc,
+  ref: string,
+  parse: { found: () => Partial<FoundReport>; lost: () => Partial<LostReport> },
+) {
+  const item = await Item.findOne({ ref })
+  if (!item) throw new AppError(404, 'NOT_FOUND')
+  await assertOwner(user, item)
+
+  const current = {
+    title: item.title,
+    category: item.category,
+    location: item.location,
+    date: item.date.toISOString().slice(0, 10),
+    description: item.description,
+  }
+  if (item.type === 'found') {
+    const report = { ...current, desk: item.desk!.toString(), exactSpot: item.exactSpot }
+    return save(item, await foundFields({ ...report, ...parse.found() }))
+  }
+  const report = {
+    ...current,
+    campus: item.campus,
+    reward: item.reward!,
+    details: { ...item.details!, marks: item.details!.marks },
+  }
+  return save(item, await lostFields({ ...report, ...parse.lost() }))
+}

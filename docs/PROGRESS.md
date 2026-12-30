@@ -41,8 +41,8 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 - [x] `rules.ts` and `GET /meta`
 - [x] Models, reference counter, indexes
 - [x] Auth, roles, desk access, demo sign-in, error codes, rate limits, serializers
-- [ ] Reports: found, lost, edit, withdraw, close
-- [ ] Public feed with search, filters and paging
+- [x] Reports: found, lost, edit, withdraw, close
+- [x] Public feed with search, filters and paging
 - [ ] Lifecycle service: check-in, claims, approve, reject, withdraw
 - [ ] Tests, including two people approving at once and private fields never leaking
 

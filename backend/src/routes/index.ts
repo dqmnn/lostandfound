@@ -1,7 +1,18 @@
 import { Router } from 'express'
 import { rateLimits } from '../config/rules.ts'
 import type { Env } from '../config/env.ts'
+import { checkIn, getQueue } from '../controllers/desk.ts'
 import { getHealth } from '../controllers/health.ts'
+import {
+  closeItem,
+  createFound,
+  createLost,
+  getItem,
+  listItems,
+  patchItem,
+  withdrawItem,
+} from '../controllers/items.ts'
+import { myItems } from '../controllers/me.ts'
 import { getMeta } from '../controllers/meta.ts'
 import { authenticate, requireRole } from '../middleware/auth.ts'
 import { handle, signedIn } from '../middleware/handle.ts'
@@ -40,6 +51,20 @@ export function createApiRouter({ JWT_SECRET: secret, DEMO_MODE: demo }: RouterC
     )
   }
   router.get('/auth/me', user, handle({}, (input) => publicUser(signedIn(input))))
+
+  router.get('/items', visitor, handle({ query: schema.feedQuery }, listItems))
+  router.get('/items/:ref', visitor, handle({}, getItem))
+  router.post('/items/found', user, handle({ body: schema.foundBody, status: 201 }, createFound))
+  router.post('/items/lost', user, handle({ body: schema.lostBody, status: 201 }, createLost))
+  // Validated once the type of item is known.
+  router.patch('/items/:ref', user, handle({ body: schema.anyBody }, patchItem))
+  router.post('/items/:ref/withdraw', user, handle({}, withdrawItem))
+  router.post('/items/:ref/close', user, handle({}, closeItem))
+
+  router.get('/me/items', user, handle({ query: schema.pageQuery }, myItems))
+
+  router.get('/desk/queue', staff, handle({ query: schema.queueQuery }, getQueue))
+  router.post('/desk/items/:ref/check-in', staff, handle({ body: schema.checkInBody }, checkIn))
 
   return router
 }
