@@ -83,6 +83,31 @@ export const moveBody = z.object({ desk: id })
 
 export const resolveBody = z.object({ resolution: z.enum(['refund', 'dismiss']), note: required(text.reasonMax) })
 
+export const userChangeBody = z.strictObject({
+  role: z.enum(roles).optional(),
+  desk: id.optional(),
+  banned: z.boolean().optional(),
+})
+
+const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+
+const deskFields = z.object({
+  name: required(text.nameMax),
+  place: required(text.spotMax),
+  hours: z
+    .object({
+      /** 1 is Monday. */
+      days: z.array(z.int().min(1).max(7)).min(1).max(7),
+      open: clock,
+      close: clock,
+    })
+    .refine((hours) => hours.open < hours.close, 'closes before it opens'),
+})
+
+export const deskBody = deskFields.extend({ campus: required(text.nameMax) })
+
+export const deskChangeBody = deskFields.partial()
+
 export const readBody = z.object({ ids: z.array(id).max(lists.pageSize).optional() }).prefault({})
 
 export const reasonBody = z.object({ reason: required(text.reasonMax) })

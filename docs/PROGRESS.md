@@ -66,7 +66,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 - [x] Expiry job
 - [x] Photos with permission checks
 - [x] Matching, notifications, audit log
-- [ ] Admin routes: stats, ledger, users, desks
+- [x] Admin routes: stats, ledger, users, desks
 - [ ] Full seed and daily demo reset
 - [ ] Tests for every row of the rules table
 

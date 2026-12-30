@@ -208,3 +208,68 @@ export function auditEntry(
     reason: row.reason ?? null,
   }
 }
+
+export function adminUser(user: UserDoc) {
+  return { ...publicUser(user), banned: user.banned, demo: user.demo, createdAt: user.createdAt }
+}
+
+export function adminDesk(desk: {
+  _id: Id
+  campus: string
+  name: string
+  place: string
+  hours?: { days: number[]; open: string; close: string } | null
+}) {
+  const { days, open, close } = desk.hours!
+  return {
+    id: desk._id!.toString(),
+    campus: desk.campus,
+    name: desk.name,
+    place: desk.place,
+    hours: { days: [...days], open, close },
+  }
+}
+
+export function ledgerRow(
+  row: {
+    _id: Id
+    claim: Id
+    desk: Id
+    status: string
+    amount: number
+    finderShare: number
+    deskShare: number
+    createdAt: Date
+    updatedAt: Date
+  },
+  ref: string,
+  payer: UserDoc | null,
+  finder: UserDoc | null,
+) {
+  return {
+    id: row._id!.toString(),
+    claimId: row.claim!.toString(),
+    ref,
+    desk: row.desk!.toString(),
+    status: row.status,
+    amount: row.amount,
+    finderShare: row.finderShare,
+    deskShare: row.deskShare,
+    payer: person(payer, 'admin'),
+    finder: person(finder, 'admin'),
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  }
+}
+
+export function disputeRow(claim: ClaimDoc, item: ItemDoc, claimant: UserDoc | null, amount: number) {
+  return {
+    claimId: claim.id,
+    ref: item.ref,
+    desk: item.desk!.toString(),
+    reason: claim.dispute!.reason,
+    openedAt: claim.dispute!.openedAt,
+    claimant: person(claimant, 'admin'),
+    amount,
+  }
+}
