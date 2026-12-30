@@ -1,0 +1,88 @@
+// What each route accepts. Unknown fields are dropped, so they cannot reach the database.
+import { z } from 'zod'
+import { auth, categoryKeys, locationKeys, money, text } from '../config/rules.ts'
+import { itemTypes, roles } from '../models/statuses.ts'
+
+const required = (max: number) => z.string().trim().min(1).max(max)
+const optional = (max: number) => z.string().trim().max(max).optional()
+const email = z.string().trim().toLowerCase().max(text.emailMax).pipe(z.email())
+const password = z
+  .string()
+  .min(auth.passwordMin)
+  .refine((value) => Buffer.byteLength(value) <= auth.passwordMaxBytes, 'too long')
+
+export const registerBody = z.object({
+  name: required(text.nameMax),
+  email,
+  password,
+  phone: z
+    .string()
+    .trim()
+    .max(text.phoneMax)
+    .regex(/^\+?[\d ]{7,}$/)
+    .optional(),
+})
+
+export const loginBody = z.object({ email, password: z.string().min(1).max(text.emailMax) })
+
+export const demoBody = z.object({ role: z.enum(roles) })
+
+export const foundBody = z.object({
+  title: required(text.titleMax),
+  category: z.enum(categoryKeys),
+  location: z.enum(locationKeys),
+  desk: required(text.nameMax),
+  date: z.iso.date(),
+  description: optional(text.descriptionMax),
+  exactSpot: optional(text.spotMax),
+})
+
+export const lostBody = z.object({
+  title: required(text.titleMax),
+  category: z.enum(categoryKeys),
+  campus: required(text.nameMax),
+  location: z.enum(locationKeys),
+  date: z.iso.date(),
+  reward: z.int().max(money.maxReward),
+  description: optional(text.descriptionMax),
+  details: z.object({
+    contents: optional(text.detailMax),
+    marks: required(text.detailMax),
+    lastSpot: optional(text.spotMax),
+  }),
+})
+
+/** A claim names one of the person's lost reports, or writes one. */
+export const claimBody = z.union([
+  z.strictObject({ lostRef: required(text.nameMax) }),
+  // The category is the found item's.
+  z.strictObject({ lostReport: lostBody.omit({ category: true }) }),
+])
+
+export const checkInBody = z.object({ privateMarks: required(text.detailMax) })
+
+export const rejectBody = z.object({ reason: required(text.reasonMax) })
+
+const cursor = z.string().max(text.nameMax).optional()
+
+export const feedQuery = z.object({
+  type: z.enum(itemTypes).optional(),
+  campus: optional(text.nameMax),
+  category: z.enum(categoryKeys).optional(),
+  location: z.enum(locationKeys).optional(),
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
+  q: optional(text.searchMax),
+  cursor,
+})
+
+export const pageQuery = z.object({ cursor })
+
+export const queueQuery = z.object({
+  view: z.enum(['incoming', 'claims']).default('incoming'),
+  /** Admins only: one desk instead of all. */
+  desk: z.string().regex(/^[a-f\d]{24}$/).optional(),
+  cursor,
+})
+
+export const anyBody = z.record(z.string(), z.unknown())
