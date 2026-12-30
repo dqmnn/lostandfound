@@ -4,9 +4,18 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## Handover
 
-- **Last done:** stage 0, setup. The owner approved the mock-ups on 31 December 2026.
-- **Next:** stage 1, foundation.
-- **Known problems:** none yet. New packages are installed but the old JavaScript app is still in place and the old packages are still listed; stage 1 replaces both.
+- **Last done:** stage 1, foundation, except the rest of its clean-up step. `setup`, `demo`, `check` and `npm start` were run on Windows.
+- **Next:** finish the clean-up step, then stage 2.
+- **Known problems:**
+  - Auto mode blocked part of the clean-up, so it needs the owner's OK: remove the tracked `~$…docx` lock file, `git mv` the report and slides to `docs/coursework/`, and replace `backend/.gitignore` and `frontend/.gitignore` with a root `.gitignore`, plus a root `.gitattributes` (`* text=auto eol=lf`; `.docx` and `.pptx` binary).
+  - The GitHub Actions workflow has not run yet, because nothing has been pushed.
+- **For later stages:**
+  - TypeScript is 6.0.3 in both apps: `typescript-eslint` does not run on 7.
+  - API: routes go in `backend/src/routes/index.ts`; throw `AppError` for error codes, and a `ZodError` becomes `VALIDATION`. New variables go in `config/env.ts` and `.env.example`.
+  - The seed goes in `backend/src/seed.ts`, which `demo` already calls. Tests call `useTestDatabase()` for a database per file.
+  - Web: call the API with `api()` from `src/lib/api.ts`; text comes from `t` in `src/lib/i18n`. No design tokens yet.
+  - The API listens on `127.0.0.1` unless `HOST` says otherwise, so deploying needs `HOST=0.0.0.0`.
+  - `check` includes the browser test, which needs Edge and uses ports 5100 and 5174. The backend has no build step: Node runs the `.ts` files.
 
 ## 0. Setup (Opus)
 
