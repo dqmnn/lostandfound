@@ -19,6 +19,17 @@ async function wipe() {
   }
 }
 
+/** When seeding fails, the next run of the jobs clears what is there and tries again. */
+async function seedOrRetry(now: Date, first?: () => Promise<void>) {
+  try {
+    await first?.()
+    await seedDemoData(now)
+  } catch (error) {
+    await SeedMark.updateOne({ _id: 'demo' }, { day: null })
+    throw error
+  }
+}
+
 export async function prepareDemo(now = new Date()): Promise<void> {
   const mark = await SeedMark.findById('demo')
   if (!mark) {
@@ -26,7 +37,7 @@ export async function prepareDemo(now = new Date()): Promise<void> {
       console.warn('Demo mode is on, but this database was not made by the demo seed. It is left as it is.')
       return
     }
-    await seedDemoData(now)
+    await seedOrRetry(now)
     return
   }
 
@@ -36,11 +47,13 @@ export async function prepareDemo(now = new Date()): Promise<void> {
     { day: campusDay(now) },
   )
   if (!due) return
-  try {
-    await wipe()
-    await seedDemoData(now)
-  } catch (error) {
-    await SeedMark.updateOne({ _id: 'demo' }, { day: null })
-    throw error
-  }
+  await seedOrRetry(now, wipe)
+}
+
+/**
+ * A database that is used without demo mode is a real one from then on, even if the demo seed
+ * made it. Without its mark it can never be cleared again.
+ */
+export async function leaveDemo(): Promise<void> {
+  await SeedMark.deleteMany({})
 }

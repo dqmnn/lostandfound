@@ -4,7 +4,7 @@ import { time } from '../config/rules.ts'
 import { Claim } from '../models/Claim.ts'
 import { Item } from '../models/Item.ts'
 import { settle } from './checkout.ts'
-import { prepareDemo } from './demo.ts'
+import { leaveDemo, prepareDemo } from './demo.ts'
 import * as lifecycle from './lifecycle.ts'
 import type { PaymentProvider } from './payments.ts'
 import { removeUnusedPhotos } from './photos.ts'
@@ -35,6 +35,7 @@ export async function runJobs(provider: PaymentProvider, now = new Date(), demo 
 
 /** Runs the jobs now and again at each interval. Returns a function that stops them. */
 export async function startJobs(provider: PaymentProvider, demo: boolean) {
+  if (!demo) await leaveDemo()
   let running: Promise<void> | undefined
   const run = () => {
     // A run that outlasts the interval is not joined by another.

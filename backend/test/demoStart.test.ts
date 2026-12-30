@@ -12,8 +12,9 @@ const uriFor = (name: string) => {
   return uri.href
 }
 
-async function startAndStop(uri: string) {
-  const stop = await startServer(loadEnv({ MONGO_URI: uri, JWT_SECRET: secret, DEMO_MODE: 'true', PORT: '0' }))
+async function startAndStop(uri: string, demo = true) {
+  const env = { MONGO_URI: uri, JWT_SECRET: secret, DEMO_MODE: String(demo), PORT: '0' }
+  const stop = await startServer(loadEnv(env))
   await stop()
 }
 
@@ -41,6 +42,25 @@ describe('starting in demo mode', () => {
         await db.dropDatabase()
       })
     }
+  })
+
+  it('never clears a database again once it was used without demo mode', async () => {
+    const uri = uriFor(`kept-${randomUUID()}`)
+    await startAndStop(uri)
+    await startAndStop(uri, false)
+    // As if the seed were from another day, which would make a marked database due for a reset.
+    await look(uri, async (db) => {
+      expect(await db.collection('seedmarks').countDocuments()).toBe(0)
+      await db.collection('items').deleteMany({})
+    })
+
+    await startAndStop(uri)
+
+    await look(uri, async (db) => {
+      expect(await db.collection('items').countDocuments()).toBe(0)
+      expect(await db.collection('users').countDocuments()).toBeGreaterThan(0)
+      await db.dropDatabase()
+    })
   })
 
   it('seeds an empty one', async () => {

@@ -1,5 +1,5 @@
 import request from 'supertest'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { Claim } from '../src/models/Claim.ts'
 import { Item } from '../src/models/Item.ts'
 import { Photo } from '../src/models/Photo.ts'
@@ -54,6 +54,18 @@ describe('the demo database', () => {
     expect(await SeedMark.countDocuments()).toBe(0)
     await expect(seedDemoData()).rejects.toThrow('already has data')
     await User.deleteMany({})
+  })
+
+  it('is seeded by the next run when the first attempt fails', async () => {
+    vi.spyOn(Claim, 'create').mockRejectedValueOnce(new Error('connection lost'))
+    await expect(prepareDemo()).rejects.toThrow('connection lost')
+
+    await prepareDemo()
+
+    expect(await Claim.countDocuments()).toBeGreaterThan(0)
+    expect(await User.countDocuments()).toBe(8)
+    vi.restoreAllMocks()
+    await Promise.all(Object.values(User.db.models).map((model) => model.deleteMany({})))
   })
 
   it('is seeded when empty, with every status in it', async () => {
