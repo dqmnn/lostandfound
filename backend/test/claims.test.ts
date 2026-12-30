@@ -90,7 +90,7 @@ describe('claiming an item', () => {
     expect((await w.post(`/claims/${first}/withdraw`, w.owner)).body).toMatchObject({ status: 'withdrawn' })
     const second = await w.claimed(ref)
 
-    // Expiry and refunds arrive in stage 3; the claim rule already covers them.
+    // Only the claim's status matters here; expiry and refunds are tested with their own routes.
     await Claim.updateOne({ _id: second }, { status: 'expired' })
     const third = await w.claimed(ref)
 
