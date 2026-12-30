@@ -63,6 +63,35 @@ describe('the public feed', () => {
     expect((await w.get(`/items?q=${encodeURIComponent('(')}`)).status).toBe(200)
   })
 
+  it('takes any search text and matches it literally', async () => {
+    const { w, refs } = await setUp()
+    const search = (q: string) => refs(`q=${encodeURIComponent(q)}`)
+    const special = await w.listed({ title: 'Tag \\^$.*+?()[]{}| end' })
+    const wide = await w.listed({ title: 'blue\u3000bottle' })
+
+    expect(await search('\\^$.*+?()[]{}|')).toEqual([special])
+    for (const character of '\\^$.*+?()[]{}|') expect(await search(character), character).toEqual([special])
+    expect(await search('blue\u3000bottle')).toEqual([wide])
+    for (const odd of ['\u2028', '\u2029', '\uFEFF', '\u00A0', '\u200B', '\n', '\t', '#', '-', '/', '\u{1F392}']) {
+      expect(await search(`a${odd}b`), JSON.stringify(odd)).toEqual([])
+    }
+  })
+
+  it('refuses a NUL character in any text, as a validation error', async () => {
+    const { w } = await setUp()
+    const refused = [
+      await w.get('/items?q=a%00b'),
+      await w.get('/items?campus=%00'),
+      await w.post('/items/found', w.finder, w.foundReport({ title: 'a\0b' })),
+      await w.post('/items/lost', w.owner, w.lostReport({ details: { marks: 'a\0b' } })),
+    ]
+
+    for (const res of refused) {
+      expect(res.status).toBe(400)
+      expect(res.body).toMatchObject({ error: { code: 'VALIDATION' } })
+    }
+  })
+
   it('refuses query values that are not plain strings', async () => {
     const { w } = await setUp()
 

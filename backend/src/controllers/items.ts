@@ -10,6 +10,12 @@ import * as lifecycle from '../services/lifecycle.ts'
 import { afterCursor, newestFirst, pageLimit, toPage } from '../services/paging.ts'
 import { editReport } from '../services/reports.ts'
 
+/**
+ * Makes a search match its own characters only. Just what PCRE2 treats as special is escaped:
+ * MongoDB refuses the `\uXXXX` that `RegExp.escape` writes for some characters.
+ */
+const literal = (value: string) => value.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')
+
 /** The item as this person may see it. Staff and admins also learn who reported it. */
 export async function show(item: ItemDoc, audience: Audience) {
   const staff = audience === 'staff' || audience === 'admin'
@@ -37,7 +43,7 @@ export async function listItems({ query }: Input<undefined, z.infer<typeof feedQ
   if (to) conditions.push({ date: { $lte: new Date(to) } })
   if (q) {
     // Only public text is searched, so a search cannot confirm what is hidden.
-    const match = { $regex: RegExp.escape(q), $options: 'i' }
+    const match = { $regex: literal(q), $options: 'i' }
     const notIdCard = { $ne: 'id_card' }
     conditions.push({
       $or: [

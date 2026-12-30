@@ -3,11 +3,13 @@ import { z } from 'zod'
 import { auth, categoryKeys, locationKeys, money, text } from '../config/rules.ts'
 import { itemTypes, roles } from '../models/statuses.ts'
 
-const required = (max: number) => z.string().trim().min(1).max(max)
-const optional = (max: number) => z.string().trim().max(max).optional()
+// Every free-text value starts here. MongoDB cannot search for a NUL character, so none is taken.
+const string = () => z.string().refine((value) => !value.includes('\0'), 'NUL character')
+
+const required = (max: number) => string().trim().min(1).max(max)
+const optional = (max: number) => string().trim().max(max).optional()
 const email = z.string().trim().toLowerCase().max(text.emailMax).pipe(z.email())
-const password = z
-  .string()
+const password = string()
   .min(auth.passwordMin)
   .refine((value) => Buffer.byteLength(value) <= auth.passwordMaxBytes, 'too long')
 
@@ -23,7 +25,7 @@ export const registerBody = z.object({
     .optional(),
 })
 
-export const loginBody = z.object({ email, password: z.string().min(1).max(text.emailMax) })
+export const loginBody = z.object({ email, password: string().min(1).max(text.emailMax) })
 
 export const demoBody = z.object({ role: z.enum(roles) })
 
@@ -63,7 +65,7 @@ export const checkInBody = z.object({ privateMarks: required(text.detailMax) })
 
 export const rejectBody = z.object({ reason: required(text.reasonMax) })
 
-const cursor = z.string().max(text.nameMax).optional()
+const cursor = optional(text.nameMax)
 
 export const feedQuery = z.object({
   type: z.enum(itemTypes).optional(),
