@@ -4,11 +4,10 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## Handover
 
-- **Last done:** stage 1, foundation, except the rest of its clean-up step. `setup`, `demo`, `check` and `npm start` were run on Windows.
-- **Next:** finish the clean-up step, then stage 2.
+- **Last done:** stage 1, foundation. `setup`, `demo`, `check` and `npm start` were run on Windows.
+- **Next:** stage 2, backend core.
 - **Known problems:**
-  - Auto mode blocked part of the clean-up, so it needs the owner's OK: remove the tracked `~$…docx` lock file, `git mv` the report and slides to `docs/coursework/`, and replace `backend/.gitignore` and `frontend/.gitignore` with a root `.gitignore`, plus a root `.gitattributes` (`* text=auto eol=lf`; `.docx` and `.pptx` binary).
-  - The GitHub Actions workflow has not run yet, because nothing has been pushed.
+  - The first GitHub Actions run was still queued when this was written.
 - **For later stages:**
   - TypeScript is 6.0.3 in both apps: `typescript-eslint` does not run on 7.
   - API: routes go in `backend/src/routes/index.ts`; throw `AppError` for error codes, and a `ZodError` becomes `VALIDATION`. New variables go in `config/env.ts` and `.env.example`.
@@ -29,7 +28,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## 1. Foundation (Sonnet)
 
-- [ ] Clean-up: remove the Word lock file, Vite sample assets, `App.css`, template README, old Tailwind and PostCSS config; move the report and slides unchanged to `docs/coursework/`; root `.gitignore`, `.gitattributes`
+- [x] Clean-up: remove the Word lock file, Vite sample assets, `App.css`, template README, old Tailwind and PostCSS config; move the report and slides unchanged to `docs/coursework/`; root `.gitignore`, `.gitattributes`
 - [x] Backend in TypeScript: `src/`, `app.ts` separate from `server.ts`, strict config, environment checked at start, `.env.example`
 - [x] Frontend in TypeScript: strict config, Tailwind 4, TanStack Query, `fetch` wrapper; a single placeholder page. Delete all old pages and components
 - [x] Remove replaced packages; check that TypeScript 7 works with the linter, else pin the newest version that does
