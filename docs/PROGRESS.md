@@ -4,16 +4,26 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## Handover
 
-- **Last done:** stage 1, foundation. `setup`, `demo`, `check` and `npm start` were run on Windows.
-- **Next:** stage 2, backend core.
+- **Last done:** stage 2, backend core. `npm run check` passes; the demo was run and sign-in, report, check-in, claim and approve were made as real requests.
+- **Next:** stage 3, backend services.
 - **Known problems:**
-  - The first GitHub Actions run was still queued when this was written.
+  - The first three stage 2 commits each have one unused import, so lint and types fail on those commits alone. The later commits are fine.
+- **For stage 3:**
+  - Status changes go in `services/lifecycle.ts`: use `transaction()`, `expectMoved()`, `audit()` and `notify()`. Status lists are in `models/statuses.ts`.
+  - The limit on open claims is the `slot` index on `Claim`: a claim that leaves `pending`/`approved`/`paid` frees its place by itself. Claim creation writes the user and the item so that races conflict.
+  - Not built yet: the waiver request on a claim and the waiver on approve; rejecting held claims on return (staff can already reject a held claim by hand); a pickup view in `GET /desk/queue`; `rateLimits.pickup` is defined but unused; new notification types go in `models/Notification.ts`.
+  - Expiry: reports and approvals carry `expiresAt`. Check-in already refuses an expired report.
+  - Walk-ins: `reporter: null`; `splitReward` already charges the desk share only.
+  - Demo accounts have `demo: true`. Routes that change users must refuse to change them.
+  - Who sees what is decided by `services/access.ts` (use it for private photos) and `serializers.ts`.
+  - An ID card's public `title` is `null`; the web app supplies the words.
+  - Moving an item across campuses: decide whether `item.campus` (where it was found, used by the feed filter) changes.
 - **For later stages:**
   - TypeScript is 6.0.3 in both apps: `typescript-eslint` does not run on 7.
-  - API: routes go in `backend/src/routes/index.ts`; throw `AppError` for error codes, and a `ZodError` becomes `VALIDATION`. New variables go in `config/env.ts` and `.env.example`.
-  - The seed goes in `backend/src/seed.ts`, which `demo` already calls. Tests call `useTestDatabase()` for a database per file.
+  - API: routes go in `backend/src/routes/index.ts` with schemas in `routes/schemas.ts`; throw `AppError` for error codes, and a `ZodError` becomes `VALIDATION`. New variables go in `config/env.ts` and `.env.example`.
+  - Tests call `useTestDatabase()` for a database per file, and `world()` for their own campus, desks and people.
   - Web: call the API with `api()` from `src/lib/api.ts`; text comes from `t` in `src/lib/i18n`. No design tokens yet.
-  - The API listens on `127.0.0.1` unless `HOST` says otherwise, so deploying needs `HOST=0.0.0.0`.
+  - Deploying needs `HOST=0.0.0.0`, a `JWT_SECRET`, and `TRUST_PROXY` set to the number of proxies (usually 1). Rate limit counts are kept in memory.
   - `check` includes the browser test, which needs Edge and uses ports 5100 and 5174. The backend has no build step: Node runs the `.ts` files.
 
 ## 0. Setup (Opus)
