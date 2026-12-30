@@ -1,5 +1,5 @@
 import { model, Schema, type HydratedDocument, type InferSchemaType } from 'mongoose'
-import { blockingClaimStatuses, claimStatuses, openClaimStatuses } from './statuses.ts'
+import { blockingClaimStatuses, claimStatuses, openClaimStatuses, rejectCodes } from './statuses.ts'
 
 const schema = new Schema(
   {
@@ -10,11 +10,16 @@ const schema = new Schema(
     /** Which of the person's few open claims this is. */
     slot: { type: Number, required: true },
     rejectReason: { type: String, default: null },
+    /** Set instead of a reason when the system rejects: a key the web app turns into words. */
+    rejectCode: { type: String, enum: [...rejectCodes, null], default: null },
     decidedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },
     decidedAt: { type: Date, default: null },
     /** When an approval that is not paid expires. */
     expiresAt: { type: Date, default: null },
     paidAt: { type: Date, default: null },
+    /** Only the claimant is ever sent this, so it is left out of every query that does not ask. */
+    pickupCode: { type: String, default: null, select: false },
+    pickupTries: { type: Number, default: 0 },
   },
   { timestamps: true },
 )

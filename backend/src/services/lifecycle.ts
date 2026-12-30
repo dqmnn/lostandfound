@@ -1,8 +1,9 @@
 // The only place where a status changes. Every change happens inside a transaction, names the
 // status it expects in the update filter, and writes its audit entry and notifications.
 // Money is moved by the payment provider outside these transactions (services/checkout.ts).
+import { randomInt } from 'node:crypto'
 import type { ClientSession } from 'mongoose'
-import { claims, time } from '../config/rules.ts'
+import { claims, pickup, time } from '../config/rules.ts'
 import { transaction } from '../db.ts'
 import { AppError } from '../errors.ts'
 import { Claim, type ClaimDoc } from '../models/Claim.ts'
@@ -340,6 +341,9 @@ export function rejectClaim(user: UserDoc, claimId: string, reason: string) {
 
 // Money and pickup
 
+const newPickupCode = () =>
+  String(randomInt(10 ** pickup.codeDigits)).padStart(pickup.codeDigits, '0')
+
 /**
  * The provider has the money: the claim is paid and the item waits for collection.
  * Running it again for a paid claim changes nothing.
@@ -353,7 +357,7 @@ export function confirmPayment(claimId: string, providerRef: string) {
     if (claim.status !== 'approved') throw new AppError(409, 'INVALID_STATE')
     const paid = await Claim.findOneAndUpdate(
       { _id: claim._id, status: 'approved', expiresAt: { $gt: now } },
-      { status: 'paid', paidAt: now, expiresAt: null },
+      { status: 'paid', paidAt: now, expiresAt: null, pickupCode: newPickupCode(), pickupTries: 0 },
       after(session),
     )
     expectMoved(paid, 'APPROVAL_EXPIRED')
@@ -388,7 +392,7 @@ async function refundPaidClaim(
   expectMoved(
     await Claim.findOneAndUpdate(
       { _id: claim._id, status: 'paid' },
-      { status: 'refunded' },
+      { status: 'refunded', pickupCode: null },
       after(session),
     ),
   )
@@ -418,4 +422,111 @@ export function refundClaim(user: UserDoc, claimId: string, reason: string) {
     const { claim } = await claimAtDesk(session, user, claimId)
     if (claim.status !== 'refunded') await refundPaidClaim(session, user, claim, reason, 'escrowed')
   })
+}
+
+/** A new code, with a clean count of wrong tries. The desk is never shown it. */
+export function reissueCode(user: UserDoc, claimId: string) {
+  return transaction(async (session) => {
+    const { claim, item } = await claimAtDesk(session, user, claimId)
+    if (claim.status !== 'paid') throw new AppError(409, 'INVALID_STATE')
+    const payment = await Transaction.findOne({ claim: claim._id }).session(session).orFail()
+    if (payment.status === 'disputed') throw new AppError(409, 'DISPUTE_OPEN')
+    expectMoved(
+      await Claim.findOneAndUpdate(
+        { _id: claim._id, status: 'paid' },
+        { pickupCode: newPickupCode(), pickupTries: 0 },
+        after(session),
+      ),
+    )
+    await audit(session, 'code_reissued', user, { item: item._id, claim: claim._id })
+    await notify(session, [claim.claimant], 'code_reissued', item._id, claim._id)
+  })
+}
+
+/** The item has gone to its owner, so everyone else who claimed it is told. */
+async function rejectHeldClaims(session: ClientSession, item: ItemDoc) {
+  const held = await Claim.find({ item: item._id, status: 'pending' }).session(session)
+  for (const claim of held) {
+    expectMoved(
+      await Claim.findOneAndUpdate(
+        { _id: claim._id, status: 'pending' },
+        { status: 'rejected', rejectCode: 'returned_to_other', decidedAt: new Date() },
+        after(session),
+      ),
+    )
+    await releaseLostReport(session, claim)
+    await audit(session, 'claim_rejected', null, { item: item._id, claim: claim._id })
+    await notify(session, [claim.claimant], 'claim_rejected', item._id, claim._id)
+  }
+}
+
+/**
+ * Checks the code at the desk and hands the item over. A wrong try is returned, not thrown:
+ * throwing would undo the count. Every try writes the claim, so tries made at once queue up.
+ */
+export async function handOver(user: UserDoc, ref: string, code: string) {
+  const result = await transaction(async (session) => {
+    const item = await itemByRef(session, ref, 'found')
+    await assertMayDecide(user, item, session)
+    if (item.status !== 'ready_for_pickup') throw new AppError(409, 'INVALID_STATE')
+    const claim = await Claim.findOne({ item: item._id, status: 'paid' })
+      .select('+pickupCode')
+      .session(session)
+      .orFail()
+    const payment = await Transaction.findOne({ claim: claim._id }).session(session).orFail()
+    if (payment.status === 'disputed') throw new AppError(409, 'DISPUTE_OPEN')
+    if (claim.pickupTries >= pickup.maxTries) throw new AppError(409, 'CODE_LOCKED')
+
+    if (claim.pickupCode !== code) {
+      expectMoved(
+        await Claim.findOneAndUpdate(
+          { _id: claim._id, status: 'paid', pickupTries: { $lt: pickup.maxTries } },
+          { $inc: { pickupTries: 1 } },
+          after(session),
+        ),
+      )
+      await audit(session, 'pickup_code_wrong', user, { item: item._id, claim: claim._id })
+      return { triesLeft: pickup.maxTries - claim.pickupTries - 1 }
+    }
+
+    expectMoved(
+      await Claim.findOneAndUpdate(
+        { _id: claim._id, status: 'paid' },
+        { status: 'collected', pickupCode: null },
+        after(session),
+      ),
+    )
+    expectMoved(
+      await Item.findOneAndUpdate(
+        { _id: item._id, status: 'ready_for_pickup' },
+        { status: 'returned' },
+        after(session),
+      ),
+    )
+    expectMoved(
+      await Item.findOneAndUpdate(
+        { _id: claim.lostItem, status: 'matched' },
+        { status: 'returned' },
+        after(session),
+      ),
+    )
+    expectMoved(
+      await Transaction.findOneAndUpdate(
+        { claim: claim._id, status: 'escrowed' },
+        { status: 'released', providerPending: true },
+        after(session),
+      ),
+    )
+    await audit(session, 'item_returned', user, { item: item._id, claim: claim._id })
+    await notify(session, [claim.claimant], 'item_returned', item._id, claim._id)
+    if (payment.finder && payment.finderShare > 0) {
+      await notify(session, [payment.finder], 'reward_released', item._id, claim._id)
+    }
+    await rejectHeldClaims(session, item)
+    return { claimId: claim.id }
+  })
+
+  if ('claimId' in result) return result
+  if (result.triesLeft <= 0) throw new AppError(409, 'CODE_LOCKED')
+  throw new AppError(409, 'WRONG_CODE', { triesLeft: String(result.triesLeft) })
 }

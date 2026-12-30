@@ -8,6 +8,9 @@ export const notificationTypes = [
   'claim_withdrawn',
   'claim_paid',
   'claim_refunded',
+  'item_returned',
+  'reward_released',
+  'code_reissued',
 ] as const
 export type NotificationType = (typeof notificationTypes)[number]
 

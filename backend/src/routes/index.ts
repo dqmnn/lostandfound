@@ -4,6 +4,9 @@ import type { Env } from '../config/env.ts'
 import {
   approveClaim,
   createClaim,
+  getPickup,
+  handOver,
+  reissueCode,
   payClaim,
   refundClaim,
   rejectClaim,
@@ -87,6 +90,8 @@ export function createApiRouter(config: RouterConfig): Router {
 
   router.post('/claims/:id/pay', user, handle({}, payClaim(payments)))
 
+  router.get('/claims/:id/pickup', user, handle({}, getPickup))
+
   router.get('/me/items', user, handle({ query: schema.pageQuery }, myItems))
   router.get('/me/claims', user, handle({ query: schema.pageQuery }, myClaims))
 
@@ -96,6 +101,12 @@ export function createApiRouter(config: RouterConfig): Router {
   router.post('/desk/claims/:id/approve', staff, handle({}, approveClaim))
   router.post('/desk/claims/:id/reject', staff, handle({ body: schema.reasonBody }, rejectClaim))
   router.post('/desk/claims/:id/refund', staff, handle({ body: schema.reasonBody }, refundClaim(payments)))
+
+  router.post('/desk/claims/:id/reissue-code', staff, handle({}, reissueCode))
+  const pickupLimit = limiter(rateLimits.pickup, {
+    keyGenerator: (_req, res) => currentUser(res.locals)!.id,
+  })
+  router.post('/desk/pickup', staff, pickupLimit, handle({ body: schema.pickupBody }, handOver(payments)))
 
   return router
 }

@@ -1,11 +1,12 @@
 import { Types } from 'mongoose'
 import type { z } from 'zod'
+import { pickup as rules } from '../config/rules.ts'
 import { AppError } from '../errors.ts'
 import { signedIn, type Input } from '../middleware/handle.ts'
 import { Claim } from '../models/Claim.ts'
 import { Item } from '../models/Item.ts'
 import { Transaction } from '../models/Transaction.ts'
-import type { claimBody, reasonBody } from '../routes/schemas.ts'
+import type { claimBody, pickupBody, reasonBody } from '../routes/schemas.ts'
 import { ownClaim } from '../serializers.ts'
 import * as checkout from '../services/checkout.ts'
 import * as lifecycle from '../services/lifecycle.ts'
@@ -25,6 +26,37 @@ async function mine(id: string) {
     Transaction.findOne({ claim: claim._id }),
   ])
   return ownClaim(claim, item, lost, payment)
+}
+
+/** The one route that answers with the pickup code, and only to the claimant. */
+export async function getPickup(input: Input<undefined, undefined>) {
+  const claim = await Claim.findOne({ _id: claimId(input), claimant: signedIn(input)._id }).select(
+    '+pickupCode',
+  )
+  if (!claim) throw new AppError(404, 'NOT_FOUND')
+  if (claim.status !== 'paid') throw new AppError(409, 'INVALID_STATE')
+  const payment = await Transaction.findOne({ claim: claim._id }).orFail()
+  const triesLeft = Math.max(0, rules.maxTries - claim.pickupTries)
+  return {
+    code: claim.pickupCode,
+    triesLeft,
+    locked: triesLeft === 0,
+    disputed: payment.status === 'disputed',
+  }
+}
+
+export function handOver(provider: PaymentProvider) {
+  return async (input: Input<z.infer<typeof pickupBody>, undefined>) => {
+    const { claimId: id } = await lifecycle.handOver(signedIn(input), input.body.ref, input.body.code)
+    await checkout.settle(provider, id)
+    return { ref: input.body.ref, claimId: id, status: 'returned' }
+  }
+}
+
+export async function reissueCode(input: Input<undefined, undefined>) {
+  const id = claimId(input)
+  await lifecycle.reissueCode(signedIn(input), id)
+  return { id, status: 'paid' }
 }
 
 export function payClaim(provider: PaymentProvider) {

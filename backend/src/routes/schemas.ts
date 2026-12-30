@@ -1,6 +1,6 @@
 // What each route accepts. Unknown fields are dropped, so they cannot reach the database.
 import { z } from 'zod'
-import { auth, categoryKeys, locationKeys, money, text } from '../config/rules.ts'
+import { auth, categoryKeys, locationKeys, money, pickup, text } from '../config/rules.ts'
 import { itemTypes, roles } from '../models/statuses.ts'
 
 // Every free-text value starts here. MongoDB cannot search for a NUL character, so none is taken.
@@ -62,6 +62,11 @@ export const claimBody = z.union([
 ])
 
 export const checkInBody = z.object({ privateMarks: required(text.detailMax) })
+
+export const pickupBody = z.object({
+  ref: required(text.nameMax),
+  code: z.string().regex(new RegExp(`^\\d{${pickup.codeDigits}}$`)),
+})
 
 export const reasonBody = z.object({ reason: required(text.reasonMax) })
 

@@ -45,6 +45,9 @@ export const blockingClaimStatuses: ClaimStatus[] = [
   'refunded',
 ]
 
+/** Why the system, not a person, rejected a claim. */
+export const rejectCodes = ['returned_to_other'] as const
+
 export const transactionStatuses = [
   'awaiting_payment',
   'escrowed',

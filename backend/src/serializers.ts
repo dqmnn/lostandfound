@@ -83,6 +83,8 @@ export function ownClaim(
     status: claim.status,
     createdAt: claim.createdAt,
     rejectReason: claim.rejectReason,
+    rejectCode: claim.rejectCode,
+    paidAt: claim.paidAt,
     expiresAt: claim.expiresAt,
     lostRef: lost.ref,
     item: publicItem(item),
@@ -103,6 +105,7 @@ export function deskClaim(
     status: claim.status,
     createdAt: claim.createdAt,
     rejectReason: claim.rejectReason,
+    rejectCode: claim.rejectCode,
     claimant: person(claimant, audience),
     lostReport: { ...ownerItem(lost), createdAt: lost.createdAt },
     // Facts about timing for staff to weigh. The app never judges the answers.

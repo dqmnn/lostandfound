@@ -112,8 +112,34 @@ export async function world(app: Express) {
     return (res.body as { id: string }).id
   }
 
+  /** A claim approved by the staff, on a new listed item. */
+  async function approved(changes: Parameters<typeof lostReport>[0] = {}, who: Person = owner) {
+    const ref = await listed(changes)
+    const id = await claimed(ref, who, changes)
+    const res = await post(`/desk/claims/${id}/approve`, staff)
+    if (res.status !== 200) throw new Error(`approval failed: ${res.text}`)
+    return { ref, id }
+  }
+
+  /** The same, paid for, with the pickup code the claimant reads. */
+  async function paid(changes: Parameters<typeof lostReport>[0] = {}, who: Person = owner) {
+    const claim = await approved(changes, who)
+    const res = await post(`/claims/${claim.id}/pay`, who)
+    if (res.status !== 200) throw new Error(`payment failed: ${res.text}`)
+    return { ...claim, code: await codeOf(claim.id, who) }
+  }
+
+  async function codeOf(id: string, who: Person = owner) {
+    const res = await get(`/claims/${id}/pickup`, who)
+    if (res.status !== 200) throw new Error(`no code: ${res.text}`)
+    return (res.body as { code: string }).code
+  }
+
   return {
     campus,
+    approved,
+    paid,
+    codeOf,
     deskId,
     otherDeskId,
     staff,
