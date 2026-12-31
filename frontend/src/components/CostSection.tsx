@@ -17,7 +17,7 @@ export function CostSection({ item, meta }: { item: Item; meta: Meta }) {
 
   return (
     <section>
-      <h2 className="mt-6 mb-2 text-heading font-bold">{t.item.cost}</h2>
+      <h2 className="mt-6 mb-2 text-heading font-bold">{item.type === 'lost' ? t.item.reward : t.item.cost}</h2>
       <p>
         {item.type === 'lost'
           ? t.item.rewardOffered(formatKes(reward))

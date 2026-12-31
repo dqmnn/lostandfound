@@ -23,7 +23,7 @@ export function PageHeader({ title, back, end }: Props) {
           <ChevronLeft aria-hidden />
         </IconButton>
       )}
-      {title && <h1 className="ml-1 text-ref font-bold condensed-title">{title}</h1>}
+      {title && <h1 className="text-ref font-bold condensed-title">{title}</h1>}
       {end && <div className="ml-auto flex items-center">{end}</div>}
     </div>
   )
