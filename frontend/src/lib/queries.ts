@@ -1,4 +1,5 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback } from 'react'
 import { api } from './api.ts'
 import { useToken } from './session.ts'
 import type { Feed, Item, Meta, User } from './types.ts'
@@ -39,9 +40,16 @@ export function useFeed(query: string, enabled: boolean) {
   })
 }
 
-export function useItem(ref: string) {
+/** After a change, everything on screen is asked for again. */
+export function useRefresh() {
+  const client = useQueryClient()
+  return useCallback(() => client.invalidateQueries(), [client])
+}
+
+export function useItem(ref: string, enabled = true) {
   const token = useToken()
   return useQuery({
+    enabled,
     queryKey: ['item', ref, token],
     queryFn: ({ signal }) => api<Item>(`/items/${encodeURIComponent(ref)}`, { signal }),
   })

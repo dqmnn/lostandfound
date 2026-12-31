@@ -1,10 +1,15 @@
 import type { RouteObject } from 'react-router-dom'
 import { Layout } from './components/Layout.tsx'
+import { RequireUser } from './components/RequireUser.tsx'
 import { RegisterPage, SignInPage } from './pages/AuthPages.tsx'
 import { BrowsePage } from './pages/BrowsePage.tsx'
 import { CrashPage } from './pages/CrashPage.tsx'
 import { ItemPage } from './pages/ItemPage.tsx'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
+import { ReportFoundPage } from './pages/ReportFoundPage.tsx'
+import { EditReportPage, ReportLostPage } from './pages/ReportLostPage.tsx'
+import { ReportPage } from './pages/ReportPage.tsx'
+import { SlipPage } from './pages/SlipPage.tsx'
 
 export const routes: RouteObject[] = [
   {
@@ -17,6 +22,16 @@ export const routes: RouteObject[] = [
           { path: '/items/:ref', element: <ItemPage /> },
           { path: '/signin', element: <SignInPage /> },
           { path: '/register', element: <RegisterPage /> },
+          { path: '/report', element: <ReportPage /> },
+          {
+            element: <RequireUser />,
+            children: [
+              { path: '/report/found', element: <ReportFoundPage /> },
+              { path: '/report/lost', element: <ReportLostPage /> },
+              { path: '/items/:ref/edit', element: <EditReportPage /> },
+              { path: '/items/:ref/slip', element: <SlipPage /> },
+            ],
+          },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

@@ -10,6 +10,9 @@ const toDate = (value: string) => new Date(value)
 /** The day on campus, as YYYY-MM-DD. */
 const campusDay = (at: Date) => new Intl.DateTimeFormat('en-CA', { timeZone }).format(at)
 
+/** Today on campus, for date boxes. */
+export const campusToday = () => campusDay(new Date())
+
 /** "Wed 14 Oct", with the year when it is not this one. */
 export function formatDay(value: string, lang: Language = language, now = new Date()) {
   const date = toDate(value)

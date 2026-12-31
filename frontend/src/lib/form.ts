@@ -86,7 +86,10 @@ export function useForm() {
           if (!(error instanceof ApiError)) return
           const fields = Object.fromEntries(
             // A claim names the fields of its lost report under `lostReport`.
-            Object.entries(error.fields).map(([name, code]) => [name.replace(/^lostReport\./, ''), said(code)]),
+            Object.entries(error.fields).map(([name, code]) => [
+              name === 'photoId' ? 'photo' : name.replace(/^lostReport\./, ''),
+              said(code),
+            ]),
           )
           if (error.code !== 'VALIDATION' && error.code !== 'REWARD_TOO_LOW') return
           setErrors(fields)
@@ -108,4 +111,30 @@ export function useForm() {
 export function textOf(data: FormData, name: string): string | undefined {
   const value = data.get(name)
   return typeof value === 'string' && value.trim() ? value.trim() : undefined
+}
+
+/** One thing done at a time, such as a confirmed action: a second tap while it runs is ignored. */
+export function useAction() {
+  const [busy, setBusy] = useState(false)
+  const [failure, setFailure] = useState<unknown>(null)
+  const running = useRef(false)
+
+  const run = useCallback(async (action: () => Promise<void>) => {
+    if (running.current) return
+    running.current = true
+    setBusy(true)
+    setFailure(null)
+    try {
+      await action()
+    } catch (error) {
+      setFailure(error)
+    } finally {
+      running.current = false
+      setBusy(false)
+    }
+  }, [])
+
+  const reset = useCallback(() => setFailure(null), [])
+
+  return { busy, failure, run, reset }
 }

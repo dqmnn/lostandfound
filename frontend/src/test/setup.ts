@@ -1,6 +1,10 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach } from 'vitest'
+
+// `npm run check` runs everything at once, and a first render can then take over the default
+// second. A wait still ends as soon as what it waits for is there.
+configure({ asyncUtilTimeout: 4000 })
 
 afterEach(() => {
   cleanup()
@@ -18,3 +22,6 @@ if (!('showModal' in HTMLDialogElement.prototype)) {
     },
   })
 }
+
+// jsdom cannot scroll, and says so loudly each time the router puts a page back where it was.
+window.scrollTo = () => {}

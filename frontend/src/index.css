@@ -42,6 +42,9 @@
   /* The big reference and the stamp stop growing before they would break on a phone. */
   --text-ref-big: min(2.875rem, 16vw);
   --text-ref-big--line-height: 1;
+  /* A desk slip's reference and a pickup code. */
+  --text-code: min(4.75rem, 19vw);
+  --text-code--line-height: 0.95;
 
   --text-stamp: min(1.3125rem, 7vw);
   --text-stamp--line-height: 1;
@@ -84,6 +87,10 @@
   :focus-visible {
     outline: 3px solid var(--color-stamp);
     outline-offset: 2px;
+  }
+  /* A box scrolled to is not left behind the action bar, above all with the keyboard open. */
+  html:has([data-action-bar]) {
+    scroll-padding-bottom: 7rem;
   }
   /* The page behind an open sheet or dialog stays where it is. */
   html:has(dialog[open]) {
@@ -184,6 +191,13 @@
 }
 
 /* A screen with a bottom action bar has no bottom navigation on a phone, as in the mock-ups. */
+/* A very short screen, such as with a keyboard open, has no room to hold anything down. */
+@media (height < 30rem) {
+  [data-action-bar] {
+    position: static;
+  }
+}
+
 @media (width < 56.25rem) {
   body:has([data-action-bar]) [data-bottom-nav] {
     display: none;

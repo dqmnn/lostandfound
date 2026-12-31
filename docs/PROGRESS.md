@@ -104,8 +104,8 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## 5. User side (Sonnet)
 
-- [ ] Sign in, register, demo sign-in, return to where you were
-- [ ] Report lost and found, with photo; desk slip
+- [x] Sign in, register, demo sign-in, return to where you were
+- [x] Report lost and found, with photo; desk slip
 - [ ] Claim, with waiver request and lost report written in place
 - [ ] Payment, pickup code, dispute
 - [ ] My items, matches, notifications

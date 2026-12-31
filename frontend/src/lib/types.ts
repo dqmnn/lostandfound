@@ -110,6 +110,9 @@ export interface Item {
   walkIn: boolean
   listedAt?: string | null
   expiresAt?: string | null
+  /** For the person who reported it, and the desk. */
+  exactSpot?: string
+  details?: { contents: string; marks: string; lastSpot: string }
 }
 
 export interface Desk {

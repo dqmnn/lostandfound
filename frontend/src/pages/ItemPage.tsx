@@ -1,7 +1,8 @@
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { ActionBar } from '../components/ActionBar.tsx'
 import { ButtonLink } from '../components/Button.tsx'
 import { CostSection } from '../components/CostSection.tsx'
+import { OwnerActions } from '../components/OwnerActions.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { ShareButton } from '../components/ShareButton.tsx'
 import { Stamp } from '../components/Stamp.tsx'
@@ -25,12 +26,18 @@ function ItemView({ item, meta }: { item: Item; meta: Meta }) {
   // A photo is public only while its item is listed.
   const photo = usePhoto(item.category === 'id_card' ? null : item.photo, !isListed)
   const steps = itemSteps(item)
+  const saved = (useLocation().state as { saved?: boolean } | null)?.saved === true
   // A finder cannot claim what they reported, nor an owner find their own.
   const action = !isListed || item.view === 'owner' ? null : item.type
 
   return (
     <>
       <PageHeader back="/" end={<ShareButton title={title} />} />
+      {saved && (
+        <p role="status" className="mx-auto mb-2 w-full max-w-md px-4 font-semibold text-stamp">
+          {t.report.saved}
+        </p>
+      )}
       <div className="flex flex-1 flex-col wide:grid wide:grid-cols-[minmax(0,26rem)_minmax(0,28rem)] wide:content-start wide:justify-center wide:gap-x-10 wide:pb-10">
         <div className="mx-auto -mt-3.5 w-full max-w-md px-4 pt-6 wide:mt-0 wide:max-w-none">
           <TagLarge
@@ -51,6 +58,29 @@ function ItemView({ item, meta }: { item: Item; meta: Meta }) {
                 <p className="whitespace-pre-line">{item.description}</p>
               </section>
             )}
+            {item.view === 'owner' && item.details && item.type === 'lost' && (
+              <section>
+                <h2 className="mt-6 mb-2 text-heading font-bold">{t.owner.private}</h2>
+                <p className="mb-2 text-note text-soft">{t.report.privateHint}</p>
+                <dl>
+                  {(
+                    [
+                      [t.report.marks, item.details.marks],
+                      [t.report.contents, item.details.contents],
+                      [t.report.lastSpot, item.details.lastSpot],
+                    ] as const
+                  ).map(
+                    ([term, value]) =>
+                      value && (
+                        <div key={term} className="border-t border-line py-2">
+                          <dt className="text-sm text-soft">{term}</dt>
+                          <dd className="whitespace-pre-line">{value}</dd>
+                        </div>
+                      ),
+                  )}
+                </dl>
+              </section>
+            )}
             <section>
               <h2 className="mt-6 mb-2 text-heading font-bold">{t.item.next}</h2>
               <p>{nextSentence(item, meta)}</p>
@@ -61,6 +91,7 @@ function ItemView({ item, meta }: { item: Item; meta: Meta }) {
               )}
             </section>
           </div>
+          {item.view === 'owner' && <OwnerActions item={item} />}
           {action && (
             <ActionBar>
               {action === 'found' ? (
