@@ -177,9 +177,10 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 - [x] Every screen at 360, 390, 768 and 1280, in both languages
 - [x] Screenshots, README, handover note
+- [x] Owner has seen every screen and agrees
 
 ## Owner
 
 - [ ] Read the Swahili
-- [ ] Try the demo
+- [x] Try the demo
 - [ ] Merge and deploy with a new, empty database
