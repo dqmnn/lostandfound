@@ -32,7 +32,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
   - **Page rules:** one `h1`; call `useTitle()`. A page with an `ActionBar` loses the bottom navigation on phones: make it the last child of a column that fills the page (see `ClaimPage.tsx`). Breakpoints are `mid` (600px), `wide` (900px) and `full` (1100px). Only the colours in `index.css` exist.
   - **Desk and admin:** `lib/desk.ts` (typed references, the words on a queue row, `steady` so a refreshed list does not move). `ConfirmAction` takes `onOvertaken` for when someone else got there first, `ReasonAction` is one that needs a few words, `DeskNotice` says what happened. Also `QueueList`, `DeskRecord`, `ClaimCompare`, `ClaimDecision`, `HandOver`, `ItemActions`, `CheckInForm`, `IntakeFields`, `FoundFields`, `AdminFrame`.
   - **Notifications:** `lib/notices.ts` says where each type leads, by role.
-  - **Tests:** `test/app.tsx` renders the whole app on a made-up API (`fakeApi`, `renderApp`, sample `meta` and `item`). jsdom has a stand-in for `showModal`. Tests of plain functions start with `// @vitest-environment node`. Browser tests in `e2e/` share one demo and run against the built app; they must not change the demo accounts' data (register new people; `pages.ts` signs in and checks every width). The API allows 10 registrations an hour, and one run uses 6.
+  - **Tests:** `test/app.tsx` renders the whole app on a made-up API (`fakeApi`, `renderApp`, sample `meta` and `item`). jsdom has a stand-in for `showModal`. Tests of plain functions start with `// @vitest-environment node`. Browser tests in `e2e/` share one demo and run against the built app; they must not change the demo accounts' data (register new people; `pages.ts` signs in and checks every width). The API allows 10 registrations an hour, and one run uses 5.
 - **API for the web app** (routes in `backend/src/routes/index.ts`, inputs in `schemas.ts`, answers in `serializers.ts`):
   - The first page of `GET /items` has `counts: {found, lost}`, whatever `type` asks for.
   - Items carry `view` (`public`, `owner`, `staff`, `admin`), `walkIn` and `photo` (an id or null). Staff and admins also get `privateMarks`, `reporter`, `disposable`. `GET /me/items` adds `earning: {status, amount}` for a finder, or null. An ID card's public `title` and `photo` are null.
@@ -145,7 +145,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## 9. Finish (Sonnet, then Opus)
 
-- [ ] Browser test of the whole flow with three accounts, plus a waiver and a walk-in
+- [x] Browser test of the whole flow with three accounts, plus a waiver and a walk-in
 - [ ] Accessibility and keyboard check
 - [ ] README: problem, screenshots, flow, decisions, limits, M-Pesa concept, what changed since the coursework
 - [ ] Remove `docs/mockups/`

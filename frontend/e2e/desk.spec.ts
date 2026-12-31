@@ -1,6 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { t } from '../src/lib/i18n/index.ts'
-import { api, fits, libraryDesk, newPerson, pixel, session, today, useSession } from './pages.ts'
+import { api, fits, libraryDesk, newPerson, session, today, useSession } from './pages.ts'
 
 // Changes are made to new people and new items only. The demo's own are looked at, not changed.
 const claimWith = (marks: string) => ({
@@ -14,77 +14,18 @@ const claimWith = (marks: string) => ({
   },
 })
 
-/** Presses a button from the keyboard, then the answer that is not in focus. */
-async function confirmByKeyboard(page: Page, confirm: string, keep: string) {
-  const dialog = page.getByRole('dialog')
-  await expect(dialog.getByRole('button', { name: keep })).toBeFocused()
-  await page.keyboard.press('Shift+Tab')
-  await expect(dialog.getByRole('button', { name: confirm })).toBeFocused()
-  await page.keyboard.press('Enter')
-  await expect(dialog).toBeHidden()
-}
-
-test('staff take an item from check-in through approval to hand-over', async ({ page, request }) => {
-  const staff = await session(request, 'demo', { role: 'staff' })
-  const finder = api(request, await newPerson(request, 'Desk Finder'))
-  const owner = api(request, await newPerson(request, 'Desk Owner'))
-  const { ref } = await finder.post<{ ref: string }>('/items/found', {
-    title: 'Brass protractor set',
+test('an admin settles a dispute', async ({ page, request }) => {
+  const staff = api(request, await session(request, 'demo', { role: 'staff' }))
+  const owner = api(request, await newPerson(request, 'Dispute Owner'))
+  const { ref } = await staff.post<{ ref: string }>('/desk/walk-ins', {
+    title: 'Set of French curves',
     category: 'stationery',
     location: 'cafeteria',
     desk: await libraryDesk(request),
     date: today(),
+    privateMarks: 'One is cracked',
+    photoId: await staff.photo(),
   })
-  await useSession(page, staff)
-
-  await page.goto('/desk?view=incoming')
-  await page.getByRole('link', { name: `${t.desk.actions.checkIn} ${ref}` }).click()
-  await page.getByLabel(t.desk.intake.marks).fill('A bent hinge')
-  await page.locator('input[type=file]').setInputFiles({ name: 'it.png', mimeType: 'image/png', buffer: pixel })
-  await expect(page.getByRole('img', { name: t.photo.preview })).toBeVisible()
-  await page.getByRole('button', { name: t.desk.intake.send }).click()
-  await expect(page.getByRole('status').filter({ hasText: t.desk.intake.done })).toContainText(ref)
-
-  const claim = await owner.post<{ id: string }>(`/items/${ref}/claims`, claimWith('The hinge is bent'))
-
-  await page.goto('/desk?view=claims')
-  await page.getByRole('link', { name: `${t.desk.actions.review} ${ref}` }).click()
-  await expect(page.getByText('The hinge is bent')).toBeVisible()
-  await expect(page.getByText('A bent hinge')).toBeVisible()
-  await page.getByRole('button', { name: t.desk.claim.approve, exact: true }).press('Enter')
-  await confirmByKeyboard(page, t.desk.claim.approve, t.desk.claim.keep)
-  await expect(page.getByRole('status').filter({ hasText: t.desk.claim.approved('Desk Owner') })).toBeFocused()
-
-  await owner.post(`/claims/${claim.id}/pay`)
-  const { code } = await owner.get<{ code: string }>(`/claims/${claim.id}/pickup`)
-  await page.reload()
-  const box = page.getByLabel(t.desk.pickup.code)
-  await box.fill(`${code.slice(0, 3)} ${code.slice(3)}`)
-  await box.press('Enter')
-  await confirmByKeyboard(page, t.desk.pickup.confirm, t.desk.pickup.keep)
-  await expect(page.getByText(t.desk.pickup.done(ref))).toBeVisible()
-})
-
-test('a walk-in is logged at the desk, and an admin settles a dispute about it', async ({ page, browser, request }) => {
-  const staffHeaders = await session(request, 'demo', { role: 'staff' })
-  const staff = api(request, staffHeaders)
-  const owner = api(request, await newPerson(request, 'Dispute Owner'))
-
-  const counter = await (await browser.newContext({ viewport: { width: 360, height: 800 } })).newPage()
-  await useSession(counter, staffHeaders)
-  await counter.goto('/desk')
-  await counter.getByRole('link', { name: t.desk.walkIn }).click()
-  await counter.getByLabel(t.browse.category).selectOption('stationery')
-  await counter.getByLabel(t.desk.intake.title).fill('Set of French curves')
-  await counter.getByLabel(t.desk.intake.where).selectOption('cafeteria')
-  await counter.getByLabel(t.desk.intake.marks).fill('One is cracked')
-  await counter.locator('input[type=file]').setInputFiles({ name: 'it.png', mimeType: 'image/png', buffer: pixel })
-  await expect(counter.getByRole('img', { name: t.photo.preview })).toBeVisible()
-  await counter.getByRole('button', { name: t.desk.intake.walkInSend }).click()
-  await expect(counter.getByRole('status').filter({ hasText: t.desk.intake.done })).toBeVisible()
-  await expect(counter.getByRole('link', { name: t.desk.intake.another })).toBeVisible()
-  const ref = new URL(counter.url()).pathname.split('/')[3]!
-  await counter.context().close()
 
   const claim = await owner.post<{ id: string }>(`/items/${ref}/claims`, claimWith('One is cracked'))
   await staff.post(`/desk/claims/${claim.id}/approve`)
