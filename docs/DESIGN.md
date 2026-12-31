@@ -2,7 +2,7 @@
 
 **Idea:** a lost property desk. The one memorable thing is the **paper tag**: manila, clipped corners, punched hole, big reference, ink stamp. Everything around it is as plain and quick as a good public service.
 
-`docs/mockups/index.html` is the visual reference. Copy its values. It is deleted in stage 9, once the app replaces it.
+The app is the visual reference. The values below are the tokens in `frontend/src/index.css`; change both together.
 
 ## Phone first
 
@@ -25,6 +25,7 @@
 | `stamp` / `stamp-deep` | `#1d3fb0` / `#152f86` | The one strong colour: actions, links, stamps |
 | `manila` / `manila-edge` / `manila-ink` | `#ecd09a` / `#c9a563` / `#5a4218` | Tags, and what the desk recorded. Nothing else |
 | `red` | `#b3261e` | Errors, rejections, the timing warning |
+| `field` | `#7c87a3` | The edge of a text box, where `line` is too faint |
 
 One light theme. No other colours; status is told by words, not by a colour per status.
 

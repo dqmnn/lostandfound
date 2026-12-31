@@ -19,7 +19,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
   - A finder's found report cannot be edited on screen, only withdrawn (the API allows editing until hand-in).
   - Desk and admin pages were tried in one browser with the mouse and keyboard, not on a real phone.
   - The app cannot say why a reference is unknown to a desk (another desk's unlisted item looks like no item), on purpose.
-  - The desk search takes references only: not a claimant's name, nor a pickup code as the mock-up's box suggests (the API has no such lookup).
+  - The desk search takes references only: not a claimant's name, nor a pickup code (the API has no such lookup).
   - Photos were tried only with generated pictures in Edge, not with a phone camera. A format the browser cannot open (such as HEIC in some browsers) gets the "not a JPEG, PNG or WebP" message.
 - **Built in stages 4 to 6** (all under `frontend/src`; look in the file before writing a new one):
   - **Routes** are in `routes.tsx`. Pages that need an account are children of `RequireUser`; desk and admin pages also of `RequireRole`. `/desk/items/:ref` and `/desk/walk-in` open inside `DeskPage`, beside the list from 900px. The list's view and an admin's desk are in the address (`?view=&desk=`).
@@ -148,7 +148,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 - [x] Browser test of the whole flow with three accounts, plus a waiver and a walk-in
 - [x] Accessibility and keyboard check
 - [ ] README: problem, screenshots, flow, decisions, limits, M-Pesa concept, what changed since the coursework
-- [ ] Remove `docs/mockups/`
+- [x] Remove `docs/mockups/`
 - [ ] Fresh clone follows the README to a working demo
 - [ ] Final review (Opus)
 

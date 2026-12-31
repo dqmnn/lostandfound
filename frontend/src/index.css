@@ -16,7 +16,7 @@
   --color-manila-edge: #c9a563;
   --color-manila-ink: #5a4218;
   --color-red: #b3261e;
-  /* The edge of a text box, from the mock-ups: `line` is too faint to show where to type. */
+  /* The edge of a text box: `line` is too faint to show where to type. */
   --color-field: #7c87a3;
 
   --font-sans: 'Archivo Variable', Arial, sans-serif;
@@ -203,7 +203,7 @@
   }
 }
 
-/* A screen with a bottom action bar has no bottom navigation on a phone, as in the mock-ups. */
+/* A screen with a bottom action bar has no bottom navigation on a phone. */
 /* A very short screen, such as with a keyboard open, has no room to hold anything down. */
 @media (height < 30rem) {
   [data-action-bar] {
