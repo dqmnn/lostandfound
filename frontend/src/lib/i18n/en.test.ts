@@ -1,3 +1,4 @@
+// @vitest-environment node
 // The web app keeps its own lists, so they are checked against the API's.
 import { describe, expect, it } from 'vitest'
 import { categoryKeys, locationKeys as apiLocations } from '../../../../backend/src/config/rules.ts'

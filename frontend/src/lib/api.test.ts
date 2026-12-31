@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { api } from './api.ts'
 import { getToken, signIn } from './session.ts'

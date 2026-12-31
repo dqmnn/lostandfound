@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { noticeTarget } from './notices.ts'
 import type { Claim, Notice } from './types.ts'
