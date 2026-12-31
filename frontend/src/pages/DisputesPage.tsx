@@ -31,8 +31,8 @@ function Dispute({ row, meta, onNotice }: { row: DisputeRow; meta: Meta; onNotic
   }
 
   return (
-    <li className="border-t border-line py-4">
-      <h2 className="text-heading font-bold">
+    <li className="rounded-lg bg-card p-4 shadow-card">
+      <h2 className="text-heading font-semibold">
         <span>{row.ref}</span>, {words.amount(formatKes(row.amount))}
       </h2>
       <p className="text-sm text-soft">{[words.opened(formatAgo(row.openedAt)), desk].filter(Boolean).join(', ')}</p>
@@ -41,7 +41,7 @@ function Dispute({ row, meta, onNotice }: { row: DisputeRow; meta: Meta; onNotic
           <PersonLines person={row.claimant} />
         </div>
       )}
-      <p className="mt-2 text-sm text-soft">{words.said}</p>
+      <p className="mt-3 border-t border-line pt-3 text-sm text-soft">{words.said}</p>
       <p className="whitespace-pre-line">{row.reason}</p>
       <Link to={`/desk/items/${row.ref}`} className={buttonClass({ variant: 'text' })}>
         {words.seeItem(row.ref)}
@@ -83,7 +83,7 @@ export function DisputesPage() {
             <EmptyState title={words.empty} hint={words.emptyHint} />
           ) : (
             meta.data && (
-              <ul className="mt-2 border-b border-line">
+              <ul className="mt-3 grid gap-3 first:mt-0">
                 {rows.map((row) => (
                   <Dispute key={row.claimId} row={row} meta={meta.data} onNotice={setNotice} />
                 ))}

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { AdminFrame } from '../components/AdminFrame.tsx'
 import { ButtonLink } from '../components/Button.tsx'
 import { buttonClass } from '../components/buttonClass.ts'
+import { DataList } from '../components/DataList.tsx'
 import { ErrorState, Loading } from '../components/States.tsx'
 import { formatHours } from '../lib/format.ts'
 import { t } from '../lib/i18n/index.ts'
@@ -15,22 +16,26 @@ export function DesksPage() {
     <AdminFrame title={t.admin.pages.desks}>
       {meta.data ? (
         <>
-          <ul className="border-b border-line">
-            {meta.data.desks.map((desk) => (
-              <li key={desk.id} className="flex flex-wrap items-center gap-x-3 border-t border-line py-2.5">
-                <div className="flex-[1_1_12rem]">
-                  <h2 className="font-bold">{desk.name}</h2>
-                  <p className="text-sm text-soft">
+          <DataList
+            heading="h2"
+            rows={meta.data.desks.map((desk) => ({
+              key: desk.id,
+              title: desk.name,
+              detail: (
+                <>
+                  <p>
                     {meta.data.campuses.find((each) => each.key === desk.campus)?.name}, {desk.place}
                   </p>
-                  <p className="text-sm text-soft">{formatHours(desk.hours)}</p>
-                </div>
-                <Link to={`/admin/desks/${desk.id}`} className={`${buttonClass({ variant: 'text' })} ml-auto`}>
+                  <p>{formatHours(desk.hours)}</p>
+                </>
+              ),
+              action: (
+                <Link to={`/admin/desks/${desk.id}`} className={buttonClass({ variant: 'text' })}>
                   {words.edit} <span className="sr-only">{desk.name}</span>
                 </Link>
-              </li>
-            ))}
-          </ul>
+              ),
+            }))}
+          />
           <div className="mt-5">
             <ButtonLink to="/admin/desks/new">{words.add}</ButtonLink>
           </div>

@@ -1,7 +1,8 @@
+import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { buttonClass } from '../components/buttonClass.ts'
 import { DataList, type Row } from '../components/DataList.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
+import { RowLink } from '../components/RowLink.tsx'
 import { ErrorState, Loading } from '../components/States.tsx'
 import { formatNumber } from '../lib/format.ts'
 import { t } from '../lib/i18n/index.ts'
@@ -22,19 +23,24 @@ function Numbers({ stats, meta }: { stats: Stats; meta: Meta }) {
   const words = t.admin
   const row = (title: string, count = 0, to?: string): Row => ({
     key: title,
-    reference: formatNumber(count),
     title,
-    action: to && count > 0 && (
-      <Link to={to} className={buttonClass({ variant: 'text' })}>
-        {words.open} <span className="sr-only">{title}</span>
-      </Link>
+    action: (
+      <span className="flex items-center gap-3">
+        <span className="text-heading font-semibold tabular-nums">{formatNumber(count)}</span>
+        {/* The space is kept, so that the figures stand in one column. */}
+        <span className="flex min-h-11 w-8 shrink-0 justify-end">
+          {to && count > 0 && (
+            <RowLink to={to} action={words.open} about={title} plain />
+          )}
+        </span>
+      </span>
     ),
   })
 
   return (
     <>
       <section>
-        <h2 className="mt-4 mb-2 text-heading font-bold">{words.needs}</h2>
+        <h2 className="mt-6 mb-2 text-heading font-semibold">{words.needs}</h2>
         <DataList
           label={words.needs}
           rows={[
@@ -45,7 +51,7 @@ function Numbers({ stats, meta }: { stats: Stats; meta: Meta }) {
         />
       </section>
       <section>
-        <h2 className="mt-6 mb-2 text-heading font-bold">{words.numbers}</h2>
+        <h2 className="mt-6 mb-2 text-heading font-semibold">{words.numbers}</h2>
         <DataList
           label={words.numbers}
           rows={[
@@ -69,14 +75,15 @@ export function AdminPage() {
 
   return (
     <>
-      <PageHeader title={t.admin.title} back="/desk" />
-      <div className="mx-auto w-full max-w-2xl px-4 pb-8">
+      <PageHeader title={t.admin.title} back="/desk" width="list" />
+      <div className="mx-auto w-full max-w-2xl px-4 pt-5 pb-8">
         <nav aria-label={t.admin.manage}>
-          <ul className="grid grid-cols-2 gap-2.5 mid:grid-cols-3">
+          <ul className="rounded-lg bg-card px-4 shadow-card">
             {Object.entries(pages).map(([key, to]) => (
-              <li key={key}>
-                <Link to={to} className={buttonClass({ variant: 'line' })}>
+              <li key={key} className="border-t border-line first:border-0">
+                <Link to={to} className="flex min-h-13 items-center justify-between gap-3 py-2 font-semibold">
                   {t.admin.pages[key as keyof typeof pages]}
+                  <ChevronRight aria-hidden className="shrink-0 text-soft" />
                 </Link>
               </li>
             ))}

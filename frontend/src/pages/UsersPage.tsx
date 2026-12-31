@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AdminFrame } from '../components/AdminFrame.tsx'
@@ -90,7 +91,7 @@ function Block({ person, onNotice }: ActionProps) {
   return (
     <ConfirmAction
       action={banned ? words.unblock : words.block}
-      variant={banned ? 'line' : 'danger'}
+      variant={banned ? 'line' : 'text'}
       title={banned ? words.unblockTitle(name) : words.blockTitle(name)}
       keep={words.keep}
       onOvertaken={overtakenBy(onNotice)}
@@ -109,19 +110,19 @@ function Account({ person, meta, own, onNotice }: ActionProps & { meta: Meta; ow
   const role = t.account.roles[person.role]
 
   return (
-    <li className="border-t border-line py-3">
-      <h2 className="font-bold">
+    <li className="border-t border-line py-4 first:border-0">
+      <h2 className="font-semibold">
         {person.name}
         {person.banned && <span className="text-red">, {words.blocked}</span>}
       </h2>
-      <p className="text-sm text-soft">{desk ? words.worksAt(role, desk) : role}</p>
-      <div className="text-sm text-soft">
+      <div className="mt-0.5 text-sm text-soft">
         <Contact person={person} />
       </div>
+      <p className="text-sm text-soft">{desk ? words.worksAt(role, desk) : role}</p>
       {own || person.demo ? (
-        <p className="mt-1 text-note">{own ? words.you : words.demo}</p>
+        <p className="mt-2 text-note text-soft">{own ? words.you : words.demo}</p>
       ) : (
-        <div className="mt-2 grid grid-cols-2 gap-2.5">
+        <div className="mt-3 grid grid-cols-2 gap-2.5 mid:max-w-sm">
           <ChangeRole person={person} meta={meta} onNotice={onNotice} />
           <Block person={person} onNotice={onNotice} />
         </div>
@@ -144,29 +145,31 @@ export function UsersPage() {
         key={q}
         role="search"
         noValidate
-        className="flex flex-wrap items-end gap-2.5"
         onSubmit={(event) => {
           event.preventDefault()
           const next = textOf(new FormData(event.currentTarget), 'q')
           setParams(next ? { q: next } : {}, { replace: true })
         }}
       >
-        <div className="flex-[1_1_12rem]">
-          <Field label={words.search}>
-            {(control) => (
-              <input
-                {...control}
-                type="search"
-                name="q"
-                defaultValue={q}
-                maxLength={meta.data?.limits.text.searchMax}
-              />
-            )}
-          </Field>
+        <label htmlFor="people-search" className="mb-1.5 block font-semibold">
+          {words.search}
+        </label>
+        <div className="flex min-h-13 items-center gap-2.5 rounded-md border border-field bg-card px-3.5 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent">
+          <Search aria-hidden className="size-5 shrink-0 text-soft" />
+          <input
+            id="people-search"
+            type="search"
+            name="q"
+            defaultValue={q}
+            maxLength={meta.data?.limits.text.searchMax}
+            autoComplete="off"
+            enterKeyHint="search"
+            className="w-full flex-1 self-stretch bg-transparent outline-none"
+          />
+          <Button type="submit" variant="text">
+            {words.searchSubmit}
+          </Button>
         </div>
-        <Button type="submit" variant="line" inline>
-          {words.searchSubmit}
-        </Button>
       </form>
       <DeskNotice notice={notice} />
       {/* A search that has been answered is read out. */}
@@ -181,7 +184,7 @@ export function UsersPage() {
             <EmptyState title={words.empty} hint={words.emptyHint} />
           ) : (
             meta.data && (
-              <ul className="mt-4 border-b border-line">
+              <ul className="mt-4 rounded-lg bg-card px-4 shadow-card">
                 {rows.map((person) => (
                   <Account
                     key={person.id}

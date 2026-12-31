@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { AdminFrame } from '../components/AdminFrame.tsx'
 import { Button, ButtonLink } from '../components/Button.tsx'
+import { Card } from '../components/Card.tsx'
 import { Checkbox, Field } from '../components/Field.tsx'
 import { FormError } from '../components/FormError.tsx'
 import { EmptyState, ErrorState, Loading } from '../components/States.tsx'
@@ -46,57 +47,65 @@ function DeskForm({ meta, desk }: { meta: Meta; desk?: Desk }) {
         await navigate('/admin/desks', { replace: true })
       })}
     >
-      {desk ? (
-        <p className="text-soft">{words.campusFixed(campus?.name ?? desk.campus)}</p>
-      ) : (
-        <Field label={words.campus} error={errors.campus}>
-          {(control) => (
-            <select {...control} name="campus" required defaultValue="">
-              <option value="">{words.chooseCampus}</option>
-              {meta.campuses.map((each) => (
-                <option key={each.key} value={each.key}>
-                  {each.name}
-                </option>
-              ))}
-            </select>
+      <Card title={words.about}>
+        <div className="grid gap-4">
+          {desk ? (
+            <p className="text-soft">{words.campusFixed(campus?.name ?? desk.campus)}</p>
+          ) : (
+            <Field label={words.campus} error={errors.campus}>
+              {(control) => (
+                <select {...control} name="campus" required defaultValue="">
+                  <option value="">{words.chooseCampus}</option>
+                  {meta.campuses.map((each) => (
+                    <option key={each.key} value={each.key}>
+                      {each.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
           )}
-        </Field>
-      )}
-      <Field label={words.name} error={errors.name}>
-        {(control) => <input {...control} name="name" required maxLength={text.nameMax} defaultValue={desk?.name} />}
-      </Field>
-      <Field label={words.place} hint={words.placeHint} error={errors.place}>
-        {(control) => <input {...control} name="place" required maxLength={text.spotMax} defaultValue={desk?.place} />}
-      </Field>
-      <fieldset>
-        <legend className="font-semibold">{words.days}</legend>
-        <div className="flex flex-wrap gap-x-5">
-          {week.map((day) => (
-            <Checkbox
-              key={day}
-              name="days"
-              value={day}
-              defaultChecked={hours.days.includes(day)}
-              label={formatWeekday(day)}
-              aria-invalid={errors.days ? true : undefined}
-              aria-describedby={errors.days ? 'days-error' : undefined}
-            />
-          ))}
+          <Field label={words.name} error={errors.name}>
+            {(control) => <input {...control} name="name" required maxLength={text.nameMax} defaultValue={desk?.name} />}
+          </Field>
+          <Field label={words.place} hint={words.placeHint} error={errors.place}>
+            {(control) => <input {...control} name="place" required maxLength={text.spotMax} defaultValue={desk?.place} />}
+          </Field>
         </div>
-        {errors.days && (
-          <p id="days-error" className="text-note font-semibold text-red">
-            {errors.days}
-          </p>
-        )}
-      </fieldset>
-      <div className="grid grid-cols-2 gap-3">
-        <Field label={words.opens} error={errors.open}>
-          {(control) => <input {...control} type="time" name="open" required defaultValue={hours.open} />}
-        </Field>
-        <Field label={words.closes} error={errors.close}>
-          {(control) => <input {...control} type="time" name="close" required defaultValue={hours.close} />}
-        </Field>
-      </div>
+      </Card>
+      <Card title={words.hours}>
+        <div className="grid gap-4">
+          <fieldset>
+            <legend className="font-semibold">{words.days}</legend>
+            <div className="flex flex-wrap gap-x-5">
+              {week.map((day) => (
+                <Checkbox
+                  key={day}
+                  name="days"
+                  value={day}
+                  defaultChecked={hours.days.includes(day)}
+                  label={formatWeekday(day)}
+                  aria-invalid={errors.days ? true : undefined}
+                  aria-describedby={errors.days ? 'days-error' : undefined}
+                />
+              ))}
+            </div>
+            {errors.days && (
+              <p id="days-error" className="text-note font-semibold text-red">
+                {errors.days}
+              </p>
+            )}
+          </fieldset>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label={words.opens} error={errors.open}>
+              {(control) => <input {...control} type="time" name="open" required defaultValue={hours.open} />}
+            </Field>
+            <Field label={words.closes} error={errors.close}>
+              {(control) => <input {...control} type="time" name="close" required defaultValue={hours.close} />}
+            </Field>
+          </div>
+        </div>
+      </Card>
       <FormError error={failure} />
       <Button type="submit" busy={busy}>
         {busy ? words.saving : words.save}
