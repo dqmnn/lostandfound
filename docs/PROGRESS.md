@@ -88,7 +88,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 - [x] Tokens, font, base styles
 - [x] Typed dictionary (English)
 - [x] Shared components with every state
-- [ ] App frame and navigation, phone and wide
+- [x] App frame and navigation, phone and wide
 - [ ] Browse: search, filters, campus switch, paging
 - [ ] Item page: tag, timeline, cost, "I found this"
 

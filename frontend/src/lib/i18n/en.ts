@@ -14,11 +14,6 @@ export interface NextFacts {
 
 export const en = {
   appName: 'Campus Lost & Found',
-  health: {
-    checking: 'Checking the server…',
-    up: 'Connected to the server.',
-    down: 'Cannot reach the server. Check that it is running, then reload.',
-  },
   nav: { main: 'Main', browse: 'Browse', report: 'Report', mine: 'My items', desk: 'Desk' },
   skipToContent: 'Skip to content',
   back: 'Back',

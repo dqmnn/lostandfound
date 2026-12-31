@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { api } from './api.ts'
+import { getToken, signIn } from './session.ts'
 
 const fetchMock = vi.fn<typeof fetch>()
 vi.stubGlobal('fetch', fetchMock)
@@ -48,5 +49,17 @@ describe('api', () => {
     fetchMock.mockRejectedValue(new TypeError('failed to fetch'))
 
     await expect(api('/things')).rejects.toMatchObject({ status: 0, code: 'NETWORK' })
+  })
+})
+
+describe('the session', () => {
+  it('sends the token, and signs out when the API no longer accepts it', async () => {
+    signIn('abc')
+    fetchMock.mockResolvedValue(Response.json({ error: { code: 'UNAUTHENTICATED' } }, { status: 401 }))
+
+    await expect(api('/auth/me')).rejects.toMatchObject({ code: 'UNAUTHENTICATED' })
+
+    expect(new Headers(fetchMock.mock.calls[0]![1]?.headers).get('Authorization')).toBe('Bearer abc')
+    expect(getToken()).toBeNull()
   })
 })

@@ -1,0 +1,48 @@
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { api } from './api.ts'
+import { useToken } from './session.ts'
+import type { Feed, Item, Meta, User } from './types.ts'
+
+/** Campuses, desks and the rules the screens need. It changes rarely. */
+export const useMeta = () =>
+  useQuery({ queryKey: ['meta'], queryFn: ({ signal }) => api<Meta>('/meta', { signal }), staleTime: 5 * 60_000 })
+
+/** The signed-in person, or undefined while unknown and for a visitor. */
+export function useUser() {
+  const token = useToken()
+  return useQuery({
+    queryKey: ['me', token],
+    queryFn: ({ signal }) => api<User>('/auth/me', { signal }),
+    enabled: token !== null,
+    staleTime: 5 * 60_000,
+  }).data
+}
+
+/**
+ * The public feed for one set of search words and filters. Each set has its own place in the
+ * cache, so an answer that arrives late can never replace the answer to a newer search.
+ */
+export function useFeed(query: string, enabled: boolean) {
+  return useInfiniteQuery({
+    queryKey: ['feed', query],
+    queryFn: ({ pageParam, signal }) => {
+      const params = new URLSearchParams(query)
+      if (pageParam) params.set('cursor', pageParam)
+      return api<Feed>(`/items?${params}`, { signal })
+    },
+    initialPageParam: '',
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
+    enabled,
+    // Coming back to the list shows it as it was, at once, so the scroll position holds.
+    staleTime: 60_000,
+    placeholderData: (previous) => previous,
+  })
+}
+
+export function useItem(ref: string) {
+  const token = useToken()
+  return useQuery({
+    queryKey: ['item', ref, token],
+    queryFn: ({ signal }) => api<Item>(`/items/${encodeURIComponent(ref)}`, { signal }),
+  })
+}
