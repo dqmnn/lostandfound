@@ -127,6 +127,8 @@ export const feedQuery = z.object({
 
 export const pageQuery = z.object({ cursor })
 
+export const usersQuery = z.object({ q: optional(text.searchMax), cursor })
+
 export const queueQuery = z.object({
   view: z.enum(['incoming', 'claims', 'pickup', 'shelf', 'disposal']).default('incoming'),
   /** Admins only: one desk instead of all. */

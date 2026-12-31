@@ -8,14 +8,8 @@ import { foundBody, lostBody, type feedQuery } from '../routes/schemas.ts'
 import { serializeItem } from '../serializers.ts'
 import { audienceOf, listedStatus, type Audience } from '../services/access.ts'
 import * as lifecycle from '../services/lifecycle.ts'
-import { afterCursor, newestFirst, pageLimit, toPage } from '../services/paging.ts'
+import { afterCursor, literal, newestFirst, pageLimit, toPage } from '../services/paging.ts'
 import { editReport } from '../services/reports.ts'
-
-/**
- * Makes a search match its own characters only. Just what PCRE2 treats as special is escaped:
- * MongoDB refuses the `\uXXXX` that `RegExp.escape` writes for some characters.
- */
-const literal = (value: string) => value.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')
 
 /** The item as this person may see it. Staff and admins also learn who reported it. */
 export async function show(item: ItemDoc, audience: Audience) {

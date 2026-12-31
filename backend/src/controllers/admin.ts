@@ -10,11 +10,11 @@ import { Item } from '../models/Item.ts'
 import { openClaimStatuses } from '../models/statuses.ts'
 import { Transaction } from '../models/Transaction.ts'
 import { User } from '../models/User.ts'
-import type { deskBody, deskChangeBody, pageQuery, userChangeBody } from '../routes/schemas.ts'
+import type { deskBody, deskChangeBody, pageQuery, userChangeBody, usersQuery } from '../routes/schemas.ts'
 import { adminDesk, adminUser, auditEntry, disputeRow, ledgerRow } from '../serializers.ts'
 import * as admin from '../services/admin.ts'
 import { daysBefore } from '../services/flags.ts'
-import { afterCursor, newestFirst, pageLimit, toPage } from '../services/paging.ts'
+import { afterCursor, literal, newestFirst, pageLimit, toPage } from '../services/paging.ts'
 
 type Paged = Input<undefined, z.infer<typeof pageQuery>>
 
@@ -118,8 +118,12 @@ export async function listDisputes({ query }: Paged) {
   )
 }
 
-export async function listUsers({ query }: Paged) {
-  const rows = await User.find(afterCursor('createdAt', query.cursor))
+/** Everyone, or those whose name or email holds the words searched for. */
+export async function listUsers({ query }: Input<undefined, z.infer<typeof usersQuery>>) {
+  const match = query.q && { $regex: literal(query.q), $options: 'i' }
+  // A hidden email is not searched, so a search cannot confirm what it is.
+  const wanted = match ? { $or: [{ name: match }, { email: match, contactHidden: { $ne: true } }] } : {}
+  const rows = await User.find({ $and: [wanted, afterCursor('createdAt', query.cursor)] })
     .sort(newestFirst('createdAt'))
     .limit(pageLimit)
   return toPage(rows, (user) => user.createdAt, adminUser)

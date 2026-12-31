@@ -138,7 +138,7 @@ export function createApiRouter(config: RouterConfig): Router {
   router.get('/admin/stats', admin, handle({}, getStats))
   router.get('/admin/ledger', admin, handle({ query: schema.pageQuery }, getLedger))
   router.get('/admin/disputes', admin, handle({ query: schema.pageQuery }, listDisputes))
-  router.get('/admin/users', admin, handle({ query: schema.pageQuery }, listUsers))
+  router.get('/admin/users', admin, handle({ query: schema.usersQuery }, listUsers))
   router.patch('/admin/users/:id', admin, handle({ body: schema.userChangeBody }, patchUser))
   router.get('/admin/desks', admin, handle({ query: schema.pageQuery }, listDesks))
   router.post('/admin/desks', admin, handle({ body: schema.deskBody, status: 201 }, postDesk))

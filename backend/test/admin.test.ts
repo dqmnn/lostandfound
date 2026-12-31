@@ -153,3 +153,24 @@ describe('desks', () => {
     expect(await AuditLog.countDocuments({ desk: id })).toBe(2)
   })
 })
+
+describe('searching users', () => {
+  it('matches names and emails as typed, but never an email that is hidden', async () => {
+    const w = await world(app)
+    const word = `zed${Date.now()}`
+    await User.create([
+      { name: `Ann ${word}.x`, email: `ann.${word}@people.test`, passwordHash: 'not used' },
+      { name: 'Ben', email: `ben.${word}@people.test`, passwordHash: 'not used' },
+      { name: 'Cy', email: `cy.${word}@people.test`, passwordHash: 'not used', contactHidden: true },
+    ])
+    const names = async (q: string) => {
+      const res = await w.get(`/admin/users?q=${encodeURIComponent(q)}`, w.admin)
+      return (res.body as { items: { name: string }[] }).items.map((each) => each.name).sort()
+    }
+
+    expect(await names(word.toUpperCase())).toEqual([`Ann ${word}.x`, 'Ben'])
+    expect(await names(`${word}.x`)).toEqual([`Ann ${word}.x`])
+    expect(await names(`cy.${word}`)).toEqual([])
+    expect(await names('Cy')).toContain('Cy')
+  })
+})

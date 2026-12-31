@@ -7,6 +7,12 @@ type Field = 'date' | 'createdAt'
 
 export const newestFirst = (field: Field) => ({ [field]: -1 as const, _id: -1 as const })
 
+/**
+ * Makes a search match its own characters only. Just what PCRE2 treats as special is escaped:
+ * MongoDB refuses the `\uXXXX` that `RegExp.escape` writes for some characters.
+ */
+export const literal = (value: string) => value.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')
+
 export function afterCursor(field: Field, cursor: string | undefined): Record<string, unknown> {
   if (!cursor) return {}
   const [time, id] = Buffer.from(cursor, 'base64url').toString().split('.')
