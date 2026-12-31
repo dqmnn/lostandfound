@@ -8,6 +8,7 @@ import type { DeskClaim, DeskItem, Meta, WaiverReason } from '../lib/types.ts'
 import { ActionBar } from './ActionBar.tsx'
 import { ConfirmAction } from './ConfirmAction.tsx'
 import { Field } from './Field.tsx'
+import { ReasonAction } from './ReasonAction.tsx'
 
 interface Props {
   claim: DeskClaim
@@ -27,38 +28,18 @@ async function decide(claim: DeskClaim, decision: 'approve' | 'reject', body: ob
 }
 
 function Reject({ claim, name, meta, onDone, onOvertaken }: Props) {
-  const box = useRef<HTMLTextAreaElement>(null)
-  const [reason, setReason] = useState('')
-  const [missing, setMissing] = useState(false)
-
   return (
-    <ConfirmAction
+    <ReasonAction
       action={words.reject}
       title={words.rejectTitle(name)}
       keep={words.keep}
+      label={words.rejectReason}
+      maxLength={meta.limits.text.reasonMax}
       onOvertaken={onOvertaken}
-      ready={() => {
-        const filled = reason.trim() !== ''
-        setMissing(!filled)
-        if (!filled) box.current?.focus()
-        return filled
-      }}
-      perform={() => decide(claim, 'reject', { reason: reason.trim() }, () => onDone(words.rejected(name)))}
+      perform={(reason) => decide(claim, 'reject', { reason }, () => onDone(words.rejected(name)))}
     >
-      <p className="mb-3">{words.rejectText}</p>
-      <Field label={words.rejectReason} error={missing ? t.fields.required : undefined}>
-        {(control) => (
-          <textarea
-            {...control}
-            ref={box}
-            rows={3}
-            maxLength={meta.limits.text.reasonMax}
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-          />
-        )}
-      </Field>
-    </ConfirmAction>
+      <p>{words.rejectText}</p>
+    </ReasonAction>
   )
 }
 

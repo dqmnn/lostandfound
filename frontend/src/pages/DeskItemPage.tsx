@@ -8,6 +8,8 @@ import { DataList } from '../components/DataList.tsx'
 import { DeskNotice, type Notice } from '../components/DeskNotice.tsx'
 import { DeskRecord } from '../components/DeskRecord.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
+import { HandOver } from '../components/HandOver.tsx'
+import { ItemActions } from '../components/ItemActions.tsx'
 import { EmptyState, ErrorState, Loading } from '../components/States.tsx'
 import { TagNumber } from '../components/TagNumber.tsx'
 import { ApiError } from '../lib/api.ts'
@@ -95,7 +97,9 @@ function Earlier({ claims }: { claims: DeskClaim[] }) {
 
 function ForDesk({ item, meta, user }: { item: DeskItem; meta: Meta; user: User }) {
   const title = itemTitle(item)
-  const done = (useLocation().state as { done?: string } | null)?.done
+  const state = useLocation().state as { done?: string; desk?: string } | null
+  const done = state?.done
+  const { search } = useLocation()
   const [notice, setNotice] = useState<Notice | null>(null)
   const deskView = item.type === 'found' && isDeskView(item) && (user.role === 'admin' || item.desk === user.desk)
   // Nothing can have been claimed before it was listed.
@@ -105,6 +109,8 @@ function ForDesk({ item, meta, user }: { item: DeskItem; meta: Meta; user: User 
   if (item.type === 'lost') {
     return <Refused title={t.desk.isLost(item.ref)} hint={t.desk.isLostHint} publicPage={publicPage} />
   }
+  // Its old desk can no longer see it, so this comes before what it may see.
+  if (done === 'moved') return <Refused title={t.desk.move.done(item.ref, state?.desk ?? '')} hint="" />
   if (user.role === 'staff' && item.desk !== user.desk) {
     const desk = meta.desks.find((each) => each.id === item.desk)?.name ?? t.claim.theDesk
     return <Refused title={t.desk.otherDesk(item.ref, desk)} hint={t.desk.otherDeskHint} publicPage={publicPage} />
@@ -122,14 +128,16 @@ function ForDesk({ item, meta, user }: { item: DeskItem; meta: Meta; user: User 
   const checkingIn = !done && item.status === 'reported' && new Date(item.expiresAt ?? 0) > new Date()
   const pending = claims.data?.filter((claim) => claim.status === 'pending') ?? []
   const current = claims.data?.find((claim) => claim.status === 'approved')
+  const paid = item.status === 'ready_for_pickup' ? claims.data?.find((claim) => claim.status === 'paid') : undefined
   const earlier = claims.data?.filter((claim) => !['pending', 'approved', 'paid'].includes(claim.status)) ?? []
   const overtakenBy = (error: unknown) => setNotice({ text: overtakenMessage(error), problem: true })
+  const report = (text: string) => setNotice({ text })
   const compare = pending.length > 0 && (
     <ClaimCompare
       claims={pending}
       item={item}
       meta={meta}
-      onDone={(text) => setNotice({ text })}
+      onDone={report}
       onOvertaken={overtakenBy}
     />
   )
@@ -145,7 +153,8 @@ function ForDesk({ item, meta, user }: { item: DeskItem; meta: Meta; user: User 
         {listedNow ? (
           <Listed item={item} walkIn={done === 'walkIn'} />
         ) : (
-          <p className="mt-2">
+          // What was just done says it already.
+          <p className={notice && item.status === 'returned' ? 'hidden' : 'mt-2'}>
             {current?.expiresAt
               ? t.desk.claim.approvedFor(
                   current.claimant?.name ?? t.desk.claim.unnamed,
@@ -155,14 +164,25 @@ function ForDesk({ item, meta, user }: { item: DeskItem; meta: Meta; user: User 
               : statusLine(item)}
           </p>
         )}
+        {item.status === 'returned' && (
+          <div className="mt-3">
+            <ButtonLink to={`/desk${search}`}>{t.desk.backToDesk}</ButtonLink>
+          </div>
+        )}
         {claims.error && !claims.data && (
           <ErrorState error={claims.error} busy={claims.isFetching} onRetry={() => void claims.refetch()} />
         )}
         {claims.isLoading && <Loading />}
       </div>
+      {paid && (
+        <HandOver item={item} claim={paid} meta={meta} user={user} onDone={report} onOvertaken={overtakenBy} />
+      )}
       {item.status === 'at_desk' && compare}
       <div className={checkingIn ? 'px-4' : 'px-4 pb-8'}>
         {!(item.status === 'at_desk' && pending.length > 0) && <DeskRecord item={item} title={title} />}
+        {item.status === 'at_desk' && !listedNow && (
+          <ItemActions item={item} meta={meta} user={user} onDone={report} onOvertaken={overtakenBy} />
+        )}
         <Earlier claims={earlier} />
       </div>
       {item.status !== 'at_desk' && compare}

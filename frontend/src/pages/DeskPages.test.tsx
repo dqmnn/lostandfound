@@ -229,3 +229,83 @@ describe('comparing claims', () => {
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(t.errors.CONFLICT_OF_INTEREST)
   })
 })
+
+describe('handing over', () => {
+  const ready = queued({ status: 'ready_for_pickup', listedAt: '2026-01-15T09:00:00Z', claims: null })
+  const paid = claim('c1', 'Achieng', {
+    status: 'paid',
+    paidAt: '2026-01-17T09:00:00Z',
+    payment: { status: 'escrowed', amount: 700, finderShare: 560, deskShare: 140 },
+  })
+  const pickupApi = (answer: (body: unknown) => Response, current: () => DeskClaim = () => paid) => {
+    const sent: unknown[] = []
+    desk('staff', (url, init) => {
+      if (url.pathname === '/api/items/LF-0001') return Response.json(ready)
+      if (url.pathname === '/api/desk/items/LF-0001/claims') {
+        return Response.json({ items: [current()], nextCursor: null })
+      }
+      if (url.pathname !== '/api/desk/pickup') return undefined
+      sent.push(JSON.parse(init?.body as string))
+      return answer(sent.at(-1))
+    })
+    return sent
+  }
+  const send = async () => {
+    await userEvent.click(screen.getByRole('button', { name: t.desk.pickup.send }))
+    await userEvent.click(screen.getByRole('button', { name: t.desk.pickup.confirm }))
+  }
+
+  it('takes a pasted code, asks first, and says how many tries are left', async () => {
+    const sent = pickupApi(() =>
+      Response.json({ error: { code: 'WRONG_CODE', fields: { triesLeft: '4' } } }, { status: 409 }),
+    )
+    renderApp('/desk/items/LF-0001')
+
+    const box = await screen.findByRole('textbox', { name: t.desk.pickup.code })
+    await userEvent.click(screen.getByRole('button', { name: t.desk.pickup.send }))
+    expect(screen.getByText(t.desk.pickup.codeShort(6))).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    await userEvent.click(box)
+    await userEvent.paste('482 913')
+    expect(box).toHaveValue('482913')
+    await send()
+
+    expect(await screen.findByText(t.errors.WRONG_CODE(4))).toBeInTheDocument()
+    expect(sent).toEqual([{ ref: 'LF-0001', code: '482913' }])
+    expect(box).toHaveValue('')
+    expect(box).toHaveFocus()
+  })
+
+  it('leads from a locked code to issuing a new one', async () => {
+    let locked = false
+    pickupApi(
+      () => {
+        locked = true
+        return failure(409, 'CODE_LOCKED')
+      },
+      () => ({ ...paid, locked }),
+    )
+    renderApp('/desk/items/LF-0001')
+
+    await userEvent.type(await screen.findByRole('textbox', { name: t.desk.pickup.code }), '000000')
+    await send()
+
+    expect(await screen.findByText(t.desk.pickup.locked)).toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: t.desk.pickup.code })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: t.desk.pickup.reissue })).toBeInTheDocument()
+  })
+
+  it('offers nothing while a dispute is open', async () => {
+    pickupApi(
+      () => Response.json({}),
+      () => ({ ...paid, payment: { ...paid.payment!, status: 'disputed' } }),
+    )
+    renderApp('/desk/items/LF-0001')
+
+    expect(await screen.findByText(t.desk.pickup.disputed)).toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: t.desk.pickup.code })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: t.desk.pickup.refund })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: t.desk.pickup.reissue })).not.toBeInTheDocument()
+  })
+})

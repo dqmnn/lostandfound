@@ -119,7 +119,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 - [x] Desk queue and search box
 - [x] Check-in and walk-in
 - [x] Claim comparison: approve, waive, reject
-- [ ] Hand over, refund, reissue, move
+- [x] Hand over, refund, reissue, move
 - [ ] Admin: ledger, disputes, users, desks, disposal, a few useful numbers
 
 ## Review B (Opus)

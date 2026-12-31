@@ -15,7 +15,7 @@ export function EmptyState({ title, hint, action, as: Heading = 'h2' }: EmptyPro
   return (
     <div className="mx-auto max-w-sm px-4 py-12 text-center">
       <Heading className="text-heading font-bold">{title}</Heading>
-      <p className="mt-2 text-soft">{hint}</p>
+      {hint && <p className="mt-2 text-soft">{hint}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   )
