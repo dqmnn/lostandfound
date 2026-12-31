@@ -31,7 +31,11 @@ export function PageHeader({ title, back, end, as: Heading = 'h1', width = 'full
         <div className={search ? 'wide:grid wide:grid-cols-[1fr_30rem] wide:items-center wide:pt-3' : ''}>
           <div>
             <div className="flex min-h-16 flex-wrap items-center gap-x-2 px-4 pt-2">
-              {back !== undefined && <BackButton to={back} />}
+              {back !== undefined && (
+                <span className="print:hidden">
+                  <BackButton to={back} />
+                </span>
+              )}
               {title && (
                 // A main page has a larger title than one that is gone back from.
                 <Heading className={`py-1 font-bold tracking-tight ${back === undefined ? 'text-page-title' : 'text-title'}`}>
