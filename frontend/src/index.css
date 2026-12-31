@@ -162,6 +162,11 @@
     animation: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
+  /* Crosses its track again and again. */
+  .moving {
+    animation: cross 1.6s ease-in-out infinite;
+  }
+
   /* A box to type or pick in. */
   .control {
     display: block;
@@ -222,6 +227,15 @@
   from {
     transform: translateY(1.5rem);
     opacity: 0;
+  }
+}
+
+@keyframes cross {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
   }
 }
 

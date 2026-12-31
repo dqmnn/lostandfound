@@ -10,6 +10,7 @@ import { PageHeader } from '../components/PageHeader.tsx'
 import { ShareButton } from '../components/ShareButton.tsx'
 import { EmptyState, ErrorState, Loading } from '../components/States.tsx'
 import { Timeline } from '../components/Timeline.tsx'
+import { WakingNotice } from '../components/WakingNotice.tsx'
 import { ApiError } from '../lib/api.ts'
 import { claimOn, claimSentence } from '../lib/claimView.ts'
 import { t } from '../lib/i18n/index.ts'
@@ -171,7 +172,10 @@ export function ItemPage() {
               onRetry={() => void Promise.all([item.refetch(), meta.refetch()])}
             />
           ) : (
-            <Loading>{placeholder}</Loading>
+            <>
+              <WakingNotice />
+              <Loading>{placeholder}</Loading>
+            </>
           )}
         </>
       )}

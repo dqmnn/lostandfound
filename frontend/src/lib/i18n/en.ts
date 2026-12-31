@@ -31,6 +31,17 @@ export const en = {
   close: 'Close',
   loading: 'Loading…',
   retry: 'Try again',
+  waking: {
+    starting: {
+      title: 'Waking up the demo',
+      hint: 'It sleeps when nobody is using it. This usually takes up to a minute. The page will load by itself, so there is no need to reload.',
+    },
+    slow: { title: 'Almost there', hint: 'This is taking longer than usual. We are still trying.' },
+    silent: {
+      title: 'The demo is not answering',
+      hint: 'Check your connection, or try again in a few minutes.',
+    },
+  },
   pageTitle: (page: string) => `${page} · Campus Lost & Found`,
 
   categories: {

@@ -1,4 +1,5 @@
 import { endSession, getToken } from './session.ts'
+import { watched } from './waking.ts'
 
 export const baseUrl: string = import.meta.env.VITE_API_URL ?? '/api'
 
@@ -55,7 +56,7 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
 
   let response: Response
   try {
-    response = await fetch(`${baseUrl}${path}`, {
+    const request = fetch(`${baseUrl}${path}`, {
       method,
       headers,
       body: body === undefined ? undefined : file ? body : JSON.stringify(body),
@@ -63,6 +64,7 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
       // What one person is sent, such as a pickup code, is not left in the browser's own cache.
       cache: token ? 'no-store' : undefined,
     })
+    response = await watched(request)
   } catch (error) {
     // A cancelled request is not a network failure.
     if (signal?.aborted) throw error
