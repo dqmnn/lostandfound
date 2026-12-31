@@ -6,6 +6,7 @@ import { useUnread, useUser } from '../lib/queries.ts'
 import { clearEnded, useEnded } from '../lib/session.ts'
 import { AccountButton } from './AccountButton.tsx'
 import { Button } from './Button.tsx'
+import { LanguageSwitch } from './LanguageSwitch.tsx'
 import { EmptyState } from './States.tsx'
 
 interface Destination {
@@ -129,6 +130,7 @@ export function Layout() {
           </Link>
           <div className="flex flex-wrap items-center gap-x-8">
             <Nav items={items} bottom={false} />
+            <LanguageSwitch />
             <AccountButton />
           </div>
         </div>

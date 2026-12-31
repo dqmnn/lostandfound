@@ -5,6 +5,7 @@ import { AccountButton } from '../components/AccountButton.tsx'
 import { Button, ButtonLink } from '../components/Button.tsx'
 import { FilterSheet } from '../components/FilterSheet.tsx'
 import { IconButton } from '../components/IconButton.tsx'
+import { LanguageSwitch } from '../components/LanguageSwitch.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { SearchBox } from '../components/SearchBox.tsx'
 import { Sheet } from '../components/Sheet.tsx'
@@ -198,6 +199,10 @@ function Browse({ meta }: { meta: Meta }) {
         }
       />
       <div className="px-4">
+        {/* The top bar has it on a wide screen. */}
+        <div className="mb-2 flex justify-end wide:hidden">
+          <LanguageSwitch />
+        </div>
         <div className="max-w-xl">
           <SearchBox
             value={filters.q}

@@ -138,7 +138,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 ## 8. Swahili (Sonnet)
 
 - [x] Full Swahili dictionary; missing lines fail the build
-- [ ] Language switch, remembered; dates and amounts formatted
+- [x] Language switch, remembered; dates and amounts formatted
 - [ ] Layout checked in Swahili at 360px
 
 ## 9. Finish (Sonnet, then Opus)

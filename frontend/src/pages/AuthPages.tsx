@@ -4,6 +4,7 @@ import { Button } from '../components/Button.tsx'
 import { buttonClass } from '../components/buttonClass.ts'
 import { Field } from '../components/Field.tsx'
 import { FormError } from '../components/FormError.tsx'
+import { LanguageSwitch } from '../components/LanguageSwitch.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { api } from '../lib/api.ts'
 import { textOf, useForm } from '../lib/form.ts'
@@ -29,7 +30,16 @@ function AccountPage({ title, children }: { title: string; children: (next: stri
   if (token) return <Navigate to={next} replace />
   return (
     <>
-      <PageHeader title={title} back="/" />
+      <PageHeader
+        title={title}
+        back="/"
+        end={
+          // The top bar has it on a wide screen.
+          <span className="wide:hidden">
+            <LanguageSwitch />
+          </span>
+        }
+      />
       <div className="mx-auto w-full max-w-md px-4 pt-2 pb-8">{children(next)}</div>
     </>
   )

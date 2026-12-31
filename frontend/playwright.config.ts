@@ -12,5 +12,5 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   reporter: 'list',
   // The Edge already on the computer; no browser is downloaded.
-  use: { channel: 'msedge', baseURL: webUrl, viewport: { width: 360, height: 800 } },
+  use: { channel: 'msedge', baseURL: webUrl, locale: 'en-GB', viewport: { width: 360, height: 800 } },
 })

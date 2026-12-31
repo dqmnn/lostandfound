@@ -8,6 +8,7 @@ import { signOut, useToken } from '../lib/session.ts'
 import { Button } from './Button.tsx'
 import { buttonClass } from './buttonClass.ts'
 import { IconButton } from './IconButton.tsx'
+import { LanguageSwitch } from './LanguageSwitch.tsx'
 import { Sheet } from './Sheet.tsx'
 
 /** "Sign in" for a visitor; for a person, who they are and the way out. */
@@ -46,6 +47,10 @@ export function AccountButton() {
             <span className="block text-soft">{t.account.roles[user.role]}</span>
           </p>
         )}
+        {/* The top bar has it on a wide screen. */}
+        <div className="mb-4 wide:hidden">
+          <LanguageSwitch />
+        </div>
         <Button variant="line" onClick={() => void leave()}>
           {t.account.signOut}
         </Button>
