@@ -3,13 +3,13 @@
 import { randomBytes } from 'node:crypto'
 import { loadEnv } from '../src/config/env.ts'
 import { startServer } from '../src/server.ts'
-import { startReplSet } from './replSet.ts'
+import { startReplSet, temporaryUri } from './replSet.ts'
 
 async function start() {
   const replSet = await startReplSet()
   const env = loadEnv({
     ...process.env,
-    MONGO_URI: replSet.getUri('lostandfound-demo'),
+    MONGO_URI: temporaryUri(replSet, 'lostandfound-demo'),
     HOST: '127.0.0.1',
     PORT: process.env.API_PORT ?? '5000',
     JWT_SECRET: randomBytes(32).toString('hex'),

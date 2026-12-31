@@ -1,7 +1,7 @@
 import { once } from 'node:events'
 import { rm } from 'node:fs/promises'
 import type { TestProject } from 'vitest/node'
-import { startReplSet } from '../scripts/replSet.ts'
+import { startReplSet, temporaryUri } from '../scripts/replSet.ts'
 
 declare module 'vitest' {
   export interface ProvidedContext {
@@ -12,7 +12,7 @@ declare module 'vitest' {
 /** One replica set for the whole run. Each test file takes its own database from it. */
 export default async function setup(project: TestProject) {
   const replSet = await startReplSet()
-  project.provide('mongoUri', replSet.getUri())
+  project.provide('mongoUri', temporaryUri(replSet))
   const servers = replSet.servers.map((server) => server.instanceInfo!)
   return async () => {
     // A normal stop first saves every database, which takes over ten seconds, only to delete them.
