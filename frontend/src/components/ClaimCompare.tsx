@@ -27,22 +27,39 @@ function Facts({ claim, item }: { claim: DeskClaim; item: DeskItem }) {
   )
 }
 
-/** One question: the desk's record on manila, then the claimant's words. */
-function Question({ title, desk, theirs, name }: { title: string; desk?: ReactNode; theirs: ReactNode; name: string }) {
+interface Answer {
+  id: string
+  name: string
+  text: string | null | undefined
+  /** The claim being decided. */
+  chosen: boolean
+}
+
+/**
+ * One question: the desk's record on manila, then the claimant's words. The answers of two
+ * claimants stand side by side under the record.
+ */
+function Question({ title, desk, answers }: { title: string; desk?: ReactNode; answers: Answer[] }) {
+  const several = answers.length > 1
   return (
     <section className="border-t border-line pt-3 pb-1 first:border-t-2 first:border-ink">
       <h3 className="mb-1.5 font-bold">{title}</h3>
-      <div className="grid gap-px mid:grid-cols-2">
+      <div className={`grid gap-px ${several ? 'grid-cols-2' : 'mid:grid-cols-2'}`}>
         {desk && (
-          <div className="bg-manila px-3 py-2">
+          <div className={`bg-manila px-3 py-2 ${several ? 'col-span-2' : ''}`}>
             <p className="text-sm text-manila-ink">{words.atDesk}</p>
             <div className="font-semibold whitespace-pre-line">{desk}</div>
           </div>
         )}
-        <div className={`border border-line px-3 py-2 ${desk ? '' : 'mid:col-span-2'}`}>
-          <p className="text-sm text-soft">{words.wrote(name)}</p>
-          <div className={`whitespace-pre-line ${theirs ? '' : 'text-soft'}`}>{theirs || words.nothing}</div>
-        </div>
+        {answers.map(({ id, name, text, chosen }) => (
+          <div
+            key={id}
+            className={`border px-3 py-2 wrap-anywhere ${several && chosen ? 'border-ink' : 'border-line'} ${desk || several ? '' : 'mid:col-span-2'}`}
+          >
+            <p className="text-sm text-soft">{words.wrote(name)}</p>
+            <div className={`whitespace-pre-line ${text ? '' : 'text-soft'}`}>{text || words.nothing}</div>
+          </div>
+        ))}
       </div>
     </section>
   )
@@ -65,6 +82,10 @@ export function ClaimCompare({ claims, item, meta, onDone, onOvertaken }: Props)
   const lost = claim.lostReport
   const nameOf = (each: DeskClaim) => each.claimant?.name ?? words.unnamed
   const name = nameOf(claim)
+  // Two fit beside each other on a phone. With more, the one picked is shown.
+  const compared = inOrder.length === 2 ? inOrder : [claim]
+  const answers = (read: (report: DeskClaim['lostReport']) => string | null | undefined): Answer[] =>
+    compared.map((each) => ({ id: each.id, name: nameOf(each), text: read(each.lostReport), chosen: each === claim }))
 
   return (
     <>
@@ -111,17 +132,16 @@ export function ClaimCompare({ claims, item, meta, onDone, onOvertaken }: Props)
           )}
         </div>
 
-        <Question title={words.marks} desk={item.privateMarks || t.desk.record.none} theirs={lost.details?.marks} name={name} />
-        <Question title={words.contents} theirs={lost.details?.contents} name={name} />
-        <Question title={words.what} desk={itemTitle(item)} theirs={lost.title} name={name} />
+        <Question title={words.marks} desk={item.privateMarks || t.desk.record.none} answers={answers((report) => report.details?.marks)} />
+        <Question title={words.contents} answers={answers((report) => report.details?.contents)} />
+        <Question title={words.what} desk={itemTitle(item)} answers={answers((report) => report.title)} />
         <Question
           title={words.where}
           desk={[t.locations[item.location], item.exactSpot].filter(Boolean).join(', ')}
-          theirs={[t.locations[lost.location], lost.details?.lastSpot].filter(Boolean).join(', ')}
-          name={name}
+          answers={answers((report) => [t.locations[report.location], report.details?.lastSpot].filter(Boolean).join(', '))}
         />
-        <Question title={words.when} desk={formatDay(item.date)} theirs={formatDay(lost.date)} name={name} />
-        <Question title={words.description} desk={item.description} theirs={lost.description} name={name} />
+        <Question title={words.when} desk={formatDay(item.date)} answers={answers((report) => formatDay(report.date))} />
+        <Question title={words.description} desk={item.description} answers={answers((report) => report.description)} />
         <div className="mt-3 grid gap-3 mid:grid-cols-2">
           <div className="rounded-md bg-manila px-3 py-2">
             <p className="text-sm text-manila-ink">{words.atDesk}</p>

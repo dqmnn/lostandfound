@@ -186,10 +186,27 @@ describe('comparing claims', () => {
     expect(second).toHaveTextContent(t.desk.claim.edited)
     expect(second).toHaveTextContent(t.desk.claim.worksHere)
     expect(screen.getByText('Achieng says cracked')).toBeInTheDocument()
-    expect(screen.getByText('A nick')).toBeInTheDocument()
-
-    await userEvent.click(second!)
     expect(screen.getByText('Brian says cracked')).toBeInTheDocument()
+    expect(screen.getByText('A nick')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: t.desk.claim.by('Achieng') })).toBeInTheDocument()
+
+    // The one picked is the one that is decided.
+    await userEvent.click(second!)
+    await userEvent.click(screen.getByRole('button', { name: t.desk.claim.approve }))
+    expect(screen.getByRole('dialog', { name: t.desk.claim.approveTitle('Brian') })).toBeInTheDocument()
+  })
+
+  it('shows one claimant at a time when there are more than two', async () => {
+    claimsApi(
+      () => Response.json({}),
+      () => [claim('c3', 'Chebet'), ...two],
+    )
+    renderApp('/desk/items/LF-0001')
+
+    expect(await screen.findByText('Achieng says cracked')).toBeInTheDocument()
+    expect(screen.queryByText('Chebet says cracked')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /^Chebet/ }))
+    expect(screen.getByText('Chebet says cracked')).toBeInTheDocument()
     expect(screen.queryByText('Achieng says cracked')).not.toBeInTheDocument()
   })
 
