@@ -14,6 +14,7 @@ describe('where to go after signing in', () => {
     '/\\evil.test',
     '/\t/evil.test',
     '/a/..//evil.test',
+    '//[',
     'javascript:alert(1)',
     '/signin?next=/mine',
     '/register',

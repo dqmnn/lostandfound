@@ -4,7 +4,7 @@ const base = 'http://app.invalid'
 const accountPages = ['/signin', '/register']
 
 export function safeNext(value: string | null): string {
-  if (!value?.startsWith('/')) return '/'
+  if (!value?.startsWith('/') || !URL.canParse(value, base)) return '/'
   // Parsed as the browser would, which turns `//host` and `/\\host` into another site.
   const url = new URL(value, base)
   if (url.origin !== base || url.pathname.startsWith('//') || accountPages.includes(url.pathname)) return '/'
