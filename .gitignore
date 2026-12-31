@@ -1,0 +1,21 @@
+node_modules/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Build and test output
+dist/
+test-results/
+playwright-report/
+*.log
+
+# Editors and systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Office lock files
+~$*

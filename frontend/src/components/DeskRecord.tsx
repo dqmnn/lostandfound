@@ -1,0 +1,68 @@
+import { formatDay } from '../lib/format.ts'
+import { t } from '../lib/i18n/index.ts'
+import { usePhoto } from '../lib/photo.ts'
+import type { DeskItem, Person } from '../lib/types.ts'
+
+/** Contact details, for those who are sent them. */
+export function Contact({ person }: { person: Person }) {
+  if (person.email === undefined) return null
+  const contacts = [person.email, person.phone].filter(Boolean)
+  return <span className="block font-normal">{contacts.length ? contacts.join(', ') : t.desk.contact.hidden}</span>
+}
+
+/** A person's name, with those details. */
+export function PersonLines({ person }: { person: Person }) {
+  return (
+    <>
+      <span className="block">{person.name}</span>
+      <Contact person={person} />
+    </>
+  )
+}
+
+/** The photo staff see: private for an ID card or anything not listed, so it is always fetched. */
+export function DeskPhoto({ id, alt }: { id: string | null; alt: string }) {
+  const src = usePhoto(id, true)
+  if (!src) return null
+  return <img src={src} alt={alt} className="mx-auto my-2 max-h-64 max-w-full rounded-md" />
+}
+
+/** What was recorded about a found item. */
+export function DeskRecord({ item, title }: { item: DeskItem; title: string }) {
+  const words = t.desk.record
+  const reported = item.status === 'reported'
+  const facts = [
+    [words.marks, item.privateMarks],
+    [words.category, t.categories[item.category]],
+    [words.found, t.item.placeAndDate(t.locations[item.location], formatDay(item.date))],
+    [words.exactSpot, item.exactSpot],
+    [words.description, item.description],
+  ] as const
+
+  return (
+    <>
+      <section className="mt-4 rounded-lg bg-accent-soft p-4">
+        <h2 className="mb-3 text-heading font-semibold">{reported ? words.reported : words.heading}</h2>
+        <DeskPhoto id={item.photo} alt={t.item.photoOf(title)} />
+        <dl className="-mb-2.5">
+          {facts.map(
+            ([term, value]) =>
+              value && (
+                <div key={term} className="border-b border-accent/15 py-2.5">
+                  <dt className="text-sm text-soft">{term}</dt>
+                  <dd className="font-medium whitespace-pre-line">{value}</dd>
+                </div>
+              ),
+          )}
+          <div className="py-2.5">
+            <dt className="text-sm text-soft">{words.finder}</dt>
+            <dd className="font-medium">
+              {item.reporter ? <PersonLines person={item.reporter} /> : words.walkInFinder}
+            </dd>
+          </div>
+        </dl>
+      </section>
+      {item.privateMarks && <p className="mt-2 text-note text-soft">{words.neverShown}</p>}
+    </>
+  )
+}

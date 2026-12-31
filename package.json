@@ -1,0 +1,14 @@
+{
+  "name": "smart-campus-lost-and-found",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "setup": "npm --prefix backend ci && npm --prefix frontend ci",
+    "demo": "node scripts/demo.ts",
+    "start": "npm --prefix backend start",
+    "check": "node scripts/check.ts"
+  }
+}
