@@ -71,15 +71,15 @@ export const sw: Dictionary = {
 
   next: {
     reported: ({ desk, by }: NextFacts) => {
-      if (desk && by) return `Kipeleke ${desk} kabla ya ${by}, la sivyo muda wa ripoti utaisha.`
-      if (desk) return `Kipeleke ${desk} ili wahudumu wakiorodheshe.`
+      if (desk && by) return `Kipeleke kwenye ${desk} kabla ya ${by}, la sivyo muda wa ripoti utaisha.`
+      if (desk) return `Kipeleke kwenye ${desk} ili wahudumu wakiorodheshe.`
       return 'Kipeleke dawatini ili wahudumu wakiorodheshe.'
     },
     at_desk: () => 'Ikiwa ni chako, kidai. Wahudumu hukagua dai lako kabla hujalipa.',
     reserved: () => 'Wahudumu wameidhinisha dai. Kitu kimehifadhiwa hadi mtu huyo alipe.',
     ready_for_pickup: ({ desk }: NextFacts) =>
       desk
-        ? `Kinasubiri ${desk} kuchukuliwa kwa msimbo wa kuchukua.`
+        ? `Kinasubiri kuchukuliwa kwenye ${desk} kwa msimbo wa kuchukua.`
         : 'Kinasubiri kuchukuliwa kwa msimbo wa kuchukua.',
     returned: () => 'Kitu hiki kimemrudia mwenyewe. Hakuna cha ziada cha kufanya.',
     expired: () => 'Hakikuwasilishwa kwa wakati. Ripoti tena ikiwa bado unacho.',
@@ -282,7 +282,7 @@ export const sw: Dictionary = {
       pending: (desk: string) => `Wahudumu wa ${desk} wanakagua dai lako. Utaarifiwa wakishaamua.`,
       held: 'Dai lingine liliidhinishwa kwanza, kwa hivyo lako linasubiri hadi hilo likamilike.',
       approved: (by: string) => `Wahudumu wameidhinisha dai lako. Lipa kabla ya ${by}, la sivyo idhini itaisha.`,
-      paid: (desk: string) => `Kichukue ${desk} ukiwa na msimbo wako wa kuchukua.`,
+      paid: (desk: string) => `Kichukue kwenye ${desk} ukiwa na msimbo wako wa kuchukua.`,
       disputed: 'Limesimamishwa wakati msimamizi anaangalia lalamiko lako. Kitu hakiwezi kuchukuliwa hadi aamue.',
       collected: 'Umeshachukua kitu hiki.',
       rejected: (reason: string) => `Wahudumu wamekataa dai lako: ${reason}`,
@@ -335,7 +335,7 @@ export const sw: Dictionary = {
   },
 
   mine: {
-    todo: 'Unahitajika kufanya',
+    todo: 'Yanayokusubiri',
     claims: 'Madai yangu',
     reports: 'Ripoti zangu',
     empty: 'Bado huna chochote hapa',
@@ -350,7 +350,7 @@ export const sw: Dictionary = {
     foundReport: 'Ulikipata wewe',
     lostReport: 'Ulikipoteza wewe',
     searching: 'Bado kinatafutwa. Utaarifiwa kitu kinachoweza kulingana kikiorodheshwa.',
-    matched: 'Imetumika kwenye dai lako.',
+    matched: 'Imetumika kwenye mojawapo ya madai yako.',
     listed: 'Kimeorodheshwa dawatini. Kinasubiri mwenyewe akidai.',
     earned: (amount: string) => `Zawadi: umelipwa ${amount}.`,
     earningHeld: (amount: string) => `Zawadi: ${amount} zimehifadhiwa kwa ajili yako hadi kitu kichukuliwe.`,
@@ -403,7 +403,7 @@ export const sw: Dictionary = {
     searchPlaceholder: (example: string) => `Nambari, kama ${example}`,
     searchOpen: 'Fungua',
     searchInvalid: (example: string) =>
-      `Andika nambari ya kumbukumbu iliyo kwenye lebo, kwa mfano ${example} au namba yake tu.`,
+      `Andika nambari ya kumbukumbu iliyo kwenye lebo, kwa mfano ${example} au tarakimu zake tu.`,
     viewsNav: 'Orodha za dawati',
     views: {
       claims: 'Madai',
@@ -429,7 +429,7 @@ export const sw: Dictionary = {
     emptyHint: {
       claims: 'Madai mapya yanaonekana hapa yenyewe.',
       incoming: 'Mtu akiripoti kitu alichopata kwa dawati hili, kinaonekana hapa.',
-      pickup: 'Vitu vinaonekana hapa wenyewe wakishalipa.',
+      pickup: 'Kitu kinaonekana hapa mwenyewe akishalipa.',
       shelf: 'Pokea kitu ili kiorodheshwe.',
       disposal: 'Vitu vinaonekana hapa ikiwa hakuna aliyevidai kwa wakati.',
     },
@@ -449,12 +449,12 @@ export const sw: Dictionary = {
       locked: 'Msimbo umefungwa',
       listed: (ago: string) => `Kiliorodheshwa ${ago}`,
       conflict: 'Ulikipata au umekidai wewe, kwa hivyo mwenzako atakishughulikia.',
-      atDesk: (desk: string) => `Kiko ${desk}`,
+      atDesk: (desk: string) => `Kiko kwenye ${desk}`,
     },
     walkIn: 'Andikisha kitu kilicholetwa na mtu',
     notHere: (ref: string) => `Dawati hili haliwezi kufungua kitu ${ref}`,
     notHereHint: 'Angalia nambari kwenye lebo. Huenda ni cha dawati lingine, au kimefungwa.',
-    otherDesk: (ref: string, desk: string) => `${ref} kiko ${desk}`,
+    otherDesk: (ref: string, desk: string) => `${ref} kiko kwenye ${desk}`,
     otherDeskHint: 'Ni dawati hilo au msimamizi pekee anayeweza kukishughulikia.',
     isLost: (ref: string) => `${ref} ni ripoti ya kitu kilichopotea`,
     isLostHint: 'Vitendo vya dawati ni vya vitu vilivyopatikana. Angalia nambari kwenye lebo.',
@@ -463,7 +463,7 @@ export const sw: Dictionary = {
     conflict: {
       found: 'Wewe ndiye uliyeripoti kupata kitu hiki',
       claimed: 'Umekidai kitu hiki',
-      hint: 'Hakuna anayeruhusiwa kupokea, kuamua wala kukabidhi kitu alichokipata au anachokidai, awe na wadhifa gani. Mwombe mwenzako afanye hivyo.',
+      hint: 'Hakuna anayeruhusiwa kupokea, kuamua wala kukabidhi kitu alichokipata au anachokidai, hata awe na wadhifa gani. Mwombe mwenzako afanye hivyo.',
     },
     status: {
       reported: (by: string) => `Kinasubiri kuwasilishwa. Muda wa ripoti unaisha ${by}.`,
@@ -519,7 +519,7 @@ export const sw: Dictionary = {
         'Mwenye kitu ametoa lalamiko, kwa hivyo hakiwezi kukabidhiwa, pesa haziwezi kurejeshwa na msimbo mpya hauwezi kutolewa hadi msimamizi aamue.',
       reason: (reason: string) => `Maneno yake: ${reason}`,
       decide: 'Nenda kwenye malalamiko',
-      done: (ref: string) => `Imekamilika. ${ref} kimemfikia mwenyewe.`,
+      done: (ref: string) => `Umekikabidhi. ${ref} sasa kiko na mwenyewe.`,
       reissue: 'Toa msimbo mpya',
       reissueTitle: 'Utoe msimbo mpya wa kuchukua?',
       reissueText:
@@ -704,7 +704,7 @@ export const sw: Dictionary = {
       refundText: (amount: string) =>
         `${amount} zinamrudia, dai lake linaisha na kitu kinaorodheshwa tena. Malipo ya majaribio, hakuna pesa halisi.`,
       dismiss: 'Kataa lalamiko',
-      dismissTitle: (ref: string) => `Ukatae lalamiko kuhusu ${ref}?`,
+      dismissTitle: (ref: string) => `Ukatae lalamiko la ${ref}?`,
       dismissText: 'Dai linabaki, na kitu kinaweza kuchukuliwa kwa msimbo.',
       note: 'Maelezo, ambayo atayasoma',
       keep: 'Bado',
@@ -749,7 +749,7 @@ export const sw: Dictionary = {
       place: 'Lilipo',
       placeHint: 'Jengo na sehemu, kwa mfano "Main Library, ground floor".',
       campus: 'Kampasi',
-      campusFixed: (campus: string) => `Kiko ${campus}. Dawati hubaki kwenye kampasi yake.`,
+      campusFixed: (campus: string) => `Liko kwenye ${campus}. Dawati hubaki kwenye kampasi yake.`,
       chooseCampus: 'Chagua kampasi',
       days: 'Siku za kufunguliwa',
       daysNeeded: 'Weka alama angalau siku moja.',
@@ -846,7 +846,7 @@ export const sw: Dictionary = {
     lost: 'Kilipotea',
     placeAndDate: (place: string, date: string) => `${place}, ${date}`,
     deskAt: (desk: string, place: string) => `${desk}, ${place}`,
-    heldAt: 'Kimehifadhiwa',
+    heldAt: 'Kilipo',
     handInAt: 'Wasilisha kwenye',
     deskHours: 'Saa za dawati',
     campus: 'Kampasi',

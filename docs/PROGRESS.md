@@ -4,10 +4,12 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## Handover
 
-- **Last done:** stage 7, QR codes: a tag to print (`/desk/items/:ref/tag`) and a pickup QR beside the digits.
-- **Next:** stage 8, Swahili. All new text is in the dictionary; look at the tag page and its print preview too.
+- **Last done:** stage 8, Swahili. **The owner has not read the Swahili yet.**
+- **Next:** stage 9, finish.
+- **Languages:** `lib/i18n/en.ts` and `sw.ts`; add every new line to both (the build fails otherwise, and `sw.test.ts` catches lines left in English). The choice is in `localStorage` (`language`) and changing it reloads the page. `LanguageSwitch` is in the top bar, on Browse and the sign-in pages on a phone, and in the account sheet. The browser words dates and "2 hours ago". Browser tests run in `en-GB`.
 - **QR codes:** `QrCode` draws one (`uqr`). The pickup code follows `#`, and `lib/scan.ts` takes it out of the address before the router starts; it is kept in memory only and dropped when the session changes, so signed-out staff scan again. `e2e/qr.spec.ts` decodes both codes and looks for the code in every address.
 - **Known problems:**
+  - Native date and time boxes follow the browser's own language, not the app's choice. Desk names, campus names and what people typed stay in English. Changing language forgets a scanned pickup code, so it is scanned again.
   - Printing and scanning were not tried with a real printer or phone camera. A phone cannot open the codes of a local demo, which is bound to `127.0.0.1`.
   - The page removes a scanned code from its own history entry, but a browser's list of visited pages may still keep the address as it was scanned.
   - The first three stage 2 commits each have one unused import, so lint and types fail on those commits alone. The later commits are fine.
@@ -21,7 +23,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
   - Photos were tried only with generated pictures in Edge, not with a phone camera. A format the browser cannot open (such as HEIC in some browsers) gets the "not a JPEG, PNG or WebP" message.
 - **Built in stages 4 to 6** (all under `frontend/src`; look in the file before writing a new one):
   - **Routes** are in `routes.tsx`. Pages that need an account are children of `RequireUser`; desk and admin pages also of `RequireRole`. `/desk/items/:ref` and `/desk/walk-in` open inside `DeskPage`, beside the list from 900px. The list's view and an admin's desk are in the address (`?view=&desk=`).
-  - **Text:** `t` from `lib/i18n`. Values and plurals are functions. `t.next[status](facts)` says what happens next, `t.errors` has every API code, `errorMessage(error)` in `lib/errors.ts` picks one, and `t.fields` says what is wrong with a box. A new language is a `Dictionary` added in `lib/i18n/index.ts`.
+  - **Text:** `t` from `lib/i18n`. Values and plurals are functions. `t.next[status](facts)` says what happens next, `t.errors` has every API code, `errorMessage(error)` in `lib/errors.ts` picks one, and `t.fields` says what is wrong with a box. A new language is a `Dictionary` added in `lib/i18n/index.ts`, with its locale in `lib/format.ts`.
   - **Formats** (`lib/format.ts`): `formatDay`, `formatRelativeDay`, `formatDayTime`, `formatHours`, `formatNumber`, `formatKes`, `campusToday`, in campus time. `splitReward` is in `lib/money.ts`.
   - **API and session:** `api()` sends the token (a `Blob` body is sent as it is, for photos) and ends the session on `UNAUTHENTICATED` or `BANNED` (the frame then shows the blocked screen). `allPages()` reads a whole list. `lib/session.ts`: `signIn`, `signOut`, `useToken`, `useEnded`. `lib/queries.ts`: `useUser`, `useMeta`, `useItem`, `useFeed`, `useMyClaims`, `useMyItems`, `useMyMatches`, `useNotices`, `useUnread`, `useRefresh` (ask for everything again after a change), `useDeskClaims`, `useStats`, `usePaged` with `PagedList` ("Show more"). Put the token in the key of any private query (all but `meta` and `feed` are dropped when the session changes).
   - **Forms** (`lib/form.ts`): `useForm()` checks the boxes (`noValidate`, native attributes, every control needs a `name`), shows `VALIDATION` fields, moves to the first problem and sends once; `FieldError` marks one box; `useAction()` is the same guard without a form; `textOf`. `FormError` shows what failed. `lib/unsaved.ts` with `LeaveDialog` warns before typed text is lost.
@@ -139,7 +141,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 - [x] Full Swahili dictionary; missing lines fail the build
 - [x] Language switch, remembered; dates and amounts formatted
-- [ ] Layout checked in Swahili at 360px
+- [x] Layout checked in Swahili at 360px
 
 ## 9. Finish (Sonnet, then Opus)
 

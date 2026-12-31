@@ -80,7 +80,7 @@ function Queue({ meta, user, main }: { meta: Meta; user: User; main: boolean }) 
             </div>
           )}
           <DeskSearch reference={meta.reference} />
-          <nav aria-label={t.desk.viewsNav} className="mt-3 flex flex-wrap justify-between gap-x-2 border-b border-line text-note mid:justify-start mid:gap-x-5 mid:text-base">
+          <nav aria-label={t.desk.viewsNav} className="mt-3 flex flex-wrap justify-between gap-x-1.5 border-b border-line text-note mid:justify-start mid:gap-x-5 mid:text-base wide:justify-between wide:gap-x-1.5">
             {queueViews.map((each) => (
               <Link
                 key={each}
