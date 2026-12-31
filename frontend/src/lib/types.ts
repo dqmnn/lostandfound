@@ -1,0 +1,139 @@
+// What the API sends. The lists are checked against the backend's in `i18n/en.test.ts`.
+
+export const categories = [
+  'electronics',
+  'light_electronics',
+  'accessories',
+  'id_card',
+  'clothing',
+  'books',
+  'stationery',
+  'other',
+] as const
+export type Category = (typeof categories)[number]
+
+export const locationKeys = [
+  'main_library',
+  'science_block',
+  'cafeteria',
+  'sports_complex',
+  'admin_block',
+  'lecture_hall',
+  'student_centre',
+  'parking_lot',
+  'other',
+] as const
+export type LocationKey = (typeof locationKeys)[number]
+
+export const itemStatuses = [
+  'reported',
+  'at_desk',
+  'reserved',
+  'ready_for_pickup',
+  'returned',
+  'expired',
+  'withdrawn',
+  'disposed',
+  'searching',
+  'matched',
+  'closed',
+] as const
+export type ItemStatus = (typeof itemStatuses)[number]
+
+export type ItemType = 'found' | 'lost'
+export type Role = 'user' | 'staff' | 'admin'
+
+export type ErrorCode =
+  | 'NETWORK'
+  | 'INTERNAL'
+  | 'DB_UNAVAILABLE'
+  | 'BAD_REQUEST'
+  | 'VALIDATION'
+  | 'REWARD_TOO_LOW'
+  | 'UNAUTHENTICATED'
+  | 'BAD_CREDENTIALS'
+  | 'BANNED'
+  | 'FORBIDDEN'
+  | 'CONFLICT_OF_INTEREST'
+  | 'CANNOT_CLAIM_OWN'
+  | 'DEMO_ACCOUNT'
+  | 'OWN_ACCOUNT'
+  | 'NOT_FOUND'
+  | 'EMAIL_TAKEN'
+  | 'INVALID_STATE'
+  | 'ITEM_NOT_AVAILABLE'
+  | 'LOST_REPORT_UNAVAILABLE'
+  | 'CATEGORY_MISMATCH'
+  | 'ALREADY_CLAIMED'
+  | 'CLAIM_REJECTED'
+  | 'CLAIM_LIMIT'
+  | 'REPORT_EXPIRED'
+  | 'APPROVAL_EXPIRED'
+  | 'PAYMENT_FAILED'
+  | 'WAIVER_NOT_ALLOWED'
+  | 'WRONG_CODE'
+  | 'CODE_LOCKED'
+  | 'DISPUTE_OPEN'
+  | 'CLAIMS_OPEN'
+  | 'TOO_EARLY'
+  | 'UNSUPPORTED_PHOTO'
+  | 'STORAGE_FULL'
+  | 'PAYLOAD_TOO_LARGE'
+  | 'RATE_LIMITED'
+
+export interface User {
+  id: string
+  name: string
+  email: string
+  phone?: string | null
+  role: Role
+  desk: string | null
+}
+
+/** An item as `GET /items` and `GET /items/:ref` send it. Fields past `walkIn` depend on `view`. */
+export interface Item {
+  view: 'public' | 'owner' | 'staff' | 'admin'
+  ref: string
+  type: ItemType
+  status: ItemStatus
+  category: Category
+  campus: string
+  location: LocationKey
+  desk: string | null
+  /** YYYY-MM-DD, the day on campus. */
+  date: string
+  /** Null for an ID card in public. */
+  title: string | null
+  description: string | null
+  reward: number | null
+  photo: string | null
+  walkIn: boolean
+  listedAt?: string | null
+  expiresAt?: string | null
+}
+
+export interface Desk {
+  id: string
+  campus: string
+  name: string
+  place: string
+  hours: { days: number[]; open: string; close: string }
+}
+
+export interface Meta {
+  demo: boolean
+  currency: string
+  finderSharePercent: number
+  categories: { key: Category; minReward: number }[]
+  locations: LocationKey[]
+  campuses: { key: string; name: string; locations: LocationKey[] }[]
+  desks: Desk[]
+  limits: { text: { searchMax: number } }
+}
+
+export interface Feed {
+  items: Item[]
+  nextCursor: string | null
+  /** On the first page only. */
+  counts?: { found: number; lost: number }
+}

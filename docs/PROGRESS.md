@@ -86,7 +86,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 ## 4. Design base (Sonnet)
 
 - [x] Tokens, font, base styles
-- [ ] Typed dictionary (English)
+- [x] Typed dictionary (English)
 - [ ] Shared components with every state
 - [ ] App frame and navigation, phone and wide
 - [ ] Browse: search, filters, campus switch, paging

@@ -1,0 +1,29 @@
+// The web app keeps its own lists, so they are checked against the API's.
+import { describe, expect, it } from 'vitest'
+import { categoryKeys, locationKeys as apiLocations } from '../../../../backend/src/config/rules.ts'
+import { itemStatuses as apiStatuses } from '../../../../backend/src/models/statuses.ts'
+import { categories, itemStatuses, locationKeys } from '../types.ts'
+import { en } from './en.ts'
+
+const sources = import.meta.glob<string>('../../../../backend/src/**/*.ts', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+
+describe('the dictionary', () => {
+  it('has words for every category, place and status the API has', () => {
+    expect([...categories]).toEqual(categoryKeys)
+    expect([...locationKeys]).toEqual([...apiLocations])
+    expect([...itemStatuses].sort()).toEqual([...apiStatuses].sort())
+  })
+
+  it('has a message for every error code the API sends', () => {
+    const codes = Object.values(sources).flatMap((source) =>
+      [...source.matchAll(/(?:AppError\(\d+, |code: |\? )'([A-Z]+(?:_[A-Z]+)*)'/g)].map((match) => match[1]!),
+    )
+
+    expect(codes.length).toBeGreaterThan(30)
+    expect(codes.filter((code) => !(code in en.errors))).toEqual([])
+  })
+})
