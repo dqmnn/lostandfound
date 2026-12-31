@@ -4,8 +4,9 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## Handover
 
-- **Last done:** stage 8, Swahili. **The owner has not read the Swahili yet.**
-- **Next:** stage 9, finish.
+- **Last done:** stage 9 up to the final review: whole-flow browser test, accessibility and keyboard check with fixes, `README.md`, mock-ups removed, fresh clone tried. **The owner has not read the Swahili yet**, including the one new line (`admin.users.results`).
+- **Next:** the final review (Opus), then the Owner boxes.
+- **Focus and announcements:** `lib/focus.ts`; a control that its own action removes uses `useKeepFocus`. `e2e/a11y.spec.ts` runs axe over one page of each kind (two rules left out, said there why).
 - **Languages:** `lib/i18n/en.ts` and `sw.ts`; add every new line to both (the build fails otherwise, and `sw.test.ts` catches lines left in English). The choice is in `localStorage` (`language`) and changing it reloads the page. `LanguageSwitch` is in the top bar, on Browse and the sign-in pages on a phone, and in the account sheet. The browser words dates and "2 hours ago". Browser tests run in `en-GB`.
 - **QR codes:** `QrCode` draws one (`uqr`). The pickup code follows `#`, and `lib/scan.ts` takes it out of the address before the router starts; it is kept in memory only and dropped when the session changes, so signed-out staff scan again. `e2e/qr.spec.ts` decodes both codes and looks for the code in every address.
 - **Known problems:**
@@ -13,7 +14,9 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
   - Printing and scanning were not tried with a real printer or phone camera. A phone cannot open the codes of a local demo, which is bound to `127.0.0.1`.
   - The page removes a scanned code from its own history entry, but a browser's list of visited pages may still keep the address as it was scanned.
   - The first three stage 2 commits each have one unused import, so lint and types fail on those commits alone. The later commits are fine.
-  - `check` takes about 80 seconds, set by type-aware lint and the backend tests while everything runs at once.
+  - `check` takes about 95 seconds: type-aware lint, the backend tests and the browser tests while everything runs at once.
+  - No screen reader was used. At 200% text the placeholder in the search box is cut off (the box keeps its label).
+  - On a clean computer `npm run setup` puts the database program in `backend/node_modules/.cache`, so the CI step that caches `~/.cache/mongodb-binaries` most likely saves nothing. npm 11 also warns that this package's install script is not in `allowScripts`; if a later npm skips it, the first run downloads the program instead.
   - A real payment provider would need a route for its answers, and a refund for money that arrives after an approval ended. The claim page assumes a payment is settled when `pay` answers.
   - If a sign-in ends while a form is half written (the demo's daily reset), what was typed is lost.
   - A finder's found report cannot be edited on screen, only withdrawn (the API allows editing until hand-in).
@@ -149,7 +152,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 - [x] Accessibility and keyboard check
 - [x] README: problem, screenshots, flow, decisions, limits, M-Pesa concept, what changed since the coursework
 - [x] Remove `docs/mockups/`
-- [ ] Fresh clone follows the README to a working demo
+- [x] Fresh clone follows the README to a working demo
 - [ ] Final review (Opus)
 
 ## Owner
