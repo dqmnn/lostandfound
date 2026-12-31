@@ -32,7 +32,7 @@ About 60% `page`, 30% `card`, 10% graphite. The photos bring the colour.
 | `field` | `#7d818a` | The edge of a text box, where `line` is too faint |
 | `red` | `#b3261e` | Errors, rejections, the timing warning |
 
-**The band** is graphite from edge to edge of the window: the top bar on a wide screen, and the top of Browse with the title, campus, search and tabs. Inside `.band` the tokens turn round, so parts are light on dark without knowing it; `.paper` and dialogs turn them back.
+**The band** is graphite from edge to edge of the window: the top bar on a wide screen, and the head of every page (`PageHeader`): Back, title, and on some pages a search box and tabs. Inside `.band` the tokens turn round, so parts are light on dark without knowing it; `.paper` and dialogs turn them back.
 
 One light theme. No other colours; status is told by words, not by a colour per status.
 
@@ -55,7 +55,9 @@ Schibsted Grotesk variable, self-hosted (`@fontsource-variable/schibsted-grotesk
 - **ItemCard:** the photo, with the words beneath it on the page and no box around them: name, then place and day in one line ("Sports Complex, 29 Dec"), then for a lost item its reward in bold. One place only: which desk holds it is on the item's page.
 - **ItemPhoto:** always 4:3, filled and cropped. Without a photo it shows the category's icon on its shade; an ID card shows a shield and "Photo kept private".
 - **Status** is a sentence under the item's name ("Ready to claim at the Library Desk"), never words in a coloured box.
-- **Card**, **Facts** (term and value rows in a card), **DataList** (rows for every queue, ledger and history), **Bottom action bar**, **Sheet**, **Dialog** (only to confirm something that cannot be undone), **Field**, **Button** (solid, line, danger, text), **Timeline**, **EmptyState**.
+- **DataList:** the rows of every queue, ledger and history, in one white card with hairlines between: `RowPhoto`, the item's name, its reference quietly beneath where staff need it, what is going on, and one action.
+- **Forms:** the photo first, then the boxes in cards by subject, such as "The item", "Where and when" and "Private details". Labels stay above the boxes.
+- **Card**, **Facts** (term and value rows in a card), **Bottom action bar**, **Sheet**, **Dialog** (only to confirm something that cannot be undone), **Field**, **Button** (solid, line, danger, text), **Timeline**, **EmptyState**.
 - **The paper tag** that the desk prints is black on white and has its own plain layout.
 
 ## Never

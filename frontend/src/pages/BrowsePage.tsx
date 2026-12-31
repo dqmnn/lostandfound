@@ -179,28 +179,24 @@ function Browse({ meta }: { meta: Meta }) {
 
   return (
     <>
-      <div className="band wide:grid wide:grid-cols-[1fr_30rem] wide:items-center wide:pt-3">
-        <div>
-          <PageHeader
-            title={t.browse.title}
-            end={
-              // The top bar has it on a wide screen.
-              <span className="contents wide:hidden">
-                <AccountButton />
-              </span>
-            }
-          />
-          <div className="-mt-2 mb-1 px-4">
-            <Button variant="text" onClick={() => setSheet('campus')}>
-              <span>
-                <span className="sr-only">{t.browse.campus}: </span>
-                {campus?.name ?? t.browse.allCampuses}
-              </span>
-              <ChevronDown aria-hidden className="-ml-1 size-5" />
-            </Button>
-          </div>
-        </div>
-        <div className="mx-4 max-w-xl">
+      <PageHeader
+        title={t.browse.title}
+        end={
+          // The top bar has it on a wide screen.
+          <span className="contents wide:hidden">
+            <AccountButton />
+          </span>
+        }
+        under={
+          <Button variant="text" onClick={() => setSheet('campus')}>
+            <span>
+              <span className="sr-only">{t.browse.campus}: </span>
+              {campus?.name ?? t.browse.allCampuses}
+            </span>
+            <ChevronDown aria-hidden className="-ml-1 size-5" />
+          </Button>
+        }
+        search={
           <SearchBox
             value={filters.q}
             placeholder={filters.type === 'found' ? t.browse.searchFound : t.browse.searchLost}
@@ -216,19 +212,17 @@ function Browse({ meta }: { meta: Meta }) {
               </IconButton>
             }
           />
-        </div>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 px-4 wide:col-span-2">
-          <TypeTabs
-            filters={filters}
-            linkTo={(type) => `?${addressWith({ type })(params).toString()}`}
-          />
+        }
+      >
+        <div className="flex flex-wrap items-center justify-between gap-x-3">
+          <TypeTabs filters={filters} linkTo={(type) => `?${addressWith({ type })(params).toString()}`} />
           {narrowings > 0 && (
             <Button variant="text" onClick={() => change(noNarrowing)}>
               {t.browse.clear}
             </Button>
           )}
         </div>
-      </div>
+      </PageHeader>
 
       <Results filters={filters} narrowed={narrowings > 0 || filters.q !== ''} onClear={clear} />
 
@@ -263,9 +257,9 @@ export function BrowsePage() {
   if (meta.data) return <Browse meta={meta.data} />
   return (
     <>
-      <div className="band min-h-49">
-        <PageHeader title={t.browse.title} />
-      </div>
+      <PageHeader title={t.browse.title}>
+        <div className="h-32 wide:h-20" />
+      </PageHeader>
       {meta.isError ? (
         <ErrorState error={meta.error} busy={meta.isFetching} onRetry={() => void meta.refetch()} />
       ) : (

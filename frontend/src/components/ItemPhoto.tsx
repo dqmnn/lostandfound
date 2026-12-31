@@ -44,10 +44,12 @@ interface Props {
   alt: string
   /** Load only when it is about to be seen. */
   lazy?: boolean
+  /** Too small for words: they are only read out. */
+  small?: boolean
 }
 
 /** Always 4:3, so that every photo matches the next and nothing moves when one arrives. */
-export function ItemPhoto({ src, category, alt, lazy = false }: Props) {
+export function ItemPhoto({ src, category, alt, lazy = false, small = false }: Props) {
   const [failed, setFailed] = useState<string | null>(null)
   const idCard = category === 'id_card'
 
@@ -57,8 +59,8 @@ export function ItemPhoto({ src, category, alt, lazy = false }: Props) {
       <span
         className={`shade ${shades[category]} flex aspect-4/3 w-full flex-col items-center justify-center gap-2 p-2 text-center text-sm font-medium`}
       >
-        <Icon aria-hidden className="size-10" strokeWidth={1.25} />
-        {idCard ? t.item.photoPrivate : <span className="sr-only">{t.item.noPhoto}</span>}
+        <Icon aria-hidden className={small ? 'size-6' : 'size-10'} strokeWidth={small ? 1.5 : 1.25} />
+        <span className={idCard && !small ? undefined : 'sr-only'}>{idCard ? t.item.photoPrivate : t.item.noPhoto}</span>
       </span>
     )
   }

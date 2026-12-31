@@ -9,7 +9,7 @@ export function MetaGate({ title, back, children }: { title: string; back: strin
   const meta = useMeta()
   return (
     <>
-      <PageHeader title={title} back={back} />
+      <PageHeader title={title} back={back} width="form" />
       {meta.data ? (
         children(meta.data)
       ) : meta.isError ? (

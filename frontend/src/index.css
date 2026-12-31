@@ -126,29 +126,6 @@
 }
 
 @layer components {
-  /*
-   * The graphite band across the top, from edge to edge of the window. Inside it the tokens turn
-   * round, so that every part that uses them is light on dark without knowing it.
-   */
-  .band {
-    --color-page: #2a2d33;
-    --color-card: #2a2d33;
-    --color-ink: #ffffff;
-    --color-soft: #b9bdc6;
-    --color-line: #43474f;
-    --color-wash: #3b3f47;
-    --color-accent: #ffffff;
-    --color-accent-deep: #d3d7df;
-    background: var(--color-page);
-    box-shadow: 0 0 0 100vmax var(--color-page);
-    clip-path: inset(0 -100vmax);
-    color: var(--color-ink);
-  }
-  /* On the edge, as the band cuts off what is outside it, and clear of the words. */
-  .band :focus-visible:not(dialog *) {
-    outline-width: 2px;
-    outline-offset: -1px;
-  }
   /* What is white wherever it is, even in the band. */
   .paper,
   dialog {
@@ -209,6 +186,35 @@
   }
   textarea.control {
     resize: vertical;
+  }
+}
+
+/*
+ * The graphite band across the top, from edge to edge of the window. Inside it the tokens turn
+ * round, so that every part that uses them is light on dark without knowing it.
+ */
+@utility band {
+  --color-page: #2a2d33;
+  --color-card: #2a2d33;
+  --color-ink: #ffffff;
+  --color-soft: #b9bdc6;
+  --color-line: #43474f;
+  --color-wash: #3b3f47;
+  --color-accent: #ffffff;
+  --color-accent-deep: #d3d7df;
+  background: var(--color-page);
+  box-shadow: 0 0 0 100vmax var(--color-page);
+  clip-path: inset(0 -100vmax);
+  color: var(--color-ink);
+  /* On the edge, as the band cuts off what is outside it, and clear of the words. */
+  & :focus-visible:not(dialog *) {
+    outline-width: 2px;
+    outline-offset: -1px;
+  }
+  @media print {
+    --color-page: #ffffff;
+    --color-ink: #000000;
+    box-shadow: none;
   }
 }
 
