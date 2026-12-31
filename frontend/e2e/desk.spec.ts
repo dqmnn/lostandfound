@@ -101,18 +101,27 @@ test('staff take an item from check-in through approval to hand-over', async ({ 
   await expect(page.getByText(t.desk.pickup.done(ref))).toBeVisible()
 })
 
-test('an admin settles a dispute', async ({ page, request }) => {
-  const staff = api(request, await session(request, 'demo', { role: 'staff' }))
+test('a walk-in is logged at the desk, and an admin settles a dispute about it', async ({ page, browser, request }) => {
+  const staffHeaders = await session(request, 'demo', { role: 'staff' })
+  const staff = api(request, staffHeaders)
   const owner = api(request, await newPerson(request, 'Dispute Owner'))
-  const { ref } = await staff.post<{ ref: string }>('/desk/walk-ins', {
-    title: 'Set of French curves',
-    category: 'stationery',
-    location: 'cafeteria',
-    desk: await libraryDesk(request),
-    date: today(),
-    privateMarks: 'One is cracked',
-    photoId: await staff.photo(),
-  })
+
+  const counter = await (await browser.newContext({ viewport: { width: 360, height: 800 } })).newPage()
+  await useSession(counter, staffHeaders)
+  await counter.goto('/desk')
+  await counter.getByRole('link', { name: t.desk.walkIn }).click()
+  await counter.getByLabel(t.browse.category).selectOption('stationery')
+  await counter.getByLabel(t.desk.intake.title).fill('Set of French curves')
+  await counter.getByLabel(t.desk.intake.where).selectOption('cafeteria')
+  await counter.getByLabel(t.desk.intake.marks).fill('One is cracked')
+  await counter.locator('input[type=file]').setInputFiles({ name: 'it.png', mimeType: 'image/png', buffer: pixel })
+  await expect(counter.getByRole('img', { name: t.photo.preview })).toBeVisible()
+  await counter.getByRole('button', { name: t.desk.intake.walkInSend }).click()
+  await expect(counter.getByRole('status').filter({ hasText: t.desk.intake.done })).toBeVisible()
+  await expect(counter.getByRole('link', { name: t.desk.intake.another })).toBeVisible()
+  const ref = new URL(counter.url()).pathname.split('/')[3]!
+  await counter.context().close()
+
   const claim = await owner.post<{ id: string }>(`/items/${ref}/claims`, claimWith('One is cracked'))
   await staff.post(`/desk/claims/${claim.id}/approve`)
   await owner.post(`/claims/${claim.id}/pay`)
