@@ -24,6 +24,18 @@ const icons: Record<Category, LucideIcon> = {
   other: Package,
 }
 
+/** Faint enough to stay behind the photos beside them. */
+const shades: Record<Category, string> = {
+  electronics: '[--shade:var(--color-shade-steel)]',
+  light_electronics: '[--shade:var(--color-shade-lilac)]',
+  accessories: '[--shade:var(--color-shade-clay)]',
+  id_card: '[--shade:var(--color-shade-mist)]',
+  clothing: '[--shade:var(--color-shade-rose)]',
+  books: '[--shade:var(--color-shade-blue)]',
+  stationery: '[--shade:var(--color-shade-straw)]',
+  other: '[--shade:var(--color-shade-steel)]',
+}
+
 interface Props {
   /** The photo's address, or null if there is none to show. */
   src: string | null
@@ -42,9 +54,11 @@ export function ItemPhoto({ src, category, alt, lazy = false }: Props) {
   if (idCard || !src || failed === src) {
     const Icon = icons[category]
     return (
-      <span className="flex aspect-4/3 w-full flex-col items-center justify-center gap-2 bg-accent-soft p-2 text-center text-sm font-medium text-accent">
-        <Icon aria-hidden className="size-8" strokeWidth={1.5} />
-        {idCard ? t.item.photoPrivate : t.item.noPhoto}
+      <span
+        className={`shade ${shades[category]} flex aspect-4/3 w-full flex-col items-center justify-center gap-2 p-2 text-center text-sm font-medium`}
+      >
+        <Icon aria-hidden className="size-10" strokeWidth={1.25} />
+        {idCard ? t.item.photoPrivate : <span className="sr-only">{t.item.noPhoto}</span>}
       </span>
     )
   }

@@ -29,12 +29,13 @@ export function SearchBox({ value, placeholder, maxLength, onSearch, end }: Prop
   return (
     <form
       role="search"
+      className="rounded-md has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent"
       onSubmit={(event) => {
         event.preventDefault()
         onSearch(draft.text.trim())
       }}
     >
-      <div className="flex min-h-13 items-center rounded-md border border-field bg-card has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent">
+      <div className="paper flex min-h-13 items-center rounded-md border border-field bg-card">
         <label className="flex flex-1 items-center gap-2.5 self-stretch pl-3.5">
           <Search aria-hidden className="size-5 shrink-0 text-soft" />
           <span className="sr-only">{t.browse.searchLabel}</span>

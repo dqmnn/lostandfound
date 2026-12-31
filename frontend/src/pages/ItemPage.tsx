@@ -1,7 +1,6 @@
 import { useLocation, useParams } from 'react-router-dom'
 import { ActionBar } from '../components/ActionBar.tsx'
 import { BackButton } from '../components/BackButton.tsx'
-import { Badge } from '../components/Badge.tsx'
 import { ButtonLink } from '../components/Button.tsx'
 import { Card, Facts } from '../components/Card.tsx'
 import { CostSection } from '../components/CostSection.tsx'
@@ -14,7 +13,7 @@ import { Timeline } from '../components/Timeline.tsx'
 import { ApiError } from '../lib/api.ts'
 import { claimOn, claimSentence } from '../lib/claimView.ts'
 import { t } from '../lib/i18n/index.ts'
-import { available, itemFacts, itemSteps, nextSentence } from '../lib/itemView.ts'
+import { itemFacts, itemSteps, nextSentence, standing } from '../lib/itemView.ts'
 import { usePhoto } from '../lib/photo.ts'
 import { useItem, useMeta, useMyClaims } from '../lib/queries.ts'
 import type { Item, Meta } from '../lib/types.ts'
@@ -26,7 +25,7 @@ const listed = { found: 'at_desk', lost: 'searching' } as const
 const frame =
   'flex flex-1 flex-col wide:grid wide:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] wide:content-start wide:gap-x-8 wide:px-4 wide:py-6'
 const photoFrame =
-  'relative mx-auto w-full max-w-xl overflow-hidden mid:max-wide:mt-4 mid:rounded-lg wide:max-w-none wide:self-start'
+  'relative mx-auto w-full max-w-xl overflow-hidden mid:rounded-lg mid:shadow-card mid:max-wide:mt-4 wide:max-w-none wide:self-start'
 
 function ItemView({ item, meta }: { item: Item; meta: Meta }) {
   const title = item.title ?? t.item.idCardTitle(item.type)
@@ -63,10 +62,8 @@ function ItemView({ item, meta }: { item: Item; meta: Meta }) {
             </p>
           )}
           <div className="mb-1">
-            <h1 className="text-title font-bold tracking-tight">{title}</h1>
-            <p className="mt-2">
-              <Badge tone={available(item.status) ? 'accent' : 'neutral'}>{t.statuses[item.status]}</Badge>
-            </p>
+            <h1 className="text-name font-bold tracking-tight">{title}</h1>
+            <p className="mt-1.5 text-soft">{standing(item, meta)}</p>
           </div>
           {claim && (
             <Card title={t.claim.yours}>
@@ -130,8 +127,8 @@ const placeholder = (
     <div className="mx-auto grid w-full max-w-xl gap-3 px-4 pt-5 mid:px-0 wide:p-0">
       <div className="h-7 w-3/4 rounded-sm bg-wash" />
       <div className="h-6 w-1/3 rounded-sm bg-wash" />
-      <div className="h-44 rounded-lg bg-card" />
-      <div className="h-32 rounded-lg bg-card" />
+      <div className="h-44 rounded-lg bg-card shadow-card" />
+      <div className="h-32 rounded-lg bg-card shadow-card" />
     </div>
   </div>
 )

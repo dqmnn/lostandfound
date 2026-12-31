@@ -45,14 +45,16 @@ function Nav({ items, bottom }: { items: Destination[]; bottom: boolean }) {
       {items.map(({ to, label, icon: Icon, also, count = 0 }) => {
         const current = under(pathname, to) || (also !== undefined && under(pathname, also))
         const shape = bottom
-          ? 'flex min-h-15 flex-col items-center justify-center gap-0.5 px-1 text-center text-xs'
-          : `flex min-h-14 items-center gap-2 border-b-2 ${current ? 'border-accent' : 'border-transparent'}`
+          ? 'flex min-h-15 flex-col items-center justify-center gap-0.5 border-t-2 px-1 text-center text-xs'
+          : 'flex min-h-14 items-center gap-2 border-b-2'
         return (
           <Link
             key={to}
             to={to}
             aria-current={current ? 'page' : undefined}
-            className={`${shape} font-semibold ${current ? 'text-accent' : 'text-soft hover:text-ink'}`}
+            className={`${shape} font-semibold ${
+              current ? 'border-accent text-accent' : 'border-transparent text-soft hover:text-ink'
+            }`}
           >
             <span className={`relative ${count > 0 && !bottom ? 'mr-2.5' : ''}`}>
               <Icon aria-hidden className={bottom ? undefined : 'size-5'} />
@@ -123,7 +125,7 @@ export function Layout() {
       >
         {t.skipToContent}
       </a>
-      <header className="hidden border-b border-line bg-card wide:block print:hidden">
+      <header className="band relative z-10 hidden border-b border-line wide:block print:hidden">
         <div className="mx-auto flex max-w-[75rem] flex-wrap items-center justify-between gap-x-6 px-4">
           <Link to="/" className="flex min-h-14 items-center text-heading font-bold tracking-tight">
             {t.appName}

@@ -16,49 +16,51 @@ The app is the visual reference. The values below are the tokens in `frontend/sr
 
 ## Colour
 
-About 60% `page`, 30% `card` and `ink`, 10% `accent`. The photos bring the rest.
+About 60% `page`, 30% `card`, 10% graphite. The photos bring the colour.
 
 | Token | Value | Use |
 |---|---|---|
-| `page` | `#f5f5f2` | Background |
-| `card` | `#ffffff` | Cards, bars, sheets, text boxes; text on a solid accent |
-| `ink` | `#1d1d1f` | Text |
-| `soft` | `#62625f` | Secondary text |
-| `accent` / `accent-deep` | `#1f5f4f` / `#174a3d` | The one strong colour: the main action, links, where you are |
-| `accent-soft` | `#e3eeea` | Placeholders, the badge of something available, what the desk recorded |
-| `accent-soft-deep` | `#d3e4de` | A soft green button under the pointer |
-| `line` | `#e4e4e0` | Dividers |
-| `wash` | `#ededea` | Hover, disabled, loading |
-| `field` | `#85857f` | The edge of a text box, where `line` is too faint |
+| `page` | `#f0f1f5` | Background, a cool pale grey |
+| `card` | `#ffffff` | Cards, bars, sheets, text boxes; text on graphite |
+| `ink` | `#1a1c1f` | Text |
+| `soft` | `#595d65` | Secondary text |
+| `accent` / `accent-deep` | `#2a2d33` / `#17191c` | Graphite, the one strong colour: the band, the main action, links, where you are |
+| `accent-soft` / `accent-soft-deep` | `#e1e4ea` / `#d3d7df` | Second buttons (and under the pointer), what the desk recorded |
+| `shade-steel`, `-lilac`, `-clay`, `-mist`, `-rose`, `-blue`, `-straw` | see `index.css` | In place of a photo, one for each kind of thing. Nowhere else |
+| `line` | `#e1e3e8` | Dividers |
+| `wash` | `#e4e6ec` | Hover, disabled, loading |
+| `field` | `#7d818a` | The edge of a text box, where `line` is too faint |
 | `red` | `#b3261e` | Errors, rejections, the timing warning |
+
+**The band** is graphite from edge to edge of the window: the top bar on a wide screen, and the top of Browse with the title, campus, search and tabs. Inside `.band` the tokens turn round, so parts are light on dark without knowing it; `.paper` and dialogs turn them back.
 
 One light theme. No other colours; status is told by words, not by a colour per status.
 
 ## Type
 
-Apple's own font on Apple devices, Inter variable (self-hosted, `@fontsource-variable/inter`) everywhere else.
-- Page title 28px bold. Item name: 16px semibold on a card, 24px bold on its own page. Section heading 19px semibold.
+Schibsted Grotesk variable, self-hosted (`@fontsource-variable/schibsted-grotesk`), on every device.
+- Page title 32px bold (24px beside a Back button). Item name: 16px semibold in a list, 28px bold on its own page. Section heading 19px semibold.
 - Body 16px, details 14px, nothing below 13px. Sentence case everywhere.
 - The item's name is always stronger than its reference. A reference is a fact among the details; on desk and admin lists it is a quiet second line, because staff match it to the paper tag.
 
 ## Shape and motion
 
-- Corners: 14px on cards (`lg`), 10px on buttons and text boxes (`md`), 4px on badges and counts (`sm`).
-- Cards are white on the off-white page, with no border and no shadow. Shadow only on things that float.
+- Corners: 14px on cards and photos (`lg`), 10px on buttons and text boxes (`md`), 4px on counts (`sm`).
+- Cards are white, with no border. `shadow-card`, soft and wide, lifts cards and photos off the page; `shadow-float` is for what lies over other things.
 - Icons from `lucide-react`, 24px, 2px stroke.
 - Motion is short and says what happened: a sheet slides up, a button gives slightly under a press. None of it with reduced motion.
 
 ## Parts
 
-- **ItemCard:** photo, badge, name, then place and date. The badge of a found item is the desk that holds it, and of a lost one its reward: every item in a list has the same status, so the status itself would say nothing.
-- **ItemPhoto:** always 4:3, filled and cropped, to the edges of its card. Without a photo it shows the category's icon on `accent-soft`; an ID card shows a shield and "Photo kept private".
-- **Badge:** a small rectangle of words, `accent` while something is available or needs the person, `neutral` otherwise.
+- **ItemCard:** the photo, with the words beneath it on the page and no box around them: name, then place and day in one line ("Sports Complex, 29 Dec"), then for a lost item its reward in bold. One place only: which desk holds it is on the item's page.
+- **ItemPhoto:** always 4:3, filled and cropped. Without a photo it shows the category's icon on its shade; an ID card shows a shield and "Photo kept private".
+- **Status** is a sentence under the item's name ("Ready to claim at the Library Desk"), never words in a coloured box.
 - **Card**, **Facts** (term and value rows in a card), **DataList** (rows for every queue, ledger and history), **Bottom action bar**, **Sheet**, **Dialog** (only to confirm something that cannot be undone), **Field**, **Button** (solid, line, danger, text), **Timeline**, **EmptyState**.
 - **The paper tag** that the desk prints is black on white and has its own plain layout.
 
 ## Never
 
-**Pill shapes:** no fully rounded buttons, badges, tabs, filters, counts or search boxes. A corner is at most about a quarter of the height of what it is on. Only true circles are round, such as the dots of a timeline.
+**Pill shapes:** no fully rounded buttons, tabs, filters, counts or search boxes. A corner is at most about a quarter of the height of what it is on. Only true circles are round, such as the dots of a timeline.
 
 Emoji, gradients, glass effects, rows of identical icon cards, a colour for every status, big-number tiles as decoration, small labels above headings, all capitals, cards inside cards, a side stripe on a box.
 

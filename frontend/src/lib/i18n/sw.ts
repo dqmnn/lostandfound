@@ -68,6 +68,10 @@ export const sw: Dictionary = {
     matched: 'Kina dai',
     closed: 'Imefungwa',
   } satisfies Record<ItemStatus, string>,
+  statusAt: {
+    at_desk: (desk: string) => `Unaweza kukidai kwenye ${desk}`,
+    ready_for_pickup: (desk: string) => `Tayari kuchukuliwa kwenye ${desk}`,
+  },
 
   next: {
     reported: ({ desk, by }: NextFacts) => {
@@ -838,7 +842,7 @@ export const sw: Dictionary = {
     idCardTitle: (type: 'found' | 'lost') => (type === 'found' ? 'Kitambulisho' : 'Kitambulisho kilichopotea'),
     photoPrivate: 'Picha haionyeshwi',
     noPhoto: 'Hakuna picha',
-    rewardBadge: (amount: string) => `Zawadi ${amount}`,
+    offered: (amount: string) => `Zawadi ${amount}`,
     details: 'Kuhusu kitu hiki',
     reference: 'Nambari',
     photoOf: (title: string) => `Picha ya ${title}`,

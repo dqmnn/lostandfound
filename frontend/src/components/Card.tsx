@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 /** A white group on the page. Never put one inside another. */
 export function Card({ title, children }: { title?: string; children: ReactNode }) {
   return (
-    <section className="rounded-lg bg-card p-4">
+    <section className="rounded-lg bg-card p-4 shadow-card">
       {title && <h2 className="mb-3 text-heading font-semibold">{title}</h2>}
       {children}
     </section>

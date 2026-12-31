@@ -186,7 +186,7 @@ describe('ItemCard', () => {
   const card = (category: 'other' | 'id_card', photo: string | null) =>
     render(
       <MemoryRouter>
-        <ItemCard to="/items/LF-0427" photo={photo} category={category} title="Black bag" place="Cafeteria" date="Today" badge="Library Desk" />
+        <ItemCard to="/items/LF-0427" photo={photo} category={category} title="Black bag" place="Cafeteria" date="today" reward="KES 150 reward" />
       </MemoryRouter>,
     )
 
@@ -194,7 +194,7 @@ describe('ItemCard', () => {
     card('other', null)
 
     const link = screen.getByRole('link', { name: 'Black bag' })
-    expect(link).toHaveAccessibleDescription('CafeteriaTodayLibrary Desk')
+    expect(link).toHaveAccessibleDescription('Cafeteria, todayKES 150 reward')
     expect(link).toHaveTextContent(t.item.noPhoto)
   })
 

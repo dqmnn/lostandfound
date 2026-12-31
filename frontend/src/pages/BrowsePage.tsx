@@ -11,46 +11,36 @@ import { SearchBox } from '../components/SearchBox.tsx'
 import { Sheet } from '../components/Sheet.tsx'
 import { EmptyState, ErrorState, Loading } from '../components/States.tsx'
 import { feedQuery, noNarrowing, readFilters, rememberCampus, type Filters } from '../lib/browse.ts'
-import { formatKes, formatRelativeDay } from '../lib/format.ts'
+import { formatKes, formatShortDay } from '../lib/format.ts'
 import { t } from '../lib/i18n/index.ts'
 import { photoUrl } from '../lib/photo.ts'
 import { useFeed, useMeta } from '../lib/queries.ts'
-import { locationKeys, type Item, type Meta } from '../lib/types.ts'
+import { locationKeys, type Meta } from '../lib/types.ts'
 import { useTitle } from '../lib/useTitle.ts'
 
 // Two cards wide on a phone (one if the text is very large), then three, then four.
 const grid =
-  'grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-3 px-4 pt-4 pb-6 mid:grid-cols-3 mid:gap-4 full:grid-cols-4'
+  'grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-x-3 gap-y-6 px-4 pt-5 pb-8 mid:grid-cols-3 mid:gap-x-4 mid:gap-y-7 full:grid-cols-4'
 
 const placeholders = (
   <div className={grid}>
     {[0, 1, 2, 3].map((n) => (
-      <div key={n} className="overflow-hidden rounded-lg bg-card">
-        <div className="aspect-4/3 bg-wash" />
-        <div className="p-3">
-          <div className="h-4 w-4/5 rounded-sm bg-wash" />
-          <div className="mt-2 h-4 w-3/5 rounded-sm bg-wash" />
-          <div className="mt-3 h-6 w-1/2 rounded-sm bg-wash" />
-        </div>
+      <div key={n}>
+        <div className="aspect-4/3 rounded-lg bg-wash" />
+        <div className="mt-3 h-4 w-4/5 rounded-sm bg-wash" />
+        <div className="mt-2 h-4 w-3/5 rounded-sm bg-wash" />
       </div>
     ))}
   </div>
 )
 
-/** Where a found item is held, or what is offered for a lost one. Its status is that of the whole list. */
-function badge(item: Item, meta: Meta) {
-  if (item.type === 'found') return meta.desks.find((desk) => desk.id === item.desk)?.name
-  return item.reward === null ? undefined : t.item.rewardBadge(formatKes(item.reward))
-}
-
 interface ResultsProps {
-  meta: Meta
   filters: Filters
   narrowed: boolean
   onClear: () => void
 }
 
-function Results({ meta, filters, narrowed, onClear }: ResultsProps) {
+function Results({ filters, narrowed, onClear }: ResultsProps) {
   const feed = useFeed(feedQuery(filters), true)
   const items = feed.data?.pages.flatMap((page) => page.items) ?? []
   const empty = items.length === 0 && !feed.isPlaceholderData
@@ -97,8 +87,8 @@ function Results({ meta, filters, narrowed, onClear }: ResultsProps) {
                 category={item.category}
                 title={item.title ?? t.item.idCardTitle(item.type)}
                 place={t.locations[item.location]}
-                date={formatRelativeDay(item.date)}
-                badge={badge(item, meta)}
+                date={formatShortDay(item.date)}
+                reward={item.reward === null ? undefined : t.item.offered(formatKes(item.reward))}
               />
             </li>
           ))}
@@ -189,26 +179,28 @@ function Browse({ meta }: { meta: Meta }) {
 
   return (
     <>
-      <PageHeader
-        title={t.browse.title}
-        end={
-          // The top bar has it on a wide screen.
-          <span className="contents wide:hidden">
-            <AccountButton />
-          </span>
-        }
-      />
-      <div className="px-4">
-        <div className="-mt-2 mb-1">
-          <Button variant="text" onClick={() => setSheet('campus')}>
-            <span>
-              <span className="sr-only">{t.browse.campus}: </span>
-              {campus?.name ?? t.browse.allCampuses}
-            </span>
-            <ChevronDown aria-hidden className="-ml-1 size-5" />
-          </Button>
+      <div className="band wide:grid wide:grid-cols-[1fr_30rem] wide:items-center wide:pt-3">
+        <div>
+          <PageHeader
+            title={t.browse.title}
+            end={
+              // The top bar has it on a wide screen.
+              <span className="contents wide:hidden">
+                <AccountButton />
+              </span>
+            }
+          />
+          <div className="-mt-2 mb-1 px-4">
+            <Button variant="text" onClick={() => setSheet('campus')}>
+              <span>
+                <span className="sr-only">{t.browse.campus}: </span>
+                {campus?.name ?? t.browse.allCampuses}
+              </span>
+              <ChevronDown aria-hidden className="-ml-1 size-5" />
+            </Button>
+          </div>
         </div>
-        <div className="max-w-xl">
+        <div className="mx-4 max-w-xl">
           <SearchBox
             value={filters.q}
             placeholder={filters.type === 'found' ? t.browse.searchFound : t.browse.searchLost}
@@ -225,7 +217,7 @@ function Browse({ meta }: { meta: Meta }) {
             }
           />
         </div>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 border-b border-line">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 px-4 wide:col-span-2">
           <TypeTabs
             filters={filters}
             linkTo={(type) => `?${addressWith({ type })(params).toString()}`}
@@ -238,7 +230,7 @@ function Browse({ meta }: { meta: Meta }) {
         </div>
       </div>
 
-      <Results meta={meta} filters={filters} narrowed={narrowings > 0 || filters.q !== ''} onClear={clear} />
+      <Results filters={filters} narrowed={narrowings > 0 || filters.q !== ''} onClear={clear} />
 
       <FilterSheet
         open={sheet === 'filters'}
@@ -271,7 +263,9 @@ export function BrowsePage() {
   if (meta.data) return <Browse meta={meta.data} />
   return (
     <>
-      <PageHeader title={t.browse.title} />
+      <div className="band min-h-49">
+        <PageHeader title={t.browse.title} />
+      </div>
       {meta.isError ? (
         <ErrorState error={meta.error} busy={meta.isFetching} onRetry={() => void meta.refetch()} />
       ) : (

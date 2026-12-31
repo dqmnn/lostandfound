@@ -70,6 +70,11 @@ export const en = {
     matched: 'Claim made',
     closed: 'Closed',
   } satisfies Record<ItemStatus, string>,
+  /** The same, where a desk has it. */
+  statusAt: {
+    at_desk: (desk: string) => `Ready to claim at the ${desk}`,
+    ready_for_pickup: (desk: string) => `Ready to collect at the ${desk}`,
+  },
 
   /** An item's status, said as what happens next. `returned` is worded for both types. */
   next: {
@@ -815,7 +820,7 @@ export const en = {
     idCardTitle: (type: 'found' | 'lost'): string => (type === 'found' ? 'ID card' : 'Lost ID card'),
     photoPrivate: 'Photo kept private',
     noPhoto: 'No photo',
-    rewardBadge: (amount: string) => `${amount} reward`,
+    offered: (amount: string) => `${amount} reward`,
     details: 'Details',
     reference: 'Reference',
     photoOf: (title: string) => `Photo of ${title}`,

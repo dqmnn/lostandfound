@@ -20,6 +20,7 @@ describe('the item page', () => {
     await open({})
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Silver phone')
+    expect(screen.getByText(t.statusAt.at_desk('Library Desk'))).toBeInTheDocument()
     expect(screen.getByText('Library Desk, ground floor')).toBeInTheDocument()
     expect(screen.getByText('Mon to Fri, 8:00 to 17:00')).toBeInTheDocument()
     expect(screen.getByText(t.item.costFrom('KES 500'))).toBeInTheDocument()

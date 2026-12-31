@@ -36,6 +36,21 @@ export function formatRelativeDay(value: string, lang: Language = language, now 
   return formatDay(value, lang, now)
 }
 
+/** "today", "yesterday" or "14 Oct", to go after a place where there is little room. */
+export function formatShortDay(value: string, lang: Language = language, now = new Date()) {
+  const date = toDate(value)
+  const day = campusDay(date)
+  if (day === campusDay(now)) return t.dates.today.toLowerCase()
+  if (day === campusDay(new Date(now.getTime() - 86_400_000))) return t.dates.yesterday.toLowerCase()
+  const otherYear = day.slice(0, 4) !== campusDay(now).slice(0, 4)
+  return (
+    new Intl.DateTimeFormat(locales[lang], { timeZone, day: 'numeric', month: 'short', year: otherYear ? 'numeric' : undefined })
+      .format(date)
+      // In one piece when the line is too long.
+      .replaceAll(' ', '\u00a0')
+  )
+}
+
 /**
  * Hours run to 23. Swahili writes 02:45, never 2:45, which its readers could take for the spoken
  * time six hours later.

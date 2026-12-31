@@ -8,6 +8,7 @@ import {
   formatKes,
   formatMoment,
   formatRelativeDay,
+  formatShortDay,
   formatSpan,
 } from './format.ts'
 
@@ -16,6 +17,8 @@ const now = new Date('2026-12-31T22:30:00Z') // Already 1 January on campus.
 describe('dates and amounts', () => {
   it('uses the day on campus, and names the year only when it differs', () => {
     expect(formatRelativeDay('2027-01-01', 'en', now)).toBe('Today')
+    expect(formatShortDay('2027-01-01', 'en', now)).toBe('today')
+    expect(formatShortDay('2026-10-14', 'en', now)).toBe('14\u00a0Oct\u00a02026')
     expect(formatRelativeDay('2026-12-31', 'en', now)).toBe('Yesterday')
     expect(formatDay('2026-12-28', 'en', now)).toBe('Mon 28 Dec 2026')
     expect(formatDay('2027-01-04', 'en', now)).toBe('Mon 4 Jan')

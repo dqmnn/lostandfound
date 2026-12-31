@@ -26,9 +26,12 @@ export function itemFacts(item: Item, meta: Meta) {
   return facts
 }
 
-/** It can be claimed, found or collected now, or waits for its finder to hand it in. */
-export const available = (status: ItemStatus) =>
-  ['reported', 'at_desk', 'searching', 'ready_for_pickup'].includes(status)
+/** Where the item stands now, in a few words: which desk to go to, if there is one to go to. */
+export function standing(item: Item, meta: Meta): string {
+  const desk = meta.desks.find((each) => each.id === item.desk)?.name
+  if (desk && (item.status === 'at_desk' || item.status === 'ready_for_pickup')) return t.statusAt[item.status](desk)
+  return t.statuses[item.status]
+}
 
 export function nextSentence(item: Item, meta: Meta): string {
   if (item.type === 'lost' && item.status === 'returned') return t.next.returned()

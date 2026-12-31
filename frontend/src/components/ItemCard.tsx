@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { Link } from 'react-router-dom'
+import { t } from '../lib/i18n/index.ts'
 import type { Category } from '../lib/types.ts'
-import { Badge } from './Badge.tsx'
 import { ItemPhoto } from './ItemPhoto.tsx'
 
 interface Props {
@@ -11,34 +11,32 @@ interface Props {
   title: string
   place: string
   date: string
-  /** What tells this one from the others in its list. */
-  badge?: string | undefined
+  /** What is offered for a lost item. */
+  reward?: string | undefined
 }
 
-/** One item in a list. The whole card is one link, named after the item. */
-export function ItemCard({ to, photo, category, title, place, date, badge }: Props) {
+/** One item in a list: its photo, with the words beneath. All of it is one link, named after the item. */
+export function ItemCard({ to, photo, category, title, place, date, reward }: Props) {
   const id = useId()
   return (
     <Link
       to={to}
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-more`}
-      className="press group flex h-full flex-col overflow-hidden rounded-lg bg-card"
+      className="press group block h-full rounded-lg"
     >
-      <ItemPhoto src={photo} category={category} alt="" lazy />
-      <span className="flex flex-1 flex-col items-start p-3">
-        <h2 id={`${id}-title`} className="text-base leading-snug font-semibold group-hover:text-accent">
-          {title}
-        </h2>
-        <span id={`${id}-more`} className="flex flex-1 flex-col items-start text-sm text-soft">
-          <span className="mt-1">{place}</span>
-          <span>{date}</span>
-          {badge && (
-            <span className="mt-auto pt-2.5">
-              <Badge tone="accent">{badge}</Badge>
-            </span>
-          )}
-        </span>
+      <span className="block overflow-hidden rounded-lg shadow-card">
+        <ItemPhoto src={photo} category={category} alt="" lazy />
+      </span>
+      <h2
+        id={`${id}-title`}
+        className="mt-3 px-0.5 text-base leading-tight font-semibold tracking-tight underline-offset-3 group-hover:underline"
+      >
+        {title}
+      </h2>
+      <span id={`${id}-more`} className="block px-0.5 text-sm">
+        <span className="mt-1 block text-soft">{t.item.placeAndDate(place, date)}</span>
+        {reward && <span className="mt-1 block font-semibold">{reward}</span>}
       </span>
     </Link>
   )
