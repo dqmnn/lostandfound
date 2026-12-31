@@ -34,7 +34,7 @@ function Entry({ entry, meta }: { entry: AuditEntry; meta: Meta | undefined }) {
   return (
     <li className="border-t border-line py-2.5">
       <h2 className="font-semibold">
-        {words.actions[entry.action] ?? entry.action}
+        {(words.actions as Record<string, string>)[entry.action] ?? entry.action}
         {entry.ref && (
           <Link to={`/desk/items/${entry.ref}`} className={`${buttonClass({ variant: 'text' })} ml-2 condensed-ref`}>
             {entry.ref}

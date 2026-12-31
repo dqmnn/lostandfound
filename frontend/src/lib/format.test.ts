@@ -1,6 +1,15 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { formatDay, formatDayTime, formatHours, formatKes, formatRelativeDay } from './format.ts'
+import {
+  formatAgo,
+  formatDay,
+  formatDayTime,
+  formatHours,
+  formatKes,
+  formatMoment,
+  formatRelativeDay,
+  formatSpan,
+} from './format.ts'
 
 const now = new Date('2026-12-31T22:30:00Z') // Already 1 January on campus.
 
@@ -17,5 +26,22 @@ describe('dates and amounts', () => {
     expect(formatKes(100_000)).toBe('KES 100,000')
     expect(formatHours({ days: [1, 2, 3, 4, 5], open: '08:00', close: '17:00' })).toBe('Mon to Fri, 8:00 to 17:00')
     expect(formatHours({ days: [6, 1], open: '09:00', close: '12:30' })).toBe('Mon and Sat, 9:00 to 12:30')
+  })
+
+  it('writes them in Swahili, on a 24-hour clock', () => {
+    expect(formatDay('2027-01-04', 'sw', now)).toBe('Jumatatu 4 Jan')
+    expect(formatMoment('2026-09-04T11:05:00Z', 'sw')).toBe('Ijumaa 4 Sep, 14:05')
+    expect(formatDayTime('2026-01-16T06:40:00Z', 'sw')).toBe('Ijumaa, 9:40')
+    expect(formatKes(100_000, 'sw')).toBe('KES 100,000')
+  })
+
+  it('says how long ago, agreeing with the number', () => {
+    const before = (ms: number) => new Date(now.getTime() - ms).toISOString()
+
+    expect(formatAgo(before(10_000), 'en', now)).toBe('1 minute ago')
+    expect(formatAgo(before(2 * 3_600_000), 'en', now)).toBe('2 hours ago')
+    expect(formatAgo(before(86_400_000), 'sw', now)).toBe('siku 1 iliyopita')
+    expect(formatAgo(before(2 * 3_600_000), 'sw', now)).toBe('saa 2 zilizopita')
+    expect(formatSpan(5 * 60_000, 'sw')).toBe('dakika 5')
   })
 })

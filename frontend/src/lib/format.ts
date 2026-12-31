@@ -2,7 +2,7 @@
 import { language, t, type Language } from './i18n/index.ts'
 
 const timeZone = 'Africa/Nairobi'
-const locales: Record<Language, string> = { en: 'en-GB' }
+const locales: Record<Language, string> = { en: 'en-GB', sw: 'sw-KE' }
 
 /** A plain day (YYYY-MM-DD) or a moment. */
 const toDate = (value: string) => new Date(value)
@@ -44,23 +44,29 @@ export function formatDayTime(value: string, lang: Language = language) {
   return t.dates.dayAndTime(part({ weekday: 'long' }), part({ hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }))
 }
 
-const ago: [Intl.RelativeTimeFormatUnit, number][] = [
+const units: ['day' | 'hour' | 'minute', number][] = [
   ['day', 86_400_000],
   ['hour', 3_600_000],
   ['minute', 60_000],
 ]
 
-/** A length of time in its largest whole unit, such as "2 hours"; at least a minute. */
-export function formatSpan(ms: number, lang: Language = language) {
-  const [unit, size] = ago.find(([, size]) => Math.abs(ms) >= size) ?? ago.at(-1)!
-  return new Intl.NumberFormat(locales[lang], { style: 'unit', unit, unitDisplay: 'long' }).format(
-    Math.max(1, Math.floor(Math.abs(ms) / size)),
-  )
+/** A length of time in its largest whole unit, and at least one of it. */
+function largestUnit(ms: number) {
+  const [unit, size] = units.find(([, size]) => Math.abs(ms) >= size) ?? units.at(-1)!
+  return { unit, amount: Math.max(1, Math.floor(Math.abs(ms) / size)) }
 }
 
-/** "5 hours ago". */
-export const formatAgo = (value: string, lang: Language = language, now = new Date()) =>
-  t.dates.ago(formatSpan(now.getTime() - toDate(value).getTime(), lang))
+/** "2 hours". */
+export function formatSpan(ms: number, lang: Language = language) {
+  const { unit, amount } = largestUnit(ms)
+  return new Intl.NumberFormat(locales[lang], { style: 'unit', unit, unitDisplay: 'long' }).format(amount)
+}
+
+/** "5 hours ago". The browser says it, so that "ago" agrees with the number and the unit. */
+export function formatAgo(value: string, lang: Language = language, now = new Date()) {
+  const { unit, amount } = largestUnit(now.getTime() - toDate(value).getTime())
+  return new Intl.RelativeTimeFormat(locales[lang]).format(-amount, unit)
+}
 
 export const formatNumber = (value: number, lang: Language = language) =>
   new Intl.NumberFormat(locales[lang]).format(value)

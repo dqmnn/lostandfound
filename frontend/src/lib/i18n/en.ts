@@ -24,6 +24,7 @@ export interface NextFacts {
 
 export const en = {
   appName: 'Campus Lost & Found',
+  language: 'Language',
   nav: { main: 'Main', browse: 'Browse', report: 'Report', mine: 'My items', desk: 'Desk' },
   skipToContent: 'Skip to content',
   back: 'Back',
@@ -96,7 +97,6 @@ export const en = {
     dayAndTime: (day: string, time: string) => `${day}, ${time}`,
     deskHours: (days: string, open: string, close: string) => `${days}, ${open} to ${close}`,
     dayRange: (first: string, last: string) => `${first} to ${last}`,
-    ago: (span: string) => `${span} ago`,
   },
   money: { kes: (amount: string) => `KES ${amount}` },
 
@@ -771,7 +771,7 @@ export const en = {
         user_updated: 'Account changed',
         desk_created: 'Desk added',
         desk_updated: 'Desk changed',
-      } as Record<string, string>,
+      },
     },
   },
 
@@ -809,7 +809,7 @@ export const en = {
   },
 
   item: {
-    idCardTitle: (type: 'found' | 'lost') => (type === 'found' ? 'ID card' : 'Lost ID card'),
+    idCardTitle: (type: 'found' | 'lost'): string => (type === 'found' ? 'ID card' : 'Lost ID card'),
     lostTagPlace: (place: string) => `Lost: ${place}`,
     photoPrivate: 'Photo kept private',
     noPhoto: 'No photo',
