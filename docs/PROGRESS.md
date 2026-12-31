@@ -90,7 +90,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 - [x] Shared components with every state
 - [x] App frame and navigation, phone and wide
 - [x] Browse: search, filters, campus switch, paging
-- [ ] Item page: tag, timeline, cost, "I found this"
+- [x] Item page: tag, timeline, cost, "I found this"
 
 ## 5. User side (Sonnet)
 
