@@ -835,7 +835,6 @@ export const sw: Dictionary = {
 
   item: {
     idCardTitle: (type: 'found' | 'lost') => (type === 'found' ? 'Kitambulisho' : 'Kitambulisho kilichopotea'),
-    lostTagPlace: (place: string) => `Kilipotea: ${place}`,
     photoPrivate: 'Picha haionyeshwi',
     noPhoto: 'Hakuna picha',
     photoOf: (title: string) => `Picha ya ${title}`,

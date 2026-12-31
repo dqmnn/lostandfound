@@ -811,7 +811,6 @@ export const en = {
 
   item: {
     idCardTitle: (type: 'found' | 'lost'): string => (type === 'found' ? 'ID card' : 'Lost ID card'),
-    lostTagPlace: (place: string) => `Lost: ${place}`,
     photoPrivate: 'Photo kept private',
     noPhoto: 'No photo',
     photoOf: (title: string) => `Photo of ${title}`,
