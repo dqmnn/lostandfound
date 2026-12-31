@@ -5,6 +5,7 @@ import { t } from '../lib/i18n/index.ts'
 import { useToken } from '../lib/session.ts'
 import type { Claim, Meta } from '../lib/types.ts'
 import { DisputeAction } from './DisputeAction.tsx'
+import { QrCode } from './QrCode.tsx'
 import { ErrorState, Loading } from './States.tsx'
 
 interface Pickup {
@@ -13,18 +14,26 @@ interface Pickup {
   disputed: boolean
 }
 
-/** Large, in two halves so that it can be read out. Only the claimant is ever sent it. */
-function Code({ code, desk }: { code: string; desk: string }) {
+/**
+ * Large, in two halves so that it can be read out, with a QR code that staff can scan instead.
+ * Only the claimant is ever sent it. In the QR code it follows `#`, which no server is sent.
+ */
+function Code({ code, desk, item }: { code: string; desk: string; item: string }) {
   const half = Math.ceil(code.length / 2)
   return (
-    <div className="-mx-4 bg-stamp px-4 pt-5 pb-6 text-center text-page wide:mx-0 wide:rounded-md">
-      <p>{t.pickup.show(desk)}</p>
-      <p className="sr-only">{t.pickup.codeIs(code.split('').join(' '))}</p>
-      <p aria-hidden className="mt-3 flex justify-center gap-4.5 text-code font-extrabold condensed-ref">
-        <span>{code.slice(0, half)}</span>
-        <span>{code.slice(half)}</span>
-      </p>
-    </div>
+    <>
+      <div className="-mx-4 bg-stamp px-4 pt-5 pb-30 text-center text-page wide:mx-0 wide:rounded-t-md">
+        <p>{t.pickup.show(desk)}</p>
+        <p className="sr-only">{t.pickup.codeIs(code.split('').join(' '))}</p>
+        <p aria-hidden className="mt-3 flex justify-center gap-4.5 text-code font-extrabold condensed-ref">
+          <span>{code.slice(0, half)}</span>
+          <span>{code.slice(half)}</span>
+        </p>
+      </div>
+      <div className="relative -mt-24">
+        <QrCode path={`/desk/items/${item}#code=${code}`} label={t.pickup.qr(item)} className="mx-auto w-50" />
+      </div>
+    </>
   )
 }
 
@@ -60,7 +69,7 @@ export function PickupSection({ claim, meta, desk }: { claim: Claim; meta: Meta;
         </p>
       ) : (
         <div className="mt-4">
-          <Code code={code} desk={desk} />
+          <Code code={code} desk={desk} item={claim.item.ref} />
         </div>
       )}
       {dismissed && !disputed && <p className="mt-4">{t.pickup.dismissed(claim.dispute?.note ?? '')}</p>}

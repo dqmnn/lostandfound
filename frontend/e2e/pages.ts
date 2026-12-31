@@ -41,3 +41,39 @@ export async function fitsLargeText(page: Page, paths: string[]) {
     expect((await faults(page)).sideways, `${path} with large text`).toBe(false)
   }
 }
+
+type Headers = { Authorization: string }
+
+export const pixel = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+)
+
+export const today = () => new Date().toISOString().slice(0, 10)
+
+export const newPerson = (request: APIRequestContext, name: string) =>
+  session(request, 'register', {
+    name,
+    email: `${name.toLowerCase().replace(' ', '.')}.${Date.now()}@example.test`,
+    password: `made-up ${Date.now()}`,
+  })
+
+export function api(request: APIRequestContext, headers: Headers) {
+  const read = async <T>(answer: Awaited<ReturnType<APIRequestContext['get']>>) => {
+    expect(answer.ok(), await answer.text()).toBe(true)
+    return (await answer.json()) as T
+  }
+  return {
+    get: async <T>(path: string) => read<T>(await request.get(`/api${path}`, { headers })),
+    post: async <T>(path: string, data: unknown = {}) => read<T>(await request.post(`/api${path}`, { headers, data })),
+    photo: async () => {
+      const png = { headers: { ...headers, 'Content-Type': 'image/png' }, data: pixel }
+      return (await read<{ id: string }>(await request.post('/api/photos', png))).id
+    },
+  }
+}
+
+export const libraryDesk = async (request: APIRequestContext) => {
+  const meta = (await (await request.get('/api/meta')).json()) as { desks: { id: string; name: string }[] }
+  return meta.desks.find((desk) => desk.name === 'Library Desk')!.id
+}

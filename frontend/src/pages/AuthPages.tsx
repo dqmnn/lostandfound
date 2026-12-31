@@ -10,6 +10,7 @@ import { textOf, useForm } from '../lib/form.ts'
 import { t } from '../lib/i18n/index.ts'
 import { safeNext, signInPath } from '../lib/next.ts'
 import { useMeta } from '../lib/queries.ts'
+import { mustScanAgain } from '../lib/scan.ts'
 import { signIn, useEnded, useToken } from '../lib/session.ts'
 import type { Role } from '../lib/types.ts'
 import { useTitle } from '../lib/useTitle.ts'
@@ -75,6 +76,11 @@ function SignInForm({ next }: { next: string }) {
       {ended === 'expired' && (
         <p role="status" className="mb-5 rounded-md bg-wash p-3 font-semibold">
           {t.errors.UNAUTHENTICATED}
+        </p>
+      )}
+      {mustScanAgain() && (
+        <p role="status" className="mb-5 rounded-md bg-wash p-3 font-semibold">
+          {t.account.scanAgain}
         </p>
       )}
       {meta.data?.demo && <DemoSignIn />}

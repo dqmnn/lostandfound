@@ -7,6 +7,7 @@ import { useAction } from '../lib/form.ts'
 import { formatKes } from '../lib/format.ts'
 import { t } from '../lib/i18n/index.ts'
 import { useRefresh } from '../lib/queries.ts'
+import { forgetScan, useScanned } from '../lib/scan.ts'
 import type { DeskClaim, DeskItem, Meta, User } from '../lib/types.ts'
 import { Button } from './Button.tsx'
 import { buttonClass } from './buttonClass.ts'
@@ -38,6 +39,17 @@ export function HandOver({ item, claim, meta, user, onDone, onOvertaken }: Props
   const amount = claim.payment?.amount ?? 0
   const disputed = claim.payment?.status === 'disputed'
   const open = !disputed && !claim.locked
+
+  // A scanned code goes into the box once. Nothing is sent until staff press the button.
+  const scanned = useScanned(item.ref)
+  const [seen, setSeen] = useState<string | null>(null)
+  if (scanned !== seen) {
+    setSeen(scanned)
+    if (scanned?.length === digits) setCode(scanned)
+  }
+  useEffect(() => {
+    if (scanned) forgetScan()
+  }, [scanned])
 
   // Back to the box after a wrong code, once the dialog has handed the focus back to its button.
   useEffect(() => {

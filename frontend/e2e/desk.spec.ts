@@ -1,44 +1,8 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { t } from '../src/lib/i18n/index.ts'
-import { fits, session, useSession } from './pages.ts'
+import { api, fits, libraryDesk, newPerson, pixel, session, today, useSession } from './pages.ts'
 
 // Changes are made to new people and new items only. The demo's own are looked at, not changed.
-type Headers = { Authorization: string }
-
-const pixel = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-  'base64',
-)
-
-const today = () => new Date().toISOString().slice(0, 10)
-
-const newPerson = (request: APIRequestContext, name: string) =>
-  session(request, 'register', {
-    name,
-    email: `${name.toLowerCase().replace(' ', '.')}.${Date.now()}@example.test`,
-    password: `made-up ${Date.now()}`,
-  })
-
-function api(request: APIRequestContext, headers: Headers) {
-  const read = async <T>(answer: Awaited<ReturnType<APIRequestContext['get']>>) => {
-    expect(answer.ok(), await answer.text()).toBe(true)
-    return (await answer.json()) as T
-  }
-  return {
-    get: async <T>(path: string) => read<T>(await request.get(`/api${path}`, { headers })),
-    post: async <T>(path: string, data: unknown = {}) => read<T>(await request.post(`/api${path}`, { headers, data })),
-    photo: async () => {
-      const png = { headers: { ...headers, 'Content-Type': 'image/png' }, data: pixel }
-      return (await read<{ id: string }>(await request.post('/api/photos', png))).id
-    },
-  }
-}
-
-const libraryDesk = async (request: APIRequestContext) => {
-  const meta = (await (await request.get('/api/meta')).json()) as { desks: { id: string; name: string }[] }
-  return meta.desks.find((desk) => desk.name === 'Library Desk')!.id
-}
-
 const claimWith = (marks: string) => ({
   lostReport: {
     title: 'My drawing set',

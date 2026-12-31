@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { ButtonLink } from '../components/Button.tsx'
 import { buttonClass } from '../components/buttonClass.ts'
@@ -18,6 +18,7 @@ import { overtakenMessage } from '../lib/errors.ts'
 import { formatDay, formatDayTime, formatKes } from '../lib/format.ts'
 import { t } from '../lib/i18n/index.ts'
 import { useDeskClaims, useItem, useMeta, useUser } from '../lib/queries.ts'
+import { forgetScan } from '../lib/scan.ts'
 import type { DeskClaim, DeskItem, Meta, User } from '../lib/types.ts'
 import { useTitle } from '../lib/useTitle.ts'
 
@@ -102,7 +103,15 @@ function Earlier({ claims }: { claims: DeskClaim[] }) {
   )
 }
 
-function ForDesk({ item, meta, user }: { item: DeskItem; meta: Meta; user: User }) {
+interface ForDeskProps {
+  item: DeskItem
+  /** The item is being asked for again, so what it says may be old. */
+  fetching: boolean
+  meta: Meta
+  user: User
+}
+
+function ForDesk({ item, fetching, meta, user }: ForDeskProps) {
   const title = itemTitle(item)
   const state = useLocation().state as { done?: string; desk?: string } | null
   const done = state?.done
@@ -112,6 +121,10 @@ function ForDesk({ item, meta, user }: { item: DeskItem; meta: Meta; user: User 
   // Nothing can have been claimed before it was listed.
   const claims = useDeskClaims(item.ref, deskView && item.listedAt != null)
   const publicPage = `/items/${item.ref}`
+  // A scanned code is of no use for an item that is not waiting to be collected.
+  useEffect(() => {
+    if (!fetching && item.status !== 'ready_for_pickup') forgetScan()
+  })
 
   if (item.type === 'lost') {
     return <Refused title={t.desk.isLost(item.ref)} hint={t.desk.isLostHint} publicPage={publicPage} />
@@ -222,7 +235,7 @@ export function DeskItemPage() {
       {gone ? (
         <Refused title={t.desk.notHere(ref)} hint={t.desk.notHereHint} />
       ) : item.data && meta.data && user ? (
-        <ForDesk key={ref} item={item.data} meta={meta.data} user={user} />
+        <ForDesk key={ref} item={item.data} fetching={item.isFetching} meta={meta.data} user={user} />
       ) : (
         <>
           <h1 className="sr-only">{ref}</h1>

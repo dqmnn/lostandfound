@@ -4,9 +4,12 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## Handover
 
-- **Last done:** Review B, the review of stages 4 to 6: every screen at four widths, and the code. Its fixes are in.
-- **Next:** stage 7, QR codes. A tag page belongs on the desk item page (`DeskItemPage.tsx`; `TagNumber` shows the reference after check-in). The pickup QR opens `/desk/items/:ref`, and `HandOver.tsx` can take the code from the part after `#`.
+- **Last done:** stage 7, QR codes: a tag to print (`/desk/items/:ref/tag`) and a pickup QR beside the digits.
+- **Next:** stage 8, Swahili. All new text is in the dictionary; look at the tag page and its print preview too.
+- **QR codes:** `QrCode` draws one (`uqr`). The pickup code follows `#`, and `lib/scan.ts` takes it out of the address before the router starts; it is kept in memory only and dropped when the session changes, so signed-out staff scan again. `e2e/qr.spec.ts` decodes both codes and looks for the code in every address.
 - **Known problems:**
+  - Printing and scanning were not tried with a real printer or phone camera. A phone cannot open the codes of a local demo, which is bound to `127.0.0.1`.
+  - The page removes a scanned code from its own history entry, but a browser's list of visited pages may still keep the address as it was scanned.
   - The first three stage 2 commits each have one unused import, so lint and types fail on those commits alone. The later commits are fine.
   - `check` takes about 80 seconds, set by type-aware lint and the backend tests while everything runs at once.
   - A real payment provider would need a route for its answers, and a refund for money that arrives after an approval ended. The claim page assumes a payment is settled when `pay` answers.
@@ -130,7 +133,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 ## 7. QR codes (Sonnet)
 
 - [x] Printable tag with a QR code that opens the item page
-- [ ] Pickup QR that opens the desk hand-over with the code filled in; the code goes after `#` so servers never log it
+- [x] Pickup QR that opens the desk hand-over with the code filled in; the code goes after `#` so servers never log it
 
 ## 8. Swahili (Sonnet)
 
