@@ -122,7 +122,7 @@ function ClaimForm({ meta, item, reports }: { meta: Meta; item: Item; reports: M
             <LostFields
               meta={meta}
               category={item.category}
-              values={{ title: item.title ?? '', campus: item.campus }}
+              values={{ title: item.title ?? t.item.idCardTitle('found'), campus: item.campus }}
               errors={errors}
               photo={photo}
               photoHint={t.photo.claimHint}

@@ -71,15 +71,15 @@ export function PaySection({ claim, meta, reload, children }: Props) {
       </section>
       <ActionBar>
         <div className="wide:px-4">
-        {doubt === 'unknown' ? (
-          <Button busy={busy} onClick={() => void run(check)}>
-            {t.pickup.pay.check}
-          </Button>
-        ) : (
-          <Button busy={busy || settled} onClick={() => void pay()}>
-            {busy || settled ? t.pickup.pay.paying : t.pickup.pay.action(formatKes(amount))}
-          </Button>
-        )}
+          {doubt === 'unknown' ? (
+            <Button busy={busy} onClick={() => void run(check)}>
+              {t.pickup.pay.check}
+            </Button>
+          ) : (
+            <Button busy={busy || settled} onClick={() => void pay()}>
+              {busy || settled ? t.pickup.pay.paying : t.pickup.pay.action(formatKes(amount))}
+            </Button>
+          )}
         </div>
       </ActionBar>
     </>
