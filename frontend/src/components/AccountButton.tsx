@@ -29,7 +29,7 @@ export function AccountButton() {
   async function leave() {
     setOpen(false)
     // Away first, so that a private page does not ask to sign in again.
-    await navigate('/', { replace: true })
+    await navigate('/', { replace: true, flushSync: true })
     signOut()
   }
 

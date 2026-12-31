@@ -60,6 +60,8 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
       headers,
       body: body === undefined ? undefined : file ? body : JSON.stringify(body),
       signal,
+      // What one person is sent, such as a pickup code, is not left in the browser's own cache.
+      cache: token ? 'no-store' : undefined,
     })
   } catch (error) {
     // A cancelled request is not a network failure.

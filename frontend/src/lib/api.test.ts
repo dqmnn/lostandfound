@@ -19,6 +19,7 @@ describe('api', () => {
     expect(init?.body).toBe('{"a":1}')
     expect(headers.get('Content-Type')).toBe('application/json')
     expect(headers.get('Authorization')).toBe('Bearer abc')
+    expect(init?.cache).toBe('no-store')
   })
 
   it('returns nothing for an empty answer', async () => {

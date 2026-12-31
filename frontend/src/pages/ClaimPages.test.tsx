@@ -162,6 +162,20 @@ describe('paying and collecting', () => {
     expect(screen.queryByRole('button', { name: t.pickup.pay.action('KES 1,000') })).not.toBeInTheDocument()
   })
 
+  it('hides a locked code and says how to get a new one', async () => {
+    fakeApi((url) => {
+      if (url.pathname === '/api/me/claims') return Response.json({ items: [paid], nextCursor: null })
+      if (url.pathname === '/api/claims/c1/pickup') {
+        return Response.json({ code: '482913', triesLeft: 0, locked: true, disputed: false })
+      }
+      return undefined
+    })
+    renderApp('/claims/c1')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(t.pickup.locked)
+    expect(screen.queryByText('482')).not.toBeInTheDocument()
+  })
+
   it('needs a reason before a dispute is opened', async () => {
     const asked = money({ claim: paid }, () => Response.json(paid))
     renderApp('/claims/c1')
