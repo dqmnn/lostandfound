@@ -20,5 +20,8 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}'],
     environment: 'jsdom',
     setupFiles: ['src/test/setup.ts'],
+    // Above what one test's waits add up to (see the setup file), so that under the load of
+    // `check` a slow test ends on the wait that failed rather than on the clock.
+    testTimeout: 15_000,
   },
 })
