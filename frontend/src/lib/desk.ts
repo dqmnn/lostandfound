@@ -3,12 +3,18 @@ import { FieldError } from './form.ts'
 import { formatAgo, formatDayTime } from './format.ts'
 import { t } from './i18n/index.ts'
 import type { PhotoUpload } from './photoUpload.ts'
-import type { DeskItem, Meta, QueueRow, QueueView } from './types.ts'
+import type { DeskItem, Meta, QueueRow, QueueView, User } from './types.ts'
 
 /** Whether the desk may act on this item: false for one the person found or is claiming. */
 export const isDeskView = (item: Pick<DeskItem, 'view'>) => item.view === 'staff' || item.view === 'admin'
 
 export const itemTitle = (item: Pick<DeskItem, 'title' | 'type'>) => item.title ?? t.item.idCardTitle(item.type)
+
+/** A tag is printed for a found item that this desk holds, from check-in until it goes. */
+export const hasTag = (item: Pick<DeskItem, 'type' | 'status' | 'desk'>, user: Pick<User, 'role' | 'desk'>) =>
+  item.type === 'found' &&
+  ['at_desk', 'reserved', 'ready_for_pickup'].includes(item.status) &&
+  (user.role === 'admin' || item.desk === user.desk)
 
 /** What a row of a desk list says, and the thing to do first with it. */
 export function queueLine(row: QueueRow, view: QueueView, meta: Meta): { lines: string[]; action: string } {

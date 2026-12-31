@@ -59,6 +59,30 @@ describe('who may open the desk', () => {
   })
 })
 
+describe('a printed tag', () => {
+  const card = item({ view: 'staff', category: 'id_card', title: 'Card of A. Person', status: 'at_desk' })
+  const shows = (changes = {}) =>
+    desk('staff', (url) => (url.pathname === '/api/items/LF-0001' ? Response.json({ ...card, ...changes }) : undefined))
+
+  it('carries no name from an ID card, and nothing the desk noted', async () => {
+    shows({ privateMarks: 'A nick' })
+    renderApp('/desk/items/LF-0001/tag')
+
+    const tag = await screen.findByRole('article')
+    expect(tag).toHaveTextContent(`LF-0001${t.item.idCardTitle('found')}Library Desk`)
+    expect(tag).not.toHaveTextContent('A. Person')
+    expect(tag).not.toHaveTextContent('A nick')
+    expect(within(tag).getByRole('img', { name: t.desk.tag.qr('LF-0001') })).toBeInTheDocument()
+  })
+
+  it('is not made for an item the desk does not hold', async () => {
+    shows({ status: 'returned' })
+    const router = renderApp('/desk/items/LF-0001/tag')
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/desk/items/LF-0001'))
+  })
+})
+
 describe('the desk lists', () => {
   it('lead with what to do, and keep the view in the address', async () => {
     const asked = desk('staff')

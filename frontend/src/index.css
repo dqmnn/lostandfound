@@ -190,6 +190,13 @@
   }
 }
 
+/* A tag is read off ordinary paper, in black on white. */
+@media print {
+  .paper-tag {
+    color: #000;
+  }
+}
+
 /* A screen with a bottom action bar has no bottom navigation on a phone, as in the mock-ups. */
 /* A very short screen, such as with a keyboard open, has no room to hold anything down. */
 @media (height < 30rem) {

@@ -37,7 +37,7 @@ function Nav({ items, bottom }: { items: Destination[]; bottom: boolean }) {
       data-bottom-nav={bottom || undefined}
       className={
         bottom
-          ? 'sticky bottom-0 z-20 grid auto-cols-fr grid-flow-col border-t border-line bg-page pb-[env(safe-area-inset-bottom)] wide:hidden'
+          ? 'sticky bottom-0 z-20 grid auto-cols-fr grid-flow-col border-t border-line bg-page pb-[env(safe-area-inset-bottom)] wide:hidden print:hidden'
           : 'flex gap-6'
       }
     >
@@ -115,14 +115,14 @@ export function Layout() {
   useFocusOnNavigation()
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col print:min-h-0">
       <a
         href="#content"
         className="sr-only rounded-md bg-stamp font-bold text-page focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:px-4 focus:py-3"
       >
         {t.skipToContent}
       </a>
-      <header className="hidden border-b border-line wide:block">
+      <header className="hidden border-b border-line wide:block print:hidden">
         <div className="mx-auto flex max-w-[75rem] flex-wrap items-center justify-between gap-x-6 px-4">
           <Link to="/" className="flex min-h-14 items-center text-ref font-bold condensed-title">
             {t.appName}

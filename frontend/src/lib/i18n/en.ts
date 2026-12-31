@@ -475,6 +475,12 @@ export const en = {
       none: 'Nothing recorded',
     },
     contact: { hidden: 'Contact details are hidden in the demo.' },
+    tag: {
+      title: (ref: string) => `Tag for ${ref}`,
+      print: 'Print the tag',
+      found: (date: string) => `Found ${date}`,
+      qr: (ref: string) => `QR code that opens the public page of ${ref}`,
+    },
     pickup: {
       heading: 'Hand it over',
       look: (name: string) =>
@@ -610,7 +616,7 @@ export const en = {
       desk: 'Desk that holds it',
       unsureCheckIn: 'The connection was lost. This page now shows where the item stands.',
       unsureWalkIn: 'The connection was lost, so the item may already be logged. Look on the shelf before you send again.',
-      done: 'Checked in and listed. Write this on the tag:',
+      done: 'Checked in and listed. Print a tag, or write this on one:',
       next: 'Check in the next one',
       another: 'Log another walk-in',
       leaveTitle: 'Leave this check-in?',

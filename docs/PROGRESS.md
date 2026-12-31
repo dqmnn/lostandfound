@@ -129,7 +129,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## 7. QR codes (Sonnet)
 
-- [ ] Printable tag with a QR code that opens the item page
+- [x] Printable tag with a QR code that opens the item page
 - [ ] Pickup QR that opens the desk hand-over with the code filled in; the code goes after `#` so servers never log it
 
 ## 8. Swahili (Sonnet)

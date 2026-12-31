@@ -19,6 +19,7 @@ import { ItemPage } from './pages/ItemPage.tsx'
 import { MinePage } from './pages/MinePage.tsx'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
 import { NotificationsPage } from './pages/NotificationsPage.tsx'
+import { PrintTagPage } from './pages/PrintTagPage.tsx'
 import { ReportFoundPage } from './pages/ReportFoundPage.tsx'
 import { EditReportPage, ReportLostPage } from './pages/ReportLostPage.tsx'
 import { ReportPage } from './pages/ReportPage.tsx'
@@ -65,6 +66,8 @@ export const routes: RouteObject[] = [
               {
                 element: <RequireRole roles={['staff', 'admin']} />,
                 children: [
+                  // On its own, without the desk's lists, so that it prints alone.
+                  { path: '/desk/items/:ref/tag', element: <PrintTagPage /> },
                   {
                     path: '/desk',
                     element: <DeskPage />,

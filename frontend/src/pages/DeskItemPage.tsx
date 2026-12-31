@@ -13,7 +13,7 @@ import { ItemActions } from '../components/ItemActions.tsx'
 import { EmptyState, ErrorState, Loading } from '../components/States.tsx'
 import { TagNumber } from '../components/TagNumber.tsx'
 import { ApiError } from '../lib/api.ts'
-import { isDeskView, itemTitle } from '../lib/desk.ts'
+import { hasTag, isDeskView, itemTitle } from '../lib/desk.ts'
 import { overtakenMessage } from '../lib/errors.ts'
 import { formatDay, formatDayTime, formatKes } from '../lib/format.ts'
 import { t } from '../lib/i18n/index.ts'
@@ -62,10 +62,15 @@ function Listed({ item, walkIn }: { item: DeskItem; walkIn: boolean }) {
       <p className="font-semibold">{t.desk.intake.done}</p>
       <TagNumber>{item.ref}</TagNumber>
       <div className="grid gap-2.5">
+        <ButtonLink to={`/desk/items/${item.ref}/tag${search}`}>{t.desk.tag.print}</ButtonLink>
         {walkIn ? (
-          <ButtonLink to={`/desk/walk-in${search}`}>{t.desk.intake.another}</ButtonLink>
+          <ButtonLink to={`/desk/walk-in${search}`} variant="line">
+            {t.desk.intake.another}
+          </ButtonLink>
         ) : (
-          <ButtonLink to={`/desk?${incoming}`}>{t.desk.intake.next}</ButtonLink>
+          <ButtonLink to={`/desk?${incoming}`} variant="line">
+            {t.desk.intake.next}
+          </ButtonLink>
         )}
         <ButtonLink to={`/desk${search}`} variant="line">
           {t.desk.backToDesk}
@@ -182,6 +187,13 @@ function ForDesk({ item, meta, user }: { item: DeskItem; meta: Meta; user: User 
       {item.status === 'at_desk' && compare}
       <div className={checkingIn ? 'px-4' : 'px-4 pb-8'}>
         {!(item.status === 'at_desk' && pending.length > 0) && <DeskRecord item={item} title={title} />}
+        {hasTag(item, user) && !listedNow && (
+          <div className="mt-5 grid">
+            <ButtonLink to={`/desk/items/${item.ref}/tag${search}`} variant="line">
+              {t.desk.tag.print}
+            </ButtonLink>
+          </div>
+        )}
         {item.status === 'at_desk' && !listedNow && (
           <ItemActions item={item} meta={meta} user={user} onDone={report} onOvertaken={overtakenBy} />
         )}
