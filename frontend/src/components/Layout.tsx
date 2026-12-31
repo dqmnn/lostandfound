@@ -23,7 +23,7 @@ function destinations(worksAtADesk: boolean, unread: number): Destination[] {
     { to: '/', label: t.nav.browse, icon: Search, also: '/items' },
     { to: '/report', label: t.nav.report, icon: Plus },
     { to: '/mine', label: t.nav.mine, icon: Tag, count: unread },
-    ...(worksAtADesk ? [{ to: '/desk', label: t.nav.desk, icon: ConciergeBell }] : []),
+    ...(worksAtADesk ? [{ to: '/desk', label: t.nav.desk, icon: ConciergeBell, also: '/admin' }] : []),
   ]
 }
 

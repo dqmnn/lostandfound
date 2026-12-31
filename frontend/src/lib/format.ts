@@ -44,6 +44,24 @@ export function formatDayTime(value: string, lang: Language = language) {
   return t.dates.dayAndTime(part({ weekday: 'long' }), part({ hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }))
 }
 
+const ago: [Intl.RelativeTimeFormatUnit, number][] = [
+  ['day', 86_400_000],
+  ['hour', 3_600_000],
+  ['minute', 60_000],
+]
+
+/** A length of time in its largest whole unit, such as "2 hours"; at least a minute. */
+export function formatSpan(ms: number, lang: Language = language) {
+  const [unit, size] = ago.find(([, size]) => Math.abs(ms) >= size) ?? ago.at(-1)!
+  return new Intl.NumberFormat(locales[lang], { style: 'unit', unit, unitDisplay: 'long' }).format(
+    Math.max(1, Math.floor(Math.abs(ms) / size)),
+  )
+}
+
+/** "5 hours ago". */
+export const formatAgo = (value: string, lang: Language = language, now = new Date()) =>
+  t.dates.ago(formatSpan(now.getTime() - toDate(value).getTime(), lang))
+
 export const formatNumber = (value: number, lang: Language = language) =>
   new Intl.NumberFormat(locales[lang]).format(value)
 

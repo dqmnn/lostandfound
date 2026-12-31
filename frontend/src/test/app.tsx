@@ -11,6 +11,7 @@ export const meta: Meta = {
   demo: true,
   currency: 'KES',
   finderSharePercent: 80,
+  reference: { prefix: 'LF', digits: 4 },
   categories: [
     { key: 'electronics', minReward: 500 },
     { key: 'id_card', minReward: 100 },
@@ -38,6 +39,8 @@ export const meta: Meta = {
     photoMaxDimension: 1600,
     reportExpiryHours: 48,
     approvalExpiryHours: 48,
+    collectionFlagDays: 14,
+    disposalAfterDays: 90,
     pickupCodeDigits: 6,
     text: {
       nameMax: 80,

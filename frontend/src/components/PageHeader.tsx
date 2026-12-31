@@ -10,9 +10,11 @@ interface Props {
   /** Where "Back" goes when the person arrived from outside the app. Leave out for no button. */
   back?: string
   end?: ReactNode
+  /** `h2` where the page's own heading is elsewhere, as beside an open item. */
+  as?: 'h1' | 'h2'
 }
 
-export function PageHeader({ title, back, end }: Props) {
+export function PageHeader({ title, back, end, as: Heading = 'h1' }: Props) {
   const navigate = useNavigate()
   const { key } = useLocation()
   return (
@@ -23,7 +25,7 @@ export function PageHeader({ title, back, end }: Props) {
           <ChevronLeft aria-hidden />
         </IconButton>
       )}
-      {title && <h1 className="text-ref font-bold condensed-title">{title}</h1>}
+      {title && <Heading className="text-ref font-bold condensed-title">{title}</Heading>}
       {end && <div className="ml-auto flex items-center gap-3">{end}</div>}
     </div>
   )

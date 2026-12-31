@@ -8,15 +8,41 @@ import type { Claim, Feed, Item, Meta, Notice, User } from './types.ts'
 export const useMeta = () =>
   useQuery({ queryKey: ['meta'], queryFn: ({ signal }) => api<Meta>('/meta', { signal }), staleTime: 5 * 60_000 })
 
-/** The signed-in person, or undefined while unknown and for a visitor. */
-export function useUser() {
+/** The request for the signed-in person. */
+export function useMe() {
   const token = useToken()
   return useQuery({
     queryKey: ['me', token],
     queryFn: ({ signal }) => api<User>('/auth/me', { signal }),
     enabled: token !== null,
     staleTime: 5 * 60_000,
-  }).data
+  })
+}
+
+/** The signed-in person, or undefined while unknown and for a visitor. */
+export const useUser = () => useMe().data
+
+export interface Page<Row> {
+  items: Row[]
+  nextCursor: string | null
+}
+
+/** One of the lists the API sends in pages. `refetchInterval` looks again while it is open. */
+export function usePaged<Row>(path: string, params: Record<string, string> = {}, refetchInterval?: number) {
+  const token = useToken()
+  return useInfiniteQuery({
+    queryKey: ['paged', path, params, token],
+    queryFn: ({ pageParam, signal }) => {
+      const search = new URLSearchParams(params)
+      if (pageParam) search.set('cursor', pageParam)
+      const query = search.toString()
+      return api<Page<Row>>(query ? `${path}?${query}` : path, { signal })
+    },
+    initialPageParam: '',
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
+    enabled: token !== null,
+    refetchInterval,
+  })
 }
 
 /**

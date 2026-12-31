@@ -1,11 +1,14 @@
 import type { RouteObject } from 'react-router-dom'
 import { Layout } from './components/Layout.tsx'
+import { RequireRole } from './components/RequireRole.tsx'
 import { RequireUser } from './components/RequireUser.tsx'
 import { RegisterPage, SignInPage } from './pages/AuthPages.tsx'
 import { BrowsePage } from './pages/BrowsePage.tsx'
 import { ClaimFormPage } from './pages/ClaimFormPage.tsx'
 import { ClaimPage } from './pages/ClaimPage.tsx'
 import { CrashPage } from './pages/CrashPage.tsx'
+import { DeskItemPage } from './pages/DeskItemPage.tsx'
+import { DeskPage } from './pages/DeskPage.tsx'
 import { ItemPage } from './pages/ItemPage.tsx'
 import { MinePage } from './pages/MinePage.tsx'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
@@ -38,6 +41,16 @@ export const routes: RouteObject[] = [
               { path: '/claims/:id', element: <ClaimPage /> },
               { path: '/mine', element: <MinePage /> },
               { path: '/mine/notifications', element: <NotificationsPage /> },
+              {
+                element: <RequireRole roles={['staff', 'admin']} />,
+                children: [
+                  {
+                    path: '/desk',
+                    element: <DeskPage />,
+                    children: [{ path: 'items/:ref', element: <DeskItemPage /> }],
+                  },
+                ],
+              },
             ],
           },
           { path: '*', element: <NotFoundPage /> },

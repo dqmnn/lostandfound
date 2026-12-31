@@ -116,7 +116,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## 6. Desk and admin (Sonnet)
 
-- [ ] Desk queue and search box
+- [x] Desk queue and search box
 - [ ] Check-in and walk-in
 - [ ] Claim comparison: approve, waive, reject
 - [ ] Hand over, refund, reissue, move

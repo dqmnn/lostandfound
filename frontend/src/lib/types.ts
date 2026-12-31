@@ -182,10 +182,45 @@ export interface Desk {
   hours: { days: number[]; open: string; close: string }
 }
 
+/** Another person: staff are sent the name; admins also the contact details, if not hidden. */
+export interface Person {
+  id?: string
+  name: string
+  email?: string | null
+  phone?: string | null
+}
+
+/** An item as its desk is sent it. One the person found or is claiming comes without these. */
+export interface DeskItem extends Item {
+  privateMarks?: string
+  disposable?: boolean
+  reporter?: Person | null
+}
+
+export const queueViews = ['claims', 'incoming', 'pickup', 'shelf', 'disposal'] as const
+export type QueueView = (typeof queueViews)[number]
+
+export interface QueueRow extends DeskItem {
+  /** The paid claim of an item waiting to be collected. */
+  pickup: {
+    claimId: string
+    claimant: Person | null
+    paidAt: string
+    amount: number
+    uncollected: boolean
+    disputed: boolean
+    locked: boolean
+  } | null
+  /** The claims waiting for a decision. */
+  claims: { count: number; oldestAt: string; waiverAsked: boolean } | null
+}
+
 export interface Meta {
   demo: boolean
   currency: string
   finderSharePercent: number
+  /** A reference is the prefix, a dash and at least this many digits. */
+  reference: { prefix: string; digits: number }
   categories: { key: Category; minReward: number }[]
   locations: LocationKey[]
   campuses: { key: string; name: string; locations: LocationKey[] }[]
@@ -198,6 +233,8 @@ export interface Meta {
     photoMaxDimension: number
     reportExpiryHours: number
     approvalExpiryHours: number
+    collectionFlagDays: number
+    disposalAfterDays: number
     pickupCodeDigits: number
     text: {
       nameMax: number
