@@ -9,13 +9,14 @@ import { useAction } from '../lib/form.ts'
 import { formatDay, formatRelativeDay } from '../lib/format.ts'
 import { t } from '../lib/i18n/index.ts'
 import { noticeTarget } from '../lib/notices.ts'
-import { useMyClaims, useNotices } from '../lib/queries.ts'
+import { useMyClaims, useNotices, useUser } from '../lib/queries.ts'
 import { useTitle } from '../lib/useTitle.ts'
 
 export function NotificationsPage() {
   useTitle(t.notifications.title)
   const notices = useNotices()
   const claims = useMyClaims()
+  const role = useUser()?.role
   const client = useQueryClient()
   const { busy, failure, run } = useAction()
   const rows = notices.data?.pages.flatMap((page) => page.items) ?? []
@@ -50,7 +51,7 @@ export function NotificationsPage() {
             {rows.map((notice) => (
               <li key={notice.id} className="border-t border-line">
                 <Link
-                  to={noticeTarget(notice, claims.data)}
+                  to={noticeTarget(notice, claims.data, role)}
                   // Going there does not wait for this; if it fails the notification stays new.
                   onClick={() => void (notice.read || read([notice.id]).catch(() => undefined))}
                   className="block min-h-11 py-3 hover:bg-wash"

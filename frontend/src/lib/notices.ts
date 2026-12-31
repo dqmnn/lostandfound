@@ -1,7 +1,12 @@
 // Where a notification leads. Its words are in the dictionary.
-import type { Claim, Notice } from './types.ts'
+import type { Claim, Notice, Role } from './types.ts'
 
-export function noticeTarget({ type, ref, claimId }: Notice, claims: Claim[] | undefined): string {
+export function noticeTarget(
+  { type, ref, claimId }: Notice,
+  claims: Claim[] | undefined,
+  role: Role | undefined,
+): string {
+  const atDesk = `/desk/items/${ref}`
   switch (type) {
     case 'claim_approved':
     case 'claim_rejected':
@@ -12,13 +17,15 @@ export function noticeTarget({ type, ref, claimId }: Notice, claims: Claim[] | u
       return claimId ? `/claims/${claimId}` : '/mine'
     // Told both to the claimant and to the desk.
     case 'claim_expired':
-      return claims?.some((claim) => claim.id === claimId) ? `/claims/${claimId}` : '/desk'
+      return claims?.some((claim) => claim.id === claimId) ? `/claims/${claimId}` : atDesk
+    // An admin decides it; staff see on the item that it is on hold.
+    case 'dispute_opened':
+      return role === 'admin' ? '/admin/disputes' : atDesk
     case 'claim_received':
     case 'claim_withdrawn':
     case 'claim_paid':
-    case 'dispute_opened':
     case 'item_moved':
-      return '/desk'
+      return atDesk
     case 'item_checked_in':
     case 'reward_released':
     case 'reward_waived':
