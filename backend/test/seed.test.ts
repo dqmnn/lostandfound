@@ -35,6 +35,7 @@ interface QueueRow {
   ref: string
   view: string
   pickup: { claimId: string; uncollected: boolean; disputed: boolean } | null
+  claims: { count: number } | null
   disposable: boolean
 }
 interface MyClaim {
@@ -101,6 +102,10 @@ describe('the demo database', () => {
     const toHandOver = await queue('pickup')
     expect(incoming.length).toBeGreaterThanOrEqual(2)
     expect(toDecide.length).toBeGreaterThanOrEqual(2)
+    // Two people want one of them, and only one had reported it lost before it was listed.
+    const contested = toDecide.find((row) => row.claims?.count === 2)!
+    const rivals = (await staff.get(`/desk/items/${contested.ref}/claims`)).body as Listed<{ reportedBeforeListing: boolean }>
+    expect(rivals.items.map((claim) => claim.reportedBeforeListing).sort()).toEqual([false, true])
     expect([...incoming, ...toDecide, ...toHandOver].every((row) => row.view === 'staff')).toBe(true)
     expect(toHandOver.some((row) => row.pickup!.uncollected)).toBe(true)
     expect(toHandOver.some((row) => row.pickup!.disputed)).toBe(true)

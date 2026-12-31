@@ -63,6 +63,7 @@ interface Found {
   desk?: number
   /** Taken by the desk when it lists the item. */
   picture?: SeedPicture
+  privateMarks?: string
 }
 
 interface Claimed {
@@ -75,6 +76,8 @@ interface Claimed {
   times?: number
   lostTitle?: string
   marks?: string
+  /** How long ago the lost report was made, if not when the item was lost. */
+  reportedDays?: number
   waiverRequest?: { reason: 'id_card' | 'hardship'; note: string }
   paidDays?: number
 }
@@ -130,7 +133,7 @@ export async function seedDemoData(now = new Date()): Promise<void> {
     Notification.create({ user, type, item, claim, createdAt: ago(days) })
 
   async function found(details: Found) {
-    const { title, category, status, location, by, days, listed, desk = 0, picture } = details
+    const { title, category, status, location, by, days, listed, desk = 0, picture, privateMarks = 'A small ink mark on the underside' } = details
     const held = deskIds[desk]!
     const item = await Item.create({
       ref: await nextReference(),
@@ -146,7 +149,7 @@ export async function seedDemoData(now = new Date()): Promise<void> {
       description: 'Handed in by a passer-by.',
       date: dayAgo(days),
       exactSpot: 'On a bench by the entrance',
-      privateMarks: listed === undefined ? '' : 'A small ink mark on the underside',
+      privateMarks: listed === undefined ? '' : privateMarks,
       listedAt: listed === undefined ? null : ago(listed),
       expiresAt: status === 'reported' ? hoursAhead(time.reportExpiryHours - days * 24 - 6) : null,
       createdAt: ago(days),
@@ -169,6 +172,7 @@ export async function seedDemoData(now = new Date()): Promise<void> {
     reward: number,
     marks = 'My initials are written inside',
     campus = 'main',
+    reportedDays = days,
   ) {
     const item = await Item.create({
       ref: await nextReference(),
@@ -183,9 +187,9 @@ export async function seedDemoData(now = new Date()): Promise<void> {
       date: dayAgo(days),
       details: { contents: '', marks, lastSpot: 'Near where I was sitting' },
       reward,
-      createdAt: ago(days),
+      createdAt: ago(reportedDays),
     })
-    await record('report_lost', by, item._id, null, ago(days))
+    await record('report_lost', by, item._id, null, ago(reportedDays))
     return item
   }
 
@@ -206,6 +210,7 @@ export async function seedDemoData(now = new Date()): Promise<void> {
       categories[item.category].minReward * times,
       details.marks,
       item.campus,
+      details.reportedDays,
     )
     const slot = slots.get(by.toString()) ?? 0
     if (open) slots.set(by.toString(), slot + 1)
@@ -269,8 +274,10 @@ export async function seedDemoData(now = new Date()): Promise<void> {
   await found({ title: 'Keys on a red lanyard', category: 'accessories', status: 'reported', location: 'cafeteria', by: baraka!, days: 0 })
 
   // Claims for the desk to decide.
-  const charger = await found({ title: 'Black HP laptop charger', picture: 'laptop-charger', category: 'light_electronics', status: 'at_desk', location: 'science_block', by: chebet!, days: 4, listed: 3 })
-  const chargerClaim = await claim(charger, { by: daudi!, status: 'pending', days: 2, times: 2, lostTitle: 'HP charger', marks: 'White tape around the cable' })
+  const charger = await found({ title: 'Black HP laptop charger', picture: 'laptop-charger', category: 'light_electronics', status: 'at_desk', location: 'science_block', by: chebet!, days: 4, listed: 3, privateMarks: 'White tape near the plug, with a D in blue pen' })
+  const chargerClaim = await claim(charger, { by: daudi!, status: 'pending', days: 2, times: 2, lostTitle: 'HP charger', marks: 'White tape by the plug. I wrote a D on it' })
+  // A second claimant, who reported it lost only after it was listed.
+  await claim(charger, { by: amani!, status: 'pending', days: 1, times: 1, lostTitle: 'Laptop charger', marks: 'No marks, it looks new', reportedDays: 1 })
   await tell(staff!._id, 'claim_received', charger._id, chargerClaim._id, 2)
   const card = await found({ title: 'Student ID card', picture: 'id-card', category: 'id_card', status: 'at_desk', location: 'main_library', by: amani!, days: 3, listed: 2 })
   await claim(card, { by: esther!, status: 'pending', days: 1, waiverRequest: { reason: 'id_card', note: 'It is my own student card' } })
