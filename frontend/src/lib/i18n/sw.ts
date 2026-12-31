@@ -714,6 +714,7 @@ export const sw: Dictionary = {
     users: {
       search: 'Tafuta kwa jina au barua pepe',
       searchSubmit: 'Tafuta',
+      results: (n: number) => count(n, `Mtu ${n} anaonyeshwa`, `Watu ${n} wanaonyeshwa`),
       empty: 'Hakuna anayelingana',
       emptyHint: 'Jaribu sehemu ya jina. Barua pepe zilizofichwa kwenye mfumo wa majaribio hazitafutwi.',
       you: 'Hii ni akaunti yako. Msimamizi mwingine ndiye anayeweza kuibadilisha.',

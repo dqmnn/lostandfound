@@ -8,7 +8,7 @@ interface EmptyProps {
   /** What to do first. */
   hint: string
   action?: ReactNode
-  as?: 'h1' | 'h2'
+  as?: 'h1' | 'h2' | 'p'
 }
 
 export function EmptyState({ title, hint, action, as: Heading = 'h2' }: EmptyProps) {

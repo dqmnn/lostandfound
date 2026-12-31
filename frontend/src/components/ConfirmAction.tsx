@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { errorMessage, overtaken } from '../lib/errors.ts'
+import { keepFocus } from '../lib/focus.ts'
 import { useAction } from '../lib/form.ts'
 import { useRefresh } from '../lib/queries.ts'
 import { Button } from './Button.tsx'
@@ -63,6 +64,7 @@ export function ConfirmAction(props: Props) {
             } finally {
               // Also after a refusal: it may have changed under us.
               await refresh()
+              keepFocus()
             }
           })
         }}

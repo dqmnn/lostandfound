@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { ButtonLink } from '../components/Button.tsx'
 import { buttonClass } from '../components/buttonClass.ts'
@@ -58,8 +58,11 @@ function Listed({ item, walkIn }: { item: DeskItem; walkIn: boolean }) {
   const { search } = useLocation()
   const incoming = new URLSearchParams(search)
   incoming.set('view', 'incoming')
+  const box = useRef<HTMLDivElement>(null)
+  // The form that was here has gone, with the focus that was in it.
+  useEffect(() => box.current?.focus({ preventScroll: true }), [])
   return (
-    <div role="status" className="mt-3">
+    <div ref={box} tabIndex={-1} role="status" className="mt-3 outline-none">
       <p className="font-semibold">{t.desk.intake.done}</p>
       <TagNumber>{item.ref}</TagNumber>
       <div className="grid gap-2.5">

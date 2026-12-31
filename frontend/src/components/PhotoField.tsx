@@ -1,5 +1,5 @@
 import { Camera } from 'lucide-react'
-import { useId } from 'react'
+import { useId, useRef } from 'react'
 import { t } from '../lib/i18n/index.ts'
 import type { PhotoUpload } from '../lib/photoUpload.ts'
 import { Button } from './Button.tsx'
@@ -17,6 +17,7 @@ interface Props {
 
 export function PhotoField({ photo, hint, error, current = null, required = false }: Props) {
   const id = useId()
+  const input = useRef<HTMLInputElement>(null)
   const shown = photo.url ?? current
   const problem = error ?? photo.problem
   return (
@@ -32,6 +33,7 @@ export function PhotoField({ photo, hint, error, current = null, required = fals
         <Camera aria-hidden className="shrink-0" />
         {photo.working ? t.photo.working : shown ? t.photo.another : t.photo.choose}
         <input
+          ref={input}
           type="file"
           name="photo"
           accept="image/*"
@@ -46,7 +48,14 @@ export function PhotoField({ photo, hint, error, current = null, required = fals
         />
       </label>
       {photo.url && (
-        <Button variant="text" onClick={photo.remove}>
+        <Button
+          variant="text"
+          onClick={() => {
+            // The button goes with the photo, so the focus goes to where another is chosen.
+            input.current?.focus()
+            photo.remove()
+          }}
+        >
           {t.photo.remove}
         </Button>
       )}

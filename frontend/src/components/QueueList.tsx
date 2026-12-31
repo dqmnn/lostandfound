@@ -14,6 +14,8 @@ interface Props {
   meta: Meta
   /** Rows carry their desk's name, where the list holds more than one desk. */
   showDesk: boolean
+  /** The list is what the page is about, and has headings. */
+  main: boolean
   /** The list has been read since it was opened. Until then it simply follows. */
   read: boolean
   /** When this changes the person has moved on, so the list is put in its proper order. */
@@ -21,7 +23,7 @@ interface Props {
 }
 
 /** One desk list, which is looked at again while open without moving its rows about. */
-export function QueueList({ rows, more, view, meta, showDesk, read, resetKey }: Props) {
+export function QueueList({ rows, more, view, meta, showDesk, main, read, resetKey }: Props) {
   const { pathname, search } = useLocation()
   const [state, setState] = useState(() => ({ resetKey, rows, read, held: hold(rows) }))
   let { held } = state
@@ -30,10 +32,13 @@ export function QueueList({ rows, more, view, meta, showDesk, read, resetKey }: 
     setState({ resetKey, rows, read, held })
   }
 
-  if (!held.length) return <EmptyState title={t.desk.empty[view]} hint={t.desk.emptyHint[view]} />
+  if (!held.length) {
+    return <EmptyState as={main ? 'h2' : 'p'} title={t.desk.empty[view]} hint={t.desk.emptyHint[view]} />
+  }
 
   return (
     <DataList
+      heading={main ? 'h3' : 'p'}
       label={view === 'disposal' ? t.desk.heading.disposal(meta.limits.disposalAfterDays) : t.desk.heading[view]}
       rows={held.map(({ row, gone, added }) => {
         const to = `/desk/items/${row.ref}`

@@ -25,13 +25,11 @@ function Totals({ money }: { money: Stats['money'] }) {
       <h2 className="mb-2 text-heading font-bold">{words.totals}</h2>
       <dl className="border-b border-line">
         {totals.map(([term, sum]) => (
-          <div key={term} className="border-t border-line py-2">
-            <div className="flex flex-wrap justify-between gap-x-3">
-              <dt>{term}</dt>
-              <dd className="font-bold">{formatKes(sum?.amount ?? 0)}</dd>
-            </div>
+          <div key={term} className="flex flex-wrap justify-between gap-x-3 border-t border-line py-2">
+            <dt>{term}</dt>
+            <dd className="font-bold">{formatKes(sum?.amount ?? 0)}</dd>
             {term === words.released && sum && (
-              <dd className="text-sm text-soft">
+              <dd className="w-full text-sm text-soft">
                 {words.shares(formatKes(sum.finderShare), formatKes(sum.deskShare))}
               </dd>
             )}

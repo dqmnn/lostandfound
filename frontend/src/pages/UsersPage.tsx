@@ -169,6 +169,12 @@ export function UsersPage() {
         </Button>
       </form>
       <DeskNotice notice={notice} />
+      {/* A search that has been answered is read out. */}
+      {q && (
+        <p role="status" className="sr-only">
+          {query.data ? words.results(query.data.pages.flatMap((page) => page.items).length) : ''}
+        </p>
+      )}
       <PagedList query={query}>
         {(rows) =>
           !rows.length ? (

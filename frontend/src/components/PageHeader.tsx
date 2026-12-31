@@ -10,8 +10,8 @@ interface Props {
   /** Where "Back" goes when the person arrived from outside the app. Leave out for no button. */
   back?: string
   end?: ReactNode
-  /** `h2` where the page's own heading is elsewhere, as beside an open item. */
-  as?: 'h1' | 'h2'
+  /** `p` where the page's heading comes later, as beside an open item. */
+  as?: 'h1' | 'p'
 }
 
 export function PageHeader({ title, back, end, as: Heading = 'h1' }: Props) {

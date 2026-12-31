@@ -691,6 +691,7 @@ export const en = {
     users: {
       search: 'Search by name or email',
       searchSubmit: 'Search',
+      results: (n: number) => count(n, `${n} person shown`, `${n} people shown`),
       empty: 'Nobody matches',
       emptyHint: 'Try part of a name. Emails that are hidden in the demo are not searched.',
       you: 'This is your account. Another admin has to change it.',

@@ -2,6 +2,7 @@ import { ConciergeBell, Plus, Search, Tag, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router-dom'
 import { t } from '../lib/i18n/index.ts'
+import { focusContent } from '../lib/focus.ts'
 import { useUnread, useUser } from '../lib/queries.ts'
 import { clearEnded, useEnded } from '../lib/session.ts'
 import { AccountButton } from './AccountButton.tsx'
@@ -81,7 +82,7 @@ function useFocusOnNavigation() {
   useEffect(() => {
     if (previous.current === pathname) return
     previous.current = pathname
-    document.getElementById('content')?.focus({ preventScroll: true })
+    focusContent()
   }, [pathname])
 }
 

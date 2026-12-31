@@ -92,6 +92,12 @@
   html:has([data-action-bar]) {
     scroll-padding-bottom: 7rem;
   }
+  /* Nor behind the bottom navigation, on a phone. */
+  @media (width < 56.25rem) {
+    html:has([data-bottom-nav]):not(:has([data-action-bar])) {
+      scroll-padding-bottom: 5rem;
+    }
+  }
   /* The page behind an open sheet or dialog stays where it is. */
   html:has(dialog[open]) {
     overflow: hidden;

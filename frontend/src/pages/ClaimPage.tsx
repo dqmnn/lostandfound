@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ButtonLink } from '../components/Button.tsx'
 import { buttonClass } from '../components/buttonClass.ts'
@@ -39,17 +40,24 @@ function ClaimView({ claim, meta, reload }: ViewProps) {
   )
   // The slip with the code says where to go by itself.
   const slip = claim.status === 'paid' && claim.payment?.status !== 'disputed'
+  // Read out when an action or an answer from the desk changes where the claim stands.
+  const sentence = claimSentence(claim, meta)
+  const [first] = useState(sentence)
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
       <div className="px-4 pb-4">
-        {!slip && <p className="text-button font-semibold">{claimSentence(claim, meta)}</p>}
+        <p role="status" className="sr-only">
+          {sentence === first ? '' : sentence}
+        </p>
+        {!slip && <p className="text-button font-semibold">{sentence}</p>}
         {waiting && <p className="mt-2 text-soft">{t.claim.waiverAsked}</p>}
         {claim.waiver && <p className="mt-2 text-soft">{t.claim.waived}</p>}
         {claim.status === 'refunded' && claim.dispute?.note && <p className="mt-2">{t.pickup.adminSaid(claim.dispute.note)}</p>}
         {claim.status === 'paid' && <PickupSection claim={claim} meta={meta} desk={deskName(claim, meta)} />}
         <div className="mt-4">
           <DataList
+            heading="h2"
             rows={[
               {
                 key: claim.item.ref,

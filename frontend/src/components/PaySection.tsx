@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { api } from '../lib/api.ts'
 import { unclear } from '../lib/errors.ts'
+import { keepFocus } from '../lib/focus.ts'
 import { useAction } from '../lib/form.ts'
 import { formatKes, formatNumber } from '../lib/format.ts'
 import { t } from '../lib/i18n/index.ts'
@@ -47,6 +48,7 @@ export function PaySection({ claim, meta, reload, children }: Props) {
         throw error
       }
       await refresh()
+      keepFocus()
     })
 
   return (

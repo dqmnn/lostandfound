@@ -68,7 +68,7 @@ function DeskForm({ meta, desk }: { meta: Meta; desk?: Desk }) {
       <Field label={words.place} hint={words.placeHint} error={errors.place}>
         {(control) => <input {...control} name="place" required maxLength={text.spotMax} defaultValue={desk?.place} />}
       </Field>
-      <fieldset aria-describedby={errors.days ? 'days-error' : undefined}>
+      <fieldset>
         <legend className="font-semibold">{words.days}</legend>
         <div className="flex flex-wrap gap-x-5">
           {week.map((day) => (
@@ -78,6 +78,8 @@ function DeskForm({ meta, desk }: { meta: Meta; desk?: Desk }) {
               value={day}
               defaultChecked={hours.days.includes(day)}
               label={formatWeekday(day)}
+              aria-invalid={errors.days ? true : undefined}
+              aria-describedby={errors.days ? 'days-error' : undefined}
             />
           ))}
         </div>

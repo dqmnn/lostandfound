@@ -25,6 +25,8 @@ function Queue({ meta, user, main }: { meta: Meta; user: User; main: boolean }) 
   const desk = meta.desks.find((each) => each.id === (admin ? params.get('desk') : user.desk))
   const query = usePaged<QueueRow>('/desk/queue', { view, ...(admin && desk && { desk: desk.id }) }, lookAgainMs)
   const name = desk?.name ?? (admin ? t.desk.allDesks : t.desk.yourDesk)
+  // Beside an open item the list comes before the page's heading, so it has none of its own.
+  const Subheading = main ? 'h2' : 'p'
 
   const addressWith = (changes: Record<string, string>) => {
     const next = new URLSearchParams(params)
@@ -38,7 +40,7 @@ function Queue({ meta, user, main }: { meta: Meta; user: User; main: boolean }) 
   return (
     <>
       <PageHeader
-        as={main ? 'h1' : 'h2'}
+        as={main ? 'h1' : 'p'}
         title={name}
         end={
           <>
@@ -95,9 +97,9 @@ function Queue({ meta, user, main }: { meta: Meta; user: User; main: boolean }) 
               </Link>
             ))}
           </nav>
-          <h2 className="mt-4 mb-2 text-heading font-bold">
+          <Subheading className="mt-4 mb-2 text-heading font-bold">
             {view === 'disposal' ? t.desk.heading.disposal(meta.limits.disposalAfterDays) : t.desk.heading[view]}
-          </h2>
+          </Subheading>
           <PagedList query={query}>
             {(rows) => (
               <QueueList
@@ -106,6 +108,7 @@ function Queue({ meta, user, main }: { meta: Meta; user: User; main: boolean }) 
                 view={view}
                 meta={meta}
                 showDesk={admin && !desk}
+                main={main}
                 read={query.isFetchedAfterMount}
                 resetKey={`${view} ${desk?.id ?? ''} ${pathname}`}
               />
@@ -145,11 +148,17 @@ export function DeskPage() {
 
   return (
     <div className="flex flex-1 flex-col wide:grid wide:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] wide:gap-x-6">
-      <div className={outlet ? 'hidden wide:block' : 'mx-auto w-full max-w-2xl wide:max-w-none'}>
+      <section
+        aria-label={t.desk.viewsNav}
+        className={outlet ? 'hidden wide:block' : 'mx-auto w-full max-w-2xl wide:max-w-none'}
+      >
         <Queue meta={meta.data} user={user} main={!outlet} />
-      </div>
+      </section>
       {outlet ? (
-        <div className="flex flex-col max-wide:flex-1">{outlet}</div>
+        // Opening something from the list moves the focus here, past the list beside it.
+        <div data-content tabIndex={-1} className="flex flex-col outline-none max-wide:flex-1">
+          {outlet}
+        </div>
       ) : (
         <p className="hidden p-8 text-center text-soft wide:block">{t.desk.pick}</p>
       )}

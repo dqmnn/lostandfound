@@ -50,7 +50,10 @@ async function checkIn(desk: Page, ref: string, marks: string) {
   await desk.getByLabel(t.desk.intake.marks).fill(marks)
   await addPhoto(desk)
   await desk.getByRole('button', { name: t.desk.intake.send }).click()
-  await expect(desk.getByRole('status').filter({ hasText: t.desk.intake.done })).toContainText(ref)
+  const done = desk.getByRole('status').filter({ hasText: t.desk.intake.done })
+  await expect(done).toContainText(ref)
+  // The form that had the focus has gone.
+  await expect(done).toBeFocused()
 }
 
 async function review(desk: Page, ref: string) {
@@ -157,6 +160,9 @@ test('a finder, an owner and the desk, from a found report to the reward', async
   await expect(owner.getByText(t.item.demoMoney)).toBeVisible()
   await owner.getByRole('button', { name: t.pickup.pay.action('KES 200') }).click()
   const code = await readCode(owner)
+  // The button has gone, and the new state is read out.
+  await expect(owner.getByRole('main')).toBeFocused()
+  await expect(owner.getByRole('status').filter({ hasText: t.claim.state.paid('Library Desk') })).toHaveCount(1)
   await expect(await finderRow(finder, ref)).toContainText(t.mine.earningHeld('KES 160'))
 
   await handOver(desk, ref, code, t.desk.pickup.held('KES 200'))

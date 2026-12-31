@@ -62,30 +62,28 @@ function ItemTag({ item }: { item: Item }) {
 function Results({ filters, narrowed, onClear }: { filters: Filters; narrowed: boolean; onClear: () => void }) {
   const feed = useFeed(feedQuery(filters), true)
   const items = feed.data?.pages.flatMap((page) => page.items) ?? []
+  const empty = items.length === 0 && !feed.isPlaceholderData
+  const found = filters.type === 'found'
 
+  let body
   if (!feed.data) {
-    if (feed.isError) {
-      return <ErrorState error={feed.error} busy={feed.isFetching} onRetry={() => void feed.refetch()} />
-    }
-    return <Loading>{placeholders}</Loading>
-  }
-
-  if (items.length === 0 && !feed.isPlaceholderData) {
-    const found = filters.type === 'found'
-    if (narrowed) {
-      return (
-        <EmptyState
-          title={t.browse.noMatch}
-          hint={t.browse.noMatchHint}
-          action={
-            <Button variant="line" onClick={onClear}>
-              {t.browse.clear}
-            </Button>
-          }
-        />
-      )
-    }
-    return (
+    body = feed.isError ? (
+      <ErrorState error={feed.error} busy={feed.isFetching} onRetry={() => void feed.refetch()} />
+    ) : (
+      <Loading>{placeholders}</Loading>
+    )
+  } else if (empty) {
+    body = narrowed ? (
+      <EmptyState
+        title={t.browse.noMatch}
+        hint={t.browse.noMatchHint}
+        action={
+          <Button variant="line" onClick={onClear}>
+            {t.browse.clear}
+          </Button>
+        }
+      />
+    ) : (
       <EmptyState
         title={found ? t.browse.noneFound : t.browse.noneLost}
         hint={found ? t.browse.noneFoundHint : t.browse.noneLostHint}
@@ -96,27 +94,34 @@ function Results({ filters, narrowed, onClear }: { filters: Filters; narrowed: b
         }
       />
     )
+  } else {
+    body = (
+      <div aria-busy={feed.isPlaceholderData} className={feed.isPlaceholderData ? 'opacity-60' : undefined}>
+        <ul className={grid}>
+          {items.map((item) => (
+            <ItemTag key={item.ref} item={item} />
+          ))}
+        </ul>
+        {feed.isError && <ErrorState error={feed.error} onRetry={() => void feed.fetchNextPage()} />}
+        {feed.hasNextPage && !feed.isError && (
+          <div className="px-4 pb-6 text-center">
+            <Button variant="line" inline busy={feed.isFetchingNextPage} onClick={() => void feed.fetchNextPage()}>
+              {t.browse.more}
+            </Button>
+          </div>
+        )}
+      </div>
+    )
   }
 
   return (
-    <div aria-busy={feed.isPlaceholderData} className={feed.isPlaceholderData ? 'opacity-60' : undefined}>
+    <>
+      {/* Always here, so that a change in it is read out, down to nothing matching. */}
       <p role="status" className="sr-only">
-        {t.browse.results(items.length)}
+        {feed.data && t.browse.results(items.length)}
       </p>
-      <ul className={grid}>
-        {items.map((item) => (
-          <ItemTag key={item.ref} item={item} />
-        ))}
-      </ul>
-      {feed.isError && <ErrorState error={feed.error} onRetry={() => void feed.fetchNextPage()} />}
-      {feed.hasNextPage && !feed.isError && (
-        <div className="px-4 pb-6 text-center">
-          <Button variant="line" inline busy={feed.isFetchingNextPage} onClick={() => void feed.fetchNextPage()}>
-            {t.browse.more}
-          </Button>
-        </div>
-      )}
-    </div>
+      {body}
+    </>
   )
 }
 
