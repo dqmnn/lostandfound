@@ -27,7 +27,8 @@ function stop(exitCode = 0) {
 
 api.on('message', (message) => {
   if (message !== 'ready' || stopping) return
-  web = spawn(process.execPath, ['node_modules/vite/bin/vite.js'], {
+  // Without the flag Vite refuses a second server, so the browser test could not run beside a demo.
+  web = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--bypass-lock'], {
     cwd: folder('frontend'),
     stdio: ['ignore', 'inherit', 'inherit'],
   })
