@@ -144,9 +144,10 @@
     clip-path: inset(0 -100vmax);
     color: var(--color-ink);
   }
-  /* Drawn inside, as the edges of the band would cut it off. */
+  /* On the edge, as the band cuts off what is outside it, and clear of the words. */
   .band :focus-visible:not(dialog *) {
-    outline-offset: -3px;
+    outline-width: 2px;
+    outline-offset: -1px;
   }
   /* What is white wherever it is, even in the band. */
   .paper,
