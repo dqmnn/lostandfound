@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router-dom'
 import { Layout } from './components/Layout.tsx'
+import { RegisterPage, SignInPage } from './pages/AuthPages.tsx'
 import { BrowsePage } from './pages/BrowsePage.tsx'
 import { CrashPage } from './pages/CrashPage.tsx'
 import { ItemPage } from './pages/ItemPage.tsx'
@@ -14,6 +15,8 @@ export const routes: RouteObject[] = [
         children: [
           { path: '/', element: <BrowsePage /> },
           { path: '/items/:ref', element: <ItemPage /> },
+          { path: '/signin', element: <SignInPage /> },
+          { path: '/register', element: <RegisterPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

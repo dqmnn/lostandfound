@@ -128,7 +128,26 @@ export interface Meta {
   locations: LocationKey[]
   campuses: { key: string; name: string; locations: LocationKey[] }[]
   desks: Desk[]
-  limits: { text: { searchMax: number } }
+  limits: {
+    maxReward: number
+    passwordMin: number
+    photoMaxBytes: number
+    photoMaxDimension: number
+    reportExpiryHours: number
+    approvalExpiryHours: number
+    pickupCodeDigits: number
+    text: {
+      nameMax: number
+      emailMax: number
+      phoneMax: number
+      titleMax: number
+      descriptionMax: number
+      detailMax: number
+      spotMax: number
+      reasonMax: number
+      searchMax: number
+    }
+  }
 }
 
 export interface Feed {

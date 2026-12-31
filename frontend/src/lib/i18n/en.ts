@@ -1,4 +1,4 @@
-import type { Category, ErrorCode, ItemStatus, LocationKey } from '../types.ts'
+import type { Category, ErrorCode, ItemStatus, LocationKey, Role } from '../types.ts'
 
 const plurals = new Intl.PluralRules('en')
 /** Picks the whole sentence for a number, so that no sentence is built from pieces. */
@@ -88,6 +88,58 @@ export const en = {
     dayRange: (first: string, last: string) => `${first} to ${last}`,
   },
   money: { kes: (amount: string) => `KES ${amount}` },
+
+  account: {
+    title: 'Your account',
+    named: (name: string) => `Your account, ${name}`,
+    signIn: 'Sign in',
+    signOut: 'Sign out',
+    create: 'Create an account',
+    haveOne: 'I already have an account',
+    name: 'Name',
+    email: 'Email',
+    password: 'Password',
+    passwordHint: (min: number) => `At least ${min} characters.`,
+    phone: 'Phone (optional)',
+    phoneHint: 'Digits and spaces, such as +254 700 000 000.',
+    demoTitle: 'Try the demo',
+    demoHint: 'Shared accounts that every visitor uses. They start again each day.',
+    demoRegister: 'This is a public demo. Use a made-up name, email and phone number, and a password you use nowhere else.',
+    tryAs: {
+      user: 'Try as a student',
+      staff: 'Try as desk staff',
+      admin: 'Try as an admin',
+    } satisfies Record<Role, string>,
+    roles: { user: 'Student or visitor', staff: 'Desk staff', admin: 'Admin' } satisfies Record<Role, string>,
+    blocked: 'Account blocked',
+    goOn: 'Continue without signing in',
+  },
+
+  /** What is wrong with a box, and what to do. */
+  fields: {
+    required: 'Fill this in.',
+    invalid: 'This is not right. Change it and send again.',
+    email: 'Enter an email address, such as name@example.com.',
+    tooShort: (min: number) => `Use at least ${min} characters.`,
+    tooLow: (min: string) => `Enter ${min} or more.`,
+    tooHigh: (max: string) => `Enter ${max} or less.`,
+    tooEarly: 'Pick a later date.',
+    inFuture: 'Pick today or an earlier date.',
+    wholeNumber: 'Enter a whole number.',
+    /** By the API's own word for the problem. */
+    server: {
+      too_small: 'This is too short or too low. Change it and send again.',
+      too_big: 'This is too long or too high. Shorten or lower it.',
+      invalid_format: 'This is not in the right form. Check it.',
+      invalid_value: 'Choose one of the options.',
+      invalid_type: 'Fill this in.',
+      custom: 'This cannot be used. Change it and send again.',
+      in_future: 'Pick today or an earlier date.',
+      unknown: 'That choice no longer exists. Pick another.',
+      not_on_campus: 'That place is not on this campus. Pick another.',
+      unavailable: 'That photo cannot be used any more. Choose it again.',
+    },
+  },
 
   browse: {
     title: 'Lost property',
@@ -212,7 +264,7 @@ export const en = {
     ALREADY_CLAIMED: 'You already have a claim for this item. See it under My items.',
     CLAIM_REJECTED: 'Staff rejected your claim for this item. Ask at the desk if that is a mistake.',
     CLAIM_LIMIT:
-      'You have 3 open claims, the most allowed. Withdraw one under My items. The demo accounts are shared, so another visitor may have made them.',
+      'You already have the most open claims allowed. Withdraw one under My items. The demo accounts are shared, so another visitor may have made them: you can also register your own.',
     REPORT_EXPIRED: 'This report expired before the item was handed in. Ask the finder to report it again.',
     APPROVAL_EXPIRED: 'The time to pay ran out. Claim the item again if it is still listed.',
     PAYMENT_FAILED: 'The payment did not go through. No money moved. Try again.',

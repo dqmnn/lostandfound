@@ -16,7 +16,7 @@ export function PageHeader({ title, back, end }: Props) {
   const navigate = useNavigate()
   const { key } = useLocation()
   return (
-    <div className="flex min-h-14 items-center gap-2 px-4">
+    <div className="flex min-h-14 flex-wrap items-center gap-x-2 px-4">
       {back !== undefined && (
         // The first page of a visit has no page of the app behind it.
         <IconButton label={t.back} onClick={() => void (key === 'default' ? navigate(back) : navigate(-1))}>
@@ -24,7 +24,7 @@ export function PageHeader({ title, back, end }: Props) {
         </IconButton>
       )}
       {title && <h1 className="text-ref font-bold condensed-title">{title}</h1>}
-      {end && <div className="ml-auto flex items-center">{end}</div>}
+      {end && <div className="ml-auto flex items-center gap-3">{end}</div>}
     </div>
   )
 }

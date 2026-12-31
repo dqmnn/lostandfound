@@ -1,8 +1,12 @@
 import { ConciergeBell, Plus, Search, Tag, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
+import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router-dom'
 import { t } from '../lib/i18n/index.ts'
 import { useUser } from '../lib/queries.ts'
+import { clearEnded, useEnded } from '../lib/session.ts'
+import { AccountButton } from './AccountButton.tsx'
+import { Button } from './Button.tsx'
+import { EmptyState } from './States.tsx'
 
 interface Destination {
   to: string
@@ -67,9 +71,32 @@ function useFocusOnNavigation() {
   }, [pathname])
 }
 
+/** In place of the page when the API has blocked the account. */
+function Blocked() {
+  const navigate = useNavigate()
+  return (
+    <EmptyState
+      as="h1"
+      title={t.account.blocked}
+      hint={t.errors.BANNED}
+      action={
+        <Button
+          onClick={() => {
+            void navigate('/', { replace: true })
+            clearEnded()
+          }}
+        >
+          {t.account.goOn}
+        </Button>
+      }
+    />
+  )
+}
+
 /** The frame around every page: navigation below on a phone, above from 900px. */
 export function Layout() {
   const user = useUser()
+  const blocked = useEnded() === 'banned'
   const items = destinations(user?.role === 'staff' || user?.role === 'admin')
   useFocusOnNavigation()
 
@@ -86,11 +113,14 @@ export function Layout() {
           <Link to="/" className="flex min-h-14 items-center text-ref font-bold condensed-title">
             {t.appName}
           </Link>
-          <Nav items={items} bottom={false} />
+          <div className="flex flex-wrap items-center gap-x-8">
+            <Nav items={items} bottom={false} />
+            <AccountButton />
+          </div>
         </div>
       </header>
       <main id="content" tabIndex={-1} className="mx-auto flex w-full max-w-[75rem] flex-1 flex-col outline-none">
-        <Outlet />
+        {blocked ? <Blocked /> : <Outlet />}
       </main>
       <Nav items={items} bottom />
       <ScrollRestoration />

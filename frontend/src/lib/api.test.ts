@@ -55,11 +55,16 @@ describe('api', () => {
 describe('the session', () => {
   it('sends the token, and signs out when the API no longer accepts it', async () => {
     signIn('abc')
-    fetchMock.mockResolvedValue(Response.json({ error: { code: 'UNAUTHENTICATED' } }, { status: 401 }))
+    // A new answer each time, as a real server gives.
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(Response.json({ error: { code: 'UNAUTHENTICATED' } }, { status: 401 })),
+    )
 
     await expect(api('/auth/me')).rejects.toMatchObject({ code: 'UNAUTHENTICATED' })
 
     expect(new Headers(fetchMock.mock.calls[0]![1]?.headers).get('Authorization')).toBe('Bearer abc')
     expect(getToken()).toBeNull()
+    // Asked once more as a visitor, so that what is public still shows.
+    expect(new Headers(fetchMock.mock.calls[1]![1]?.headers).has('Authorization')).toBe(false)
   })
 })

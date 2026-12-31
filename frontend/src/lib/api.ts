@@ -1,4 +1,4 @@
-import { getToken, signOut } from './session.ts'
+import { endSession, getToken } from './session.ts'
 
 export const baseUrl: string = import.meta.env.VITE_API_URL ?? '/api'
 
@@ -18,6 +18,7 @@ export class ApiError extends Error {
 
 type Options = {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  /** Sent as JSON, except a `Blob`, which is sent as it is. */
   body?: unknown
   token?: string
   signal?: AbortSignal
@@ -29,7 +30,8 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
   const { method = 'GET', body, signal } = options
   const token = options.token ?? getToken() ?? undefined
   const headers = new Headers()
-  if (body !== undefined) headers.set('Content-Type', 'application/json')
+  const file = body instanceof Blob
+  if (body !== undefined) headers.set('Content-Type', file ? body.type : 'application/json')
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
   let response: Response
@@ -37,7 +39,7 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
     response = await fetch(`${baseUrl}${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : file ? body : JSON.stringify(body),
       signal,
     })
   } catch (error) {
@@ -53,6 +55,10 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
 
   const { code = 'INTERNAL', fields } = (data as ErrorBody | undefined)?.error ?? {}
   // The token is no longer good. A newer one, from signing in meanwhile, is left alone.
-  if (code === 'UNAUTHENTICATED' && token === getToken()) signOut()
+  if ((code === 'UNAUTHENTICATED' || code === 'BANNED') && token !== undefined && token === getToken()) {
+    endSession(code === 'BANNED' ? 'banned' : 'expired')
+    // What anyone may read is asked for again as a visitor, so a public page still shows.
+    if (method === 'GET') return api<T>(path, { signal })
+  }
   throw new ApiError(response.status, code, fields)
 }

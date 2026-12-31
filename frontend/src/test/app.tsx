@@ -1,8 +1,9 @@
 // The whole app on a made-up API, for tests of its pages.
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { vi } from 'vitest'
+import { createQueryClient } from '../lib/queryClient.ts'
 import { routes } from '../routes.tsx'
 import type { Item, Meta } from '../lib/types.ts'
 
@@ -29,7 +30,26 @@ export const meta: Meta = {
       hours: { days: [1, 2, 3, 4, 5], open: '08:00', close: '17:00' },
     },
   ],
-  limits: { text: { searchMax: 80 } },
+  limits: {
+    maxReward: 100_000,
+    passwordMin: 8,
+    photoMaxBytes: 2 * 1024 * 1024,
+    photoMaxDimension: 1600,
+    reportExpiryHours: 48,
+    approvalExpiryHours: 48,
+    pickupCodeDigits: 6,
+    text: {
+      nameMax: 80,
+      emailMax: 254,
+      phoneMax: 20,
+      titleMax: 80,
+      descriptionMax: 500,
+      detailMax: 500,
+      spotMax: 120,
+      reasonMax: 300,
+      searchMax: 80,
+    },
+  },
 }
 
 export const item = (changes: Partial<Item> = {}): Item => ({
@@ -67,7 +87,7 @@ export function fakeApi(answer: Answer) {
 }
 
 export function renderApp(path: string) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const client = createQueryClient({ queries: { retry: false } })
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(
     <QueryClientProvider client={client}>

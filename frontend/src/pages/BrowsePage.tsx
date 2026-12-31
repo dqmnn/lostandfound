@@ -1,6 +1,7 @@
 import { SlidersHorizontal } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { AccountButton } from '../components/AccountButton.tsx'
 import { Button, ButtonLink } from '../components/Button.tsx'
 import { FilterSheet } from '../components/FilterSheet.tsx'
 import { IconButton } from '../components/IconButton.tsx'
@@ -184,10 +185,16 @@ function Browse({ meta }: { meta: Meta }) {
       <PageHeader
         title={t.browse.title}
         end={
-          <Button variant="text" onClick={() => setSheet('campus')}>
-            <span className="sr-only">{t.browse.campus}: </span>
-            {campus?.name ?? t.browse.allCampuses}
-          </Button>
+          <>
+            <Button variant="text" onClick={() => setSheet('campus')}>
+              <span className="sr-only">{t.browse.campus}: </span>
+              {campus?.name ?? t.browse.allCampuses}
+            </Button>
+            {/* The top bar has it on a wide screen. */}
+            <span className="contents wide:hidden">
+              <AccountButton />
+            </span>
+          </>
         }
       />
       <div className="px-4">
