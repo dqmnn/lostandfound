@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { errorMessage, overtaken } from '../lib/errors.ts'
-import { keepFocus } from '../lib/focus.ts'
+import { useKeepFocus } from '../lib/focus.ts'
 import { useAction } from '../lib/form.ts'
 import { useRefresh } from '../lib/queries.ts'
 import { Button } from './Button.tsx'
@@ -33,6 +33,7 @@ export function ConfirmAction(props: Props) {
   const [asking, setAsking] = useState(false)
   const { busy, failure, run, reset } = useAction()
   const refresh = useRefresh()
+  const keepFocus = useKeepFocus()
 
   return (
     <>
@@ -53,6 +54,7 @@ export function ConfirmAction(props: Props) {
         }}
         onConfirm={() => {
           if (ready && !ready()) return
+          keepFocus()
           void run(async () => {
             try {
               await perform()
@@ -64,7 +66,6 @@ export function ConfirmAction(props: Props) {
             } finally {
               // Also after a refusal: it may have changed under us.
               await refresh()
-              keepFocus()
             }
           })
         }}
