@@ -42,7 +42,7 @@ The app is in English and Swahili, and is designed for a phone first.
 You need:
 
 - **Node.js 24 or later**, which includes npm. The backend runs its TypeScript directly on Node.
-- **An internet connection for setup.** It downloads the npm packages and a MongoDB 7.0 server program for the temporary database. The program is kept under `.cache/mongodb-binaries` in your user folder, so later copies of the project reuse it.
+- **An internet connection for setup.** It downloads the npm packages and, for the temporary database, a MongoDB 7.0 server program, which can take a few minutes. The program is kept in `backend/node_modules/.cache`; one already in `.cache/mongodb-binaries` in your user folder is used instead.
 - **Free ports** 5000 (API) and 5173 (web).
 - **Microsoft Edge**, only for `npm run check`: the browser tests drive the installed Edge and download no browser.
 
