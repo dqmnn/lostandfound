@@ -10,11 +10,11 @@ The demo's own made-up data, at phone size.
 
 | Browse | An item |
 |---|---|
-| <img src="docs/screenshots/browse.webp" width="270" alt="The list of found items, each drawn as a paper tag with a picture, reference, title, place and date. An ID card shows 'Photo kept private'."> | <img src="docs/screenshots/item.webp" width="270" alt="One found item, a laptop charger, as a large tag stamped 'At the desk', with the desk's name and opening hours and a button 'This is mine'."> |
+| <img src="docs/screenshots/browse.webp" width="270" alt="Browse, with the campus, search and the Found and Lost tabs on a dark band above a grid of photos, each with the item's name, place and date. An ID card shows 'Photo kept private'."> | <img src="docs/screenshots/item.webp" width="270" alt="One found item: a large photo of a laptop charger, its name, 'Ready to claim at the Library Desk', the details with the desk's opening hours, and a button 'This is mine'."> |
 
 | Staff compare claims | The owner collects |
 |---|---|
-| <img src="docs/screenshots/compare.webp" width="270" alt="Two claims for one charger side by side under the desk's own record of its marks. One claimant reported the loss after the item was listed, which is shown in red. Approve and Reject buttons are at the bottom."> | <img src="docs/screenshots/pickup.webp" width="270" alt="The pickup screen: a six-digit code in large figures and a QR code, with a note that the money is held and that this is a demo payment."> |
+| <img src="docs/screenshots/compare.webp" width="270" alt="Two claims for one charger, side by side beneath what the desk recorded about its marks. One claimant reported the loss after the item was listed, which is shown in red. Approve and Reject buttons are at the bottom."> | <img src="docs/screenshots/pickup.webp" width="270" alt="The pickup screen: the item, a six-digit code in large figures and a QR code on a white card, with a note that the money is held and that this is a demo payment."> |
 
 ## From lost to collected
 

@@ -55,7 +55,7 @@ Schibsted Grotesk variable, self-hosted (`@fontsource-variable/schibsted-grotesk
 - **ItemCard:** the photo, with the words beneath it on the page and no box around them: name, then place and day in one line ("Sports Complex, 29 Dec"), then for a lost item its reward in bold. One place only: which desk holds it is on the item's page.
 - **ItemPhoto:** always 4:3, filled and cropped. Without a photo it shows the category's icon on its shade; an ID card shows a shield and "Photo kept private".
 - **Status** is a sentence under the item's name ("Ready to claim at the Library Desk"), never words in a coloured box.
-- **DataList:** the rows of every queue, ledger and history, in one white card with hairlines between: `RowPhoto`, the item's name, its reference quietly beneath where staff need it, what is going on, and one action.
+- **DataList:** the rows of every queue, ledger and history, in one white card with hairlines between: `RowPhoto`, the item's name, its reference quietly beneath where staff need it, what is going on, and one action (`RowLink`): a word where it does something, a chevron where it only opens the row.
 - **Forms:** the photo first, then the boxes in cards by subject, such as "The item", "Where and when" and "Private details". Labels stay above the boxes.
 - **Card**, **Facts** (term and value rows in a card), **Bottom action bar**, **Sheet**, **Dialog** (only to confirm something that cannot be undone), **Field**, **Button** (solid, line, danger, text), **Timeline**, **EmptyState**.
 - **The paper tag** that the desk prints is black on white and has its own plain layout.
