@@ -6,6 +6,11 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 - **Last done:** stages 10 to 12, the graphite look on every screen, with real photos in the demo. **The owner has not read the Swahili yet**, including the short lines added for the new look (`mine`, `report`, `slip`, `admin.desks`, `statusAt`).
 - **Next:** the owner's list at the end of this file.
+- **Where it runs** (all free plans, in Frankfurt where there is a choice):
+  - **Web app:** Vercel, from `frontend/`. A push to `main` replaces the live site, https://lostandfound-livid.vercel.app; other branches make previews. `VITE_API_URL` is read when it builds.
+  - **API:** Render, service `lostandfound-api`, https://lostandfound-api-0zwb.onrender.com, from `backend/`. Render is not connected to GitHub, so a change to the API needs Manual Deploy there. It sleeps when unused and then takes about a minute to answer.
+  - **Database:** MongoDB Atlas, project `lostandfound`, open only to Render's addresses. Demo mode is on, so its data is made again each day.
+  - The coursework version's API (Render, service `lostandfound`) and database are separate. Its automatic deploys are off, so that the rebuild cannot reach them.
 - **Focus and announcements:** `lib/focus.ts`; a control that its own action removes uses `useKeepFocus`. `e2e/a11y.spec.ts` runs axe over one page of each kind (two rules left out, said there why).
 - **Languages:** `lib/i18n/en.ts` and `sw.ts`; add every new line to both (the build fails otherwise, and `sw.test.ts` catches lines left in English). The choice is in `localStorage` (`language`) and changing it reloads the page. `LanguageSwitch` is in the account sheet (visitors can open it too) and on the sign-in pages. The browser words dates and "2 hours ago". Browser tests run in `en-GB`.
 - **QR codes:** `QrCode` draws one (`uqr`). The pickup code follows `#`, and `lib/scan.ts` takes it out of the address before the router starts; it is kept in memory only and dropped when the session changes, so signed-out staff scan again. `e2e/qr.spec.ts` decodes both codes and looks for the code in every address.

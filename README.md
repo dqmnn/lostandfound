@@ -2,7 +2,9 @@
 
 Things found on a campus have no single trusted place to go. Owners cannot search for them, finders have little reason to hand them in, and nobody checks who collects them. This web app puts a campus desk in the middle: the desk records each item, staff check each claim, and the item is collected with a code.
 
-It is a portfolio demo, rebuilt from a university coursework project. **All payments are pretend. No money moves.** It is not deployed; run it on your own computer.
+It is a portfolio demo, rebuilt from a university coursework project. **All payments are pretend. No money moves.**
+
+**Try it:** https://lostandfound-livid.vercel.app. Sign in with one tap as a student, desk staff or an admin. It runs on free hosting, so the first visit after a quiet spell can take a minute, and the demo data starts again each day.
 
 ## Screenshots
 
