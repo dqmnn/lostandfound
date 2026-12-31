@@ -56,14 +56,22 @@ export function usePhotoUpload(limits: Meta['limits']) {
       setProblem(null)
       setWorking(true)
       const next = shrinkPhoto(file, limits)
-      ready.current = next.catch(() => null)
+      const mine = next.catch(() => null)
+      ready.current = mine
+      // Another photo, or none, may be chosen before this one is ready. Then it is not shown.
+      const wanted = () => ready.current === mine
       next
-        .then((blob) => setPicked({ blob, url: URL.createObjectURL(blob) }))
+        .then((blob) => {
+          if (wanted()) setPicked({ blob, url: URL.createObjectURL(blob) })
+        })
         .catch((error: unknown) => {
+          if (!wanted()) return
           setPicked(null)
           setProblem(errorMessage(error))
         })
-        .finally(() => setWorking(false))
+        .finally(() => {
+          if (wanted()) setWorking(false)
+        })
     },
     [limits],
   )
@@ -72,6 +80,7 @@ export function usePhotoUpload(limits: Meta['limits']) {
     ready.current = Promise.resolve(null)
     setPicked(null)
     setProblem(null)
+    setWorking(false)
   }, [])
 
   /** The id to send with the report, or undefined without a photo. */
