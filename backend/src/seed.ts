@@ -21,7 +21,7 @@ import {
   type ItemStatus,
   type TransactionStatus,
 } from './models/statuses.ts'
-import { drawing } from './seedPhotos.ts'
+import { seedPhoto, type SeedPicture } from './seedPhotos.ts'
 import { hashPassword } from './services/accounts.ts'
 import { hasData } from './services/demo.ts'
 import { newPickupCode } from './services/lifecycle.ts'
@@ -61,6 +61,8 @@ interface Found {
   /** How long ago the desk listed it; absent while it has not been handed in. */
   listed?: number
   desk?: number
+  /** Taken by the desk when it lists the item. */
+  picture?: SeedPicture
 }
 
 interface Claimed {
@@ -115,10 +117,9 @@ export async function seedDemoData(now = new Date()): Promise<void> {
   const [amani, baraka, chebet, daudi, esther] = people.map((each) => each._id)
   const me = student!._id
 
-  let photoCount = 0
-  async function picture(category: Category, owner: Id, item: Id) {
-    const data = drawing(category, photoCount++)
-    const photo = await Photo.create({ owner, item, type: 'image/png', data, size: data.length })
+  async function photograph(name: SeedPicture, owner: Id, item: Id) {
+    const data = seedPhoto(name)
+    const photo = await Photo.create({ owner, item, type: 'image/webp', data, size: data.length })
     await Item.updateOne({ _id: item }, { photo: photo._id })
   }
 
@@ -129,7 +130,7 @@ export async function seedDemoData(now = new Date()): Promise<void> {
     Notification.create({ user, type, item, claim, createdAt: ago(days) })
 
   async function found(details: Found) {
-    const { title, category, status, location, by, days, listed, desk = 0 } = details
+    const { title, category, status, location, by, days, listed, desk = 0, picture } = details
     const held = deskIds[desk]!
     const item = await Item.create({
       ref: await nextReference(),
@@ -152,7 +153,7 @@ export async function seedDemoData(now = new Date()): Promise<void> {
     })
     await record('report_found', by ?? staff!._id, item._id, null, ago(days))
     if (listed !== undefined) {
-      await picture(category, staff!._id, item._id)
+      if (picture) await photograph(picture, staff!._id, item._id)
       await record(by ? 'item_checked_in' : 'walk_in_logged', staff!._id, item._id, null, ago(listed))
     }
     return item
@@ -268,60 +269,60 @@ export async function seedDemoData(now = new Date()): Promise<void> {
   await found({ title: 'Keys on a red lanyard', category: 'accessories', status: 'reported', location: 'cafeteria', by: baraka!, days: 0 })
 
   // Claims for the desk to decide.
-  const charger = await found({ title: 'Black HP laptop charger', category: 'light_electronics', status: 'at_desk', location: 'science_block', by: chebet!, days: 4, listed: 3 })
+  const charger = await found({ title: 'Black HP laptop charger', picture: 'laptop-charger', category: 'light_electronics', status: 'at_desk', location: 'science_block', by: chebet!, days: 4, listed: 3 })
   const chargerClaim = await claim(charger, { by: daudi!, status: 'pending', days: 2, times: 2, lostTitle: 'HP charger', marks: 'White tape around the cable' })
   await tell(staff!._id, 'claim_received', charger._id, chargerClaim._id, 2)
-  const card = await found({ title: 'Student ID card', category: 'id_card', status: 'at_desk', location: 'main_library', by: amani!, days: 3, listed: 2 })
+  const card = await found({ title: 'Student ID card', picture: 'id-card', category: 'id_card', status: 'at_desk', location: 'main_library', by: amani!, days: 3, listed: 2 })
   await claim(card, { by: esther!, status: 'pending', days: 1, waiverRequest: { reason: 'id_card', note: 'It is my own student card' } })
 
   // Listed and unclaimed. The first answers the student's lost report.
-  const bottle = await found({ title: 'Blue steel water bottle', category: 'other', status: 'at_desk', location: 'sports_complex', by: esther!, days: 2, listed: 1 })
+  const bottle = await found({ title: 'Blue steel water bottle', picture: 'water-bottle', category: 'other', status: 'at_desk', location: 'sports_complex', by: esther!, days: 2, listed: 1 })
   await lost('Blue water bottle', 'other', me, 'searching', 'sports_complex', 2, categories.other.minReward * 3, 'A sticker of a giraffe near the base')
   await tell(me, 'match_found', bottle._id, null, 1)
-  await found({ title: 'Green knitted sweater', category: 'clothing', status: 'at_desk', location: 'student_centre', by: null, days: time.disposalAfterDays + 32, listed: time.disposalAfterDays + 30 })
-  await found({ title: 'Grey hoodie', category: 'clothing', status: 'at_desk', location: 'lecture_hall', by: null, days: 6, listed: 5, desk: 2 })
-  await found({ title: 'Brown sports bag', category: 'other', status: 'at_desk', location: 'sports_complex', by: daudi!, days: 8, listed: 7, desk: 1 })
+  await found({ title: 'Green knitted sweater', picture: 'sweater', category: 'clothing', status: 'at_desk', location: 'student_centre', by: null, days: time.disposalAfterDays + 32, listed: time.disposalAfterDays + 30 })
+  await found({ title: 'Grey hoodie', picture: 'hoodie', category: 'clothing', status: 'at_desk', location: 'lecture_hall', by: null, days: 6, listed: 5, desk: 2 })
+  await found({ title: 'Brown sports bag', picture: 'sports-bag', category: 'other', status: 'at_desk', location: 'sports_complex', by: daudi!, days: 8, listed: 7, desk: 1 })
   await found({ title: 'Steel thermos flask', category: 'other', status: 'reported', location: 'cafeteria', by: chebet!, days: 0, desk: 2 })
 
   // Approved: the student has a reward to pay, then a code to show.
-  const phone = await found({ title: 'Silver Samsung phone', category: 'electronics', status: 'reserved', location: 'cafeteria', by: baraka!, days: 3, listed: 2 })
+  const phone = await found({ title: 'Silver Samsung phone', picture: 'phone', category: 'electronics', status: 'reserved', location: 'cafeteria', by: baraka!, days: 3, listed: 2 })
   const phoneClaim = await claim(phone, { by: me, status: 'approved', days: 0.1, times: 2 })
   await tell(me, 'claim_approved', phone._id, phoneClaim._id, 0.1)
 
   // Paid and waiting. The student's own, and one the student found and will be paid for.
-  const notes = await found({ title: 'Chemistry notes folder', category: 'books', status: 'ready_for_pickup', location: 'science_block', by: daudi!, days: 4, listed: 3 })
+  const notes = await found({ title: 'Chemistry notes folder', picture: 'notes-folder', category: 'books', status: 'ready_for_pickup', location: 'science_block', by: daudi!, days: 4, listed: 3 })
   const notesClaim = await claim(notes, { by: me, status: 'paid', days: 1 })
   await tell(staff!._id, 'claim_paid', notes._id, notesClaim._id, 1)
-  const wallet = await found({ title: 'Black leather wallet', category: 'accessories', status: 'ready_for_pickup', location: 'admin_block', by: me, days: 5, listed: 4 })
+  const wallet = await found({ title: 'Black leather wallet', picture: 'wallet', category: 'accessories', status: 'ready_for_pickup', location: 'admin_block', by: me, days: 5, listed: 4 })
   await claim(wallet, { by: chebet!, status: 'paid', days: 1, times: 2 })
   // Not collected for a long time, and disputed.
-  const umbrella = await found({ title: 'Black folding umbrella', category: 'other', status: 'ready_for_pickup', location: 'parking_lot', by: amani!, days: 26, listed: 25 })
+  const umbrella = await found({ title: 'Black folding umbrella', picture: 'folding-umbrella', category: 'other', status: 'ready_for_pickup', location: 'parking_lot', by: amani!, days: 26, listed: 25 })
   await claim(umbrella, { by: daudi!, status: 'paid', days: 21, paidDays: time.collectionFlagDays + 6 })
-  const earbuds = await found({ title: 'White wireless earbuds', category: 'electronics', status: 'ready_for_pickup', location: 'main_library', by: esther!, days: 6, listed: 5 })
+  const earbuds = await found({ title: 'White wireless earbuds', picture: 'earbuds', category: 'electronics', status: 'ready_for_pickup', location: 'main_library', by: esther!, days: 6, listed: 5 })
   const disputed = await claim(earbuds, { by: amani!, status: 'paid', days: 2, payment: 'disputed' })
   await tell(admin!._id, 'dispute_opened', earbuds._id, disputed._id, 0.2)
 
   // History: returned, refunded, and claims that came to nothing.
-  const backpack = await found({ title: 'Red backpack', category: 'accessories', status: 'returned', location: 'student_centre', by: esther!, days: 15, listed: 14 })
+  const backpack = await found({ title: 'Red backpack', picture: 'backpack', category: 'accessories', status: 'returned', location: 'student_centre', by: esther!, days: 15, listed: 14 })
   await claim(backpack, { by: baraka!, status: 'collected', days: 12, times: 3 })
-  const drive = await found({ title: 'USB flash drive', category: 'light_electronics', status: 'returned', location: 'main_library', by: me, days: 11, listed: 10 })
+  const drive = await found({ title: 'USB flash drive', picture: 'flash-drive', category: 'light_electronics', status: 'returned', location: 'main_library', by: me, days: 11, listed: 10 })
   const driveClaim = await claim(drive, { by: esther!, status: 'collected', days: 9, times: 2 })
   await tell(me, 'reward_released', drive._id, driveClaim._id, 8)
-  const textbook = await found({ title: 'Mathematics textbook', category: 'books', status: 'at_desk', location: 'lecture_hall', by: baraka!, days: 9, listed: 8 })
+  const textbook = await found({ title: 'Mathematics textbook', picture: 'textbook', category: 'books', status: 'at_desk', location: 'lecture_hall', by: baraka!, days: 9, listed: 8 })
   await claim(textbook, { by: chebet!, status: 'refunded', days: 6 })
-  const headphones = await found({ title: 'White earphones', category: 'light_electronics', status: 'at_desk', location: 'cafeteria', by: daudi!, days: 13, listed: 12 })
+  const headphones = await found({ title: 'White earphones', picture: 'earphones', category: 'light_electronics', status: 'at_desk', location: 'cafeteria', by: daudi!, days: 13, listed: 12 })
   await claim(headphones, { by: amani!, status: 'expired', days: 9 })
   await claim(headphones, { by: baraka!, status: 'rejected', days: 8 })
   await claim(headphones, { by: chebet!, status: 'withdrawn', days: 7 })
 
   await found({ title: 'Pencil case', category: 'stationery', status: 'expired', location: 'lecture_hall', by: amani!, days: 6 })
   await found({ title: 'Folding chair cushion', category: 'other', status: 'withdrawn', location: 'other', by: baraka!, days: 4 })
-  await found({ title: 'Old wool scarf', category: 'clothing', status: 'disposed', location: 'student_centre', by: chebet!, days: 140, listed: 135 })
+  await found({ title: 'Old wool scarf', picture: 'scarf', category: 'clothing', status: 'disposed', location: 'student_centre', by: chebet!, days: 140, listed: 135 })
 
   // Lost reports still open, and one closed.
   const glasses = await lost('Reading glasses in a brown case', 'accessories', daudi!, 'searching', 'main_library', 5, categories.accessories.minReward)
-  await picture('accessories', daudi!, glasses._id)
+  await photograph('reading-glasses', daudi!, glasses._id)
   const tablet = await lost('Tablet with a cracked corner', 'electronics', esther!, 'searching', 'admin_block', 3, categories.electronics.minReward * 2, 'A crack on the top left corner', 'town')
-  await picture('electronics', esther!, tablet._id)
+  await photograph('cracked-tablet', esther!, tablet._id)
   await lost('Green water bottle', 'other', baraka!, 'closed', 'cafeteria', 20, categories.other.minReward)
 }
