@@ -30,7 +30,7 @@ export function NotificationsPage() {
 
   return (
     <>
-      <PageHeader title={t.notifications.title} back="/mine" />
+      <PageHeader title={t.notifications.title} back="/mine" width="list" />
       {!notices.data ? (
         notices.error ? (
           <ErrorState error={notices.error} busy={notices.isFetching} onRetry={() => void notices.refetch()} />
@@ -40,27 +40,30 @@ export function NotificationsPage() {
       ) : rows.length === 0 ? (
         <EmptyState title={t.notifications.empty} hint={t.notifications.emptyHint} />
       ) : (
-        <div className="mx-auto w-full max-w-2xl px-4 pb-8">
+        <div className="mx-auto w-full max-w-2xl px-4 pt-5 pb-8">
           {unread > 0 && (
-            <Button variant="text" busy={busy} onClick={() => void run(() => read())}>
-              {t.notifications.readAll}
-            </Button>
+            <div className="-mt-2 mb-2 text-right">
+              <Button variant="text" busy={busy} onClick={() => void run(() => read())}>
+                {t.notifications.readAll}
+              </Button>
+            </div>
           )}
           <FormError error={failure} />
-          <ul className="border-b border-line">
+          <ul className="rounded-lg bg-card shadow-card">
             {rows.map((notice) => (
-              <li key={notice.id} className="border-t border-line">
+              <li key={notice.id} className="group border-t border-line first:border-0">
                 <Link
                   to={noticeTarget(notice, claims.data, role)}
                   // Going there does not wait for this; if it fails the notification stays new.
                   onClick={() => void (notice.read || read([notice.id]).catch(() => undefined))}
-                  className="block min-h-11 py-3 hover:bg-wash"
+                  // The corners follow the card, and the focus ring stays inside it.
+                  className="block min-h-11 px-4 py-3 group-first:rounded-t-lg group-last:rounded-b-lg hover:bg-wash focus-visible:-outline-offset-3"
                 >
                   <span className={`block ${notice.read ? '' : 'font-bold'}`}>
                     {t.notifications.types[notice.type](notice.ref)}
                   </span>
                   <span className="block text-sm text-soft">
-                    {!notice.read && <span className="font-bold text-accent">{t.notifications.new} </span>}
+                    {!notice.read && <span className="font-bold text-ink">{t.notifications.new} · </span>}
                     <time dateTime={notice.createdAt} title={formatDay(notice.createdAt)}>
                       {formatRelativeDay(notice.createdAt)}
                     </time>

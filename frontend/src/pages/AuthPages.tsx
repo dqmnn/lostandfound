@@ -33,6 +33,7 @@ function AccountPage({ title, children }: { title: string; children: (next: stri
       <PageHeader
         title={title}
         back="/"
+        width="form"
         end={
           // The top bar has it on a wide screen.
           <span className="wide:hidden">
@@ -40,7 +41,7 @@ function AccountPage({ title, children }: { title: string; children: (next: stri
           </span>
         }
       />
-      <div className="mx-auto w-full max-w-md px-4 pt-2 pb-8">{children(next)}</div>
+      <div className="mx-auto grid w-full max-w-md gap-4 px-4 pt-5 pb-8">{children(next)}</div>
     </>
   )
 }
@@ -51,7 +52,7 @@ function DemoSignIn() {
     <form
       noValidate
       aria-labelledby="demo-heading"
-      className="mb-6 border-b border-line pb-6"
+      className="rounded-lg bg-card p-4 shadow-card"
       onSubmit={(event) => {
         const role = (event.nativeEvent.submitter as HTMLButtonElement).value
         submit(async () => {
@@ -60,7 +61,7 @@ function DemoSignIn() {
         })(event)
       }}
     >
-      <h2 id="demo-heading" className="text-heading font-bold">
+      <h2 id="demo-heading" className="text-heading font-semibold">
         {t.account.demoTitle}
       </h2>
       <p className="mt-1 mb-3 text-note text-soft">{t.account.demoHint}</p>
@@ -84,19 +85,19 @@ function SignInForm({ next }: { next: string }) {
   return (
     <>
       {ended === 'expired' && (
-        <p role="status" className="mb-5 rounded-md bg-wash p-3 font-semibold">
+        <p role="status" className="font-semibold">
           {t.errors.UNAUTHENTICATED}
         </p>
       )}
       {mustScanAgain() && (
-        <p role="status" className="mb-5 rounded-md bg-wash p-3 font-semibold">
+        <p role="status" className="font-semibold">
           {t.account.scanAgain}
         </p>
       )}
       {meta.data?.demo && <DemoSignIn />}
       <form
         noValidate
-        className="grid gap-4"
+        className="grid gap-4 rounded-lg bg-card p-4 shadow-card"
         onSubmit={submit(async (data) => {
           const body = { email: textOf(data, 'email'), password: data.get('password') }
           const { token } = await api<Session>('/auth/login', { method: 'POST', body })
@@ -114,7 +115,7 @@ function SignInForm({ next }: { next: string }) {
           {t.account.signIn}
         </Button>
       </form>
-      <p className="mt-4 text-center">
+      <p className="text-center">
         <Link to={signInPath(next, '/register')} replace className={buttonClass({ variant: 'text' })}>
           {t.account.create}
         </Link>
@@ -130,10 +131,10 @@ function RegisterForm({ next }: { next: string }) {
 
   return (
     <>
-      {meta.data?.demo && <p className="mb-5 rounded-md bg-wash p-3 font-semibold">{t.account.demoRegister}</p>}
+      {meta.data?.demo && <p className="font-semibold">{t.account.demoRegister}</p>}
       <form
         noValidate
-        className="grid gap-4"
+        className="grid gap-4 rounded-lg bg-card p-4 shadow-card"
         onSubmit={submit(async (data) => {
           const body = {
             name: textOf(data, 'name'),
@@ -190,7 +191,7 @@ function RegisterForm({ next }: { next: string }) {
           {t.account.create}
         </Button>
       </form>
-      <p className="mt-4 text-center">
+      <p className="text-center">
         <Link to={signInPath(next)} replace className={buttonClass({ variant: 'text' })}>
           {t.account.haveOne}
         </Link>

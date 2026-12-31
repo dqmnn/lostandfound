@@ -54,22 +54,27 @@ export function PaySection({ claim, meta, reload, children }: Props) {
 
   return (
     <>
-      <section className="mt-3 px-4 pb-6">
-        <h2 className="mb-2 text-heading font-bold">{t.pickup.pay.heading}</h2>
-        <p>{t.pickup.pay.amount(formatKes(amount))}</p>
-        <Split
-          finder={share.finder ? t.item.toFinder(formatNumber(share.finder)) : undefined}
-          desk={t.item.toDesk(formatNumber(share.desk))}
-        />
-        <p className="mt-2 text-note text-soft">{t.item.demoMoney}</p>
-        {doubt && (
-          <p role="status" className="mt-4 font-semibold">
-            {t.pickup.pay[doubt]}
+      <div className="grid gap-4 px-4 pt-4 pb-6">
+        <section className="rounded-lg bg-card p-4 shadow-card">
+          <h2 className="text-heading font-semibold">{t.pickup.pay.heading}</h2>
+          <p aria-hidden className="mt-2 text-page-title font-bold tracking-tight">
+            {formatKes(amount)}
           </p>
-        )}
-        <FormError error={failure} />
-        <div className="mt-6">{children}</div>
-      </section>
+          <p className="mt-2 text-note text-soft">{t.pickup.pay.amount(formatKes(amount))}</p>
+          <Split
+            finder={share.finder ? t.item.toFinder(formatNumber(share.finder)) : undefined}
+            desk={t.item.toDesk(formatNumber(share.desk))}
+          />
+          <p className="mt-3 text-note font-semibold">{t.item.demoMoney}</p>
+          {doubt && (
+            <p role="status" className="mt-4 font-semibold">
+              {t.pickup.pay[doubt]}
+            </p>
+          )}
+          <FormError error={failure} />
+        </section>
+        {children}
+      </div>
       <ActionBar>
         <div className="wide:px-4">
           {doubt === 'unknown' ? (

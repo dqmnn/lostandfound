@@ -1,10 +1,10 @@
-import { Link } from 'react-router-dom'
 import { AccountButton } from '../components/AccountButton.tsx'
 import { ButtonLink } from '../components/Button.tsx'
-import { buttonClass } from '../components/buttonClass.ts'
 import { DataList } from '../components/DataList.tsx'
 import { NoticeLink } from '../components/NoticeLink.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
+import { RowLink } from '../components/RowLink.tsx'
+import { RowPhoto } from '../components/RowPhoto.tsx'
 import { EmptyState, ErrorState, Loading } from '../components/States.tsx'
 import { formatKes } from '../lib/format.ts'
 import { t } from '../lib/i18n/index.ts'
@@ -16,24 +16,20 @@ function Section({ title, entries, note }: { title: string; entries: Entry[]; no
   if (!entries.length) return null
   return (
     <section>
-      <h2 className="mt-6 mb-2 text-heading font-bold">{title}</h2>
-      {note && <p className="mb-2">{note}</p>}
+      <h2 className="mb-3 text-heading font-semibold">{title}</h2>
+      {note && <p className="-mt-1 mb-3 text-note text-soft">{note}</p>}
       <DataList
         label={title}
-        rows={entries.map(({ key, ref, title: name, detail, to, action }) => ({
+        rows={entries.map(({ key, ref, item, title: name, detail, to, action }) => ({
           key,
-          reference: ref,
+          picture: <RowPhoto item={item} />,
           title: name,
           detail: detail.map((line) => (
             <span key={line} className="block">
               {line}
             </span>
           )),
-          action: (
-            <Link to={to} className={buttonClass({ variant: 'text' })}>
-              {action} <span className="sr-only">{ref}</span>
-            </Link>
-          ),
+          action: <RowLink to={to} action={action} about={ref} plain={action === t.mine.open} />,
         }))}
       />
     </section>
@@ -85,7 +81,7 @@ function Lists() {
   ].filter(Boolean)
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 pb-8">
+    <div className="mx-auto grid w-full max-w-2xl gap-6 px-4 pt-5 pb-8">
       <Section title={t.mine.todo} entries={sorted.todo} />
       <Section title={t.mine.claims} entries={sorted.claims} />
       <Section
@@ -103,6 +99,7 @@ export function MinePage() {
     <>
       <PageHeader
         title={t.nav.mine}
+        width="list"
         end={
           <>
             <NoticeLink />
