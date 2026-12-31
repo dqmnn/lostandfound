@@ -16,7 +16,7 @@ export function QrCode({ path, label, className }: Props) {
 
   return (
     <svg role="img" aria-label={label} viewBox={`0 0 ${size} ${size}`} shapeRendering="crispEdges" className={`max-w-full ${className ?? ''}`}>
-      <rect width={size} height={size} className="fill-page" />
+      <rect width={size} height={size} className="fill-card" />
       <path d={dark} className="fill-current" />
     </svg>
   )

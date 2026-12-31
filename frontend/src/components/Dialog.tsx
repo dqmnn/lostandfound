@@ -27,7 +27,7 @@ export function Dialog({ open, title, children, confirmLabel, cancelLabel, ...pr
       onClose={onClose}
       busy={busy}
       labelledBy={titleId}
-      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-sm rounded-md bg-page p-4 shadow-float"
+      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-sm rounded-lg bg-card p-5 shadow-float"
     >
       <h2 id={titleId} className="mb-2 text-heading font-bold">
         {title}

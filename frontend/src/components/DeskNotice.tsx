@@ -21,7 +21,7 @@ export function DeskNotice({ notice }: { notice: Notice | null }) {
       ref={box}
       tabIndex={-1}
       role={notice.problem ? 'alert' : 'status'}
-      className={`mt-3 font-semibold outline-none ${notice.problem ? 'text-red' : 'text-stamp'}`}
+      className={`mt-3 font-semibold outline-none ${notice.problem ? 'text-red' : 'text-accent'}`}
     >
       {notice.text}
     </p>

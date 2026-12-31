@@ -7,9 +7,9 @@ export interface Step {
 }
 
 const dots = {
-  done: 'border-stamp bg-stamp',
-  current: 'border-stamp bg-page ring-3 ring-stamp/25',
-  todo: 'border-field bg-page',
+  done: 'border-accent bg-accent',
+  current: 'border-accent bg-card ring-3 ring-accent/20',
+  todo: 'border-field bg-card',
 }
 const words = { done: t.item.done, current: t.item.now, todo: t.item.toDo }
 

@@ -3,37 +3,37 @@ import { t } from '../src/lib/i18n/index.ts'
 import { faults } from './faults.ts'
 
 // The demo's own data. Nothing here changes it.
-const tag = (page: Page, title: string) => page.getByRole('link', { name: new RegExp(title) })
+const card = (page: Page, title: string) => page.getByRole('link', { name: new RegExp(title) })
 
 test('search, filter, open an item and come back to the same list', async ({ page }) => {
   await page.goto('/')
-  await expect(tag(page, 'Blue steel water bottle')).toBeVisible()
+  await expect(card(page, 'Blue steel water bottle')).toBeVisible()
 
   await page.getByRole('searchbox').fill('bag')
-  await expect(tag(page, 'Blue steel water bottle')).toBeHidden()
-  await expect(tag(page, 'Brown sports bag')).toBeVisible()
+  await expect(card(page, 'Blue steel water bottle')).toBeHidden()
+  await expect(card(page, 'Brown sports bag')).toBeVisible()
 
   await page.getByRole('button', { name: t.browse.filters }).click()
   await page.getByLabel(t.browse.category).selectOption('other')
   await page.getByRole('button', { name: t.browse.apply }).click()
   await expect(page).toHaveURL(/campus=main&q=bag&category=other/)
 
-  await tag(page, 'Brown sports bag').click()
+  await card(page, 'Brown sports bag').click()
   await expect(page.getByRole('heading', { level: 1, name: 'Brown sports bag' })).toBeVisible()
   await expect(page.getByRole('link', { name: t.item.claim })).toBeInViewport()
   await page.getByRole('button', { name: t.back }).click()
 
   await expect(page).toHaveURL(/q=bag&category=other/)
   await expect(page.getByRole('searchbox')).toHaveValue('bag')
-  await expect(tag(page, 'Brown sports bag')).toBeVisible()
+  await expect(card(page, 'Brown sports bag')).toBeVisible()
 
   // Back keeps the place in a long list too.
   await page.goto('/')
-  await expect(tag(page, 'Blue steel water bottle')).toBeVisible()
+  await expect(card(page, 'Blue steel water bottle')).toBeVisible()
   await page.mouse.wheel(0, 4000)
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(200)
   const before = await page.evaluate(() => scrollY)
-  // The last tag, which only a scrolled page shows.
+  // The last card, which only a scrolled page shows.
   await page.getByRole('listitem').last().getByRole('link').click()
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await page.goBack()
@@ -42,7 +42,7 @@ test('search, filter, open an item and come back to the same list', async ({ pag
 
 test('works from the keyboard', async ({ page }) => {
   await page.goto('/')
-  await expect(tag(page, 'Blue steel water bottle')).toBeVisible()
+  await expect(card(page, 'Blue steel water bottle')).toBeVisible()
 
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: t.skipToContent })).toBeFocused()
@@ -70,7 +70,7 @@ test('works from the keyboard', async ({ page }) => {
 
 test('no page scrolls sideways, and everything can be pressed', async ({ page }) => {
   await page.goto('/')
-  await tag(page, 'Blue steel water bottle').click()
+  await card(page, 'Blue steel water bottle').click()
   const item = new URL(page.url()).pathname
 
   const pages = ['/', '/?type=lost', item, '/items/LF-9999', '/nowhere']

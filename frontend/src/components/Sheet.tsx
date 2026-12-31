@@ -20,7 +20,7 @@ export function Sheet({ open, onClose, title, children }: Props) {
       onClose={onClose}
       labelledBy={titleId}
       dismissable
-      className="m-0 mt-auto max-h-[90dvh] w-full max-w-none bg-page shadow-float wide:m-auto wide:max-w-md wide:rounded-md"
+      className="m-0 mt-auto max-h-[90dvh] w-full max-w-none sheet rounded-t-lg bg-card shadow-float wide:m-auto wide:max-w-md wide:rounded-lg"
     >
       <div className="px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <div className="mb-3 flex items-center justify-between gap-3">

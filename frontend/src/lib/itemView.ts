@@ -7,7 +7,9 @@ import type { Item, ItemStatus, Meta } from './types.ts'
 export function itemFacts(item: Item, meta: Meta) {
   const desk = meta.desks.find((each) => each.id === item.desk)
   const campus = meta.campuses.find((each) => each.key === item.campus)
-  const place = t.item.placeAndDate(t.locations[item.location], formatDay(item.date))
+  // The date stays in one piece when the line is too long for both.
+  const date = formatDay(item.date).replaceAll(' ', '\u00a0')
+  const place = t.item.placeAndDate(t.locations[item.location], date)
   const facts = [{ term: item.type === 'found' ? t.item.found : t.item.lost, value: place }]
 
   if (item.type === 'lost' && campus) facts.push({ term: t.item.campus, value: campus.name })
@@ -20,8 +22,13 @@ export function itemFacts(item: Item, meta: Meta) {
     })
     facts.push({ term: t.item.deskHours, value: formatHours(desk.hours) })
   }
+  facts.push({ term: t.item.reference, value: item.ref })
   return facts
 }
+
+/** It can be claimed, found or collected now, or waits for its finder to hand it in. */
+export const available = (status: ItemStatus) =>
+  ['reported', 'at_desk', 'searching', 'ready_for_pickup'].includes(status)
 
 export function nextSentence(item: Item, meta: Meta): string {
   if (item.type === 'lost' && item.status === 'returned') return t.next.returned()

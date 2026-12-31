@@ -33,7 +33,7 @@ function Dispute({ row, meta, onNotice }: { row: DisputeRow; meta: Meta; onNotic
   return (
     <li className="border-t border-line py-4">
       <h2 className="text-heading font-bold">
-        <span className="condensed-ref">{row.ref}</span>, {words.amount(formatKes(row.amount))}
+        <span>{row.ref}</span>, {words.amount(formatKes(row.amount))}
       </h2>
       <p className="text-sm text-soft">{[words.opened(formatAgo(row.openedAt)), desk].filter(Boolean).join(', ')}</p>
       {row.claimant && (

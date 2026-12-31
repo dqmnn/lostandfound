@@ -36,7 +36,7 @@ interface Answer {
 }
 
 /**
- * One question: the desk's record on manila, then the claimant's words. The answers of two
+ * One question: the desk's record on the soft green, then the claimant's words. The answers of two
  * claimants stand side by side under the record.
  */
 function Question({ title, desk, answers }: { title: string; desk?: ReactNode; answers: Answer[] }) {
@@ -46,8 +46,8 @@ function Question({ title, desk, answers }: { title: string; desk?: ReactNode; a
       <h3 className="mb-1.5 font-bold">{title}</h3>
       <div className={`grid gap-px ${several ? 'grid-cols-2' : 'mid:grid-cols-2'}`}>
         {desk && (
-          <div className={`bg-manila px-3 py-2 ${several ? 'col-span-2' : ''}`}>
-            <p className="text-sm text-manila-ink">{words.atDesk}</p>
+          <div className={`bg-accent-soft px-3 py-2 ${several ? 'col-span-2' : ''}`}>
+            <p className="text-sm text-soft">{words.atDesk}</p>
             <div className="font-semibold whitespace-pre-line">{desk}</div>
           </div>
         )}
@@ -143,8 +143,8 @@ export function ClaimCompare({ claims, item, meta, onDone, onOvertaken }: Props)
         <Question title={words.when} desk={formatDay(item.date)} answers={answers((report) => formatDay(report.date))} />
         <Question title={words.description} desk={item.description} answers={answers((report) => report.description)} />
         <div className="mt-3 grid gap-3 mid:grid-cols-2">
-          <div className="rounded-md bg-manila px-3 py-2">
-            <p className="text-sm text-manila-ink">{words.atDesk}</p>
+          <div className="rounded-md bg-accent-soft px-3 py-2">
+            <p className="text-sm text-soft">{words.atDesk}</p>
             <DeskPhoto id={item.photo} alt={t.item.photoOf(itemTitle(item))} />
           </div>
           {lost.photo && (

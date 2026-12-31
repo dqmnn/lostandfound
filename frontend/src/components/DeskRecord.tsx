@@ -27,7 +27,7 @@ export function DeskPhoto({ id, alt }: { id: string | null; alt: string }) {
   return <img src={src} alt={alt} className="mx-auto my-2 max-h-64 max-w-full rounded-sm" />
 }
 
-/** What was recorded about a found item, on manila as on its tag. */
+/** What was recorded about a found item. */
 export function DeskRecord({ item, title }: { item: DeskItem; title: string }) {
   const words = t.desk.record
   const reported = item.status === 'reported'
@@ -42,20 +42,20 @@ export function DeskRecord({ item, title }: { item: DeskItem; title: string }) {
   return (
     <section className="mt-6">
       <h2 className="mb-2 text-heading font-bold">{reported ? words.reported : words.heading}</h2>
-      <div className="rounded-md bg-manila px-3 py-1">
+      <div className="rounded-md bg-accent-soft px-3 py-1">
         <DeskPhoto id={item.photo} alt={t.item.photoOf(title)} />
         <dl>
           {facts.map(
             ([term, value]) =>
               value && (
-                <div key={term} className="border-b-[1.5px] border-manila-edge py-2 last:border-0">
-                  <dt className="text-sm text-manila-ink">{term}</dt>
+                <div key={term} className="border-b-[1.5px] border-accent/20 py-2 last:border-0">
+                  <dt className="text-sm text-soft">{term}</dt>
                   <dd className="font-semibold whitespace-pre-line">{value}</dd>
                 </div>
               ),
           )}
           <div className="py-2">
-            <dt className="text-sm text-manila-ink">{words.finder}</dt>
+            <dt className="text-sm text-soft">{words.finder}</dt>
             <dd className="font-semibold">
               {item.reporter ? <PersonLines person={item.reporter} /> : words.walkInFinder}
             </dd>

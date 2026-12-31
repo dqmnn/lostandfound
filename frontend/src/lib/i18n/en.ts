@@ -56,8 +56,8 @@ export const en = {
     other: 'Somewhere else',
   } satisfies Record<LocationKey, string>,
 
-  /** The words stamped on a large tag. */
-  stamps: {
+  /** An item's status, on its badge. */
+  statuses: {
     reported: 'Not handed in',
     at_desk: 'At the desk',
     reserved: 'Reserved',
@@ -103,6 +103,8 @@ export const en = {
   account: {
     title: 'Your account',
     named: (name: string) => `Your account, ${name}`,
+    /** For someone who is not signed in. */
+    visitor: 'Account and language',
     signIn: 'Sign in',
     signOut: 'Sign out',
     create: 'Create an account',
@@ -777,7 +779,7 @@ export const en = {
   },
 
   browse: {
-    title: 'Lost property',
+    title: 'Browse',
     searchLabel: 'Search items',
     searchFound: 'What did you lose?',
     searchLost: 'What did you find?',
@@ -813,6 +815,9 @@ export const en = {
     idCardTitle: (type: 'found' | 'lost'): string => (type === 'found' ? 'ID card' : 'Lost ID card'),
     photoPrivate: 'Photo kept private',
     noPhoto: 'No photo',
+    rewardBadge: (amount: string) => `${amount} reward`,
+    details: 'Details',
+    reference: 'Reference',
     photoOf: (title: string) => `Photo of ${title}`,
     tabTitle: (ref: string, title: string) => `${ref}, ${title}`,
     share: 'Share',

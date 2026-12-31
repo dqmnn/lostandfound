@@ -1,5 +1,5 @@
 // Tried with the content later stages have: forms, desk queues and the money ledger.
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { MemoryRouter } from 'react-router-dom'
@@ -10,8 +10,8 @@ import { Button } from './Button.tsx'
 import { DataList } from './DataList.tsx'
 import { Dialog } from './Dialog.tsx'
 import { Checkbox, Field } from './Field.tsx'
+import { ItemCard } from './ItemCard.tsx'
 import { EmptyState, ErrorState, Loading } from './States.tsx'
-import { Tag } from './Tag.tsx'
 import { Timeline } from './Timeline.tsx'
 
 describe('Button', () => {
@@ -182,15 +182,34 @@ describe('the states of a list', () => {
   })
 })
 
-describe('Tag', () => {
-  it('is one link named by its reference and title', () => {
+describe('ItemCard', () => {
+  const card = (category: 'other' | 'id_card', photo: string | null) =>
     render(
       <MemoryRouter>
-        <Tag to="/items/LF-0427" picture={null} reference="LF-0427" title="Black bag" place="Cafeteria" date="Today" />
+        <ItemCard to="/items/LF-0427" photo={photo} category={category} title="Black bag" place="Cafeteria" date="Today" badge="Library Desk" />
       </MemoryRouter>,
     )
 
-    const link = screen.getByRole('link', { name: 'LF-0427 Black bag' })
-    expect(link).toHaveAccessibleDescription('CafeteriaToday')
+  it('is one link named after the item, with the rest as its description', () => {
+    card('other', null)
+
+    const link = screen.getByRole('link', { name: 'Black bag' })
+    expect(link).toHaveAccessibleDescription('CafeteriaTodayLibrary Desk')
+    expect(link).toHaveTextContent(t.item.noPhoto)
+  })
+
+  it('never shows the photo of an ID card, even if it is given one', () => {
+    const { container } = card('id_card', '/api/photos/1')
+
+    expect(container.querySelector('img')).toBeNull()
+    expect(screen.getByRole('link')).toHaveTextContent(t.item.photoPrivate)
+  })
+
+  it('shows the placeholder when a photo cannot be loaded', () => {
+    const { container } = card('other', '/api/photos/1')
+
+    fireEvent.error(container.querySelector('img')!)
+
+    expect(screen.getByRole('link')).toHaveTextContent(t.item.noPhoto)
   })
 })

@@ -151,7 +151,7 @@ function ClaimForm({ meta, item, reports }: { meta: Meta; item: Item; reports: M
                     name="waiver.reason"
                     value={reason}
                     defaultChecked={index === 0}
-                    className="size-6 shrink-0 accent-stamp"
+                    className="size-6 shrink-0 accent-accent"
                   />
                   <span>{t.claim.reasons[reason]}</span>
                 </label>

@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { t } from '../lib/i18n/index.ts'
 
 interface Props {
@@ -9,11 +9,13 @@ interface Props {
   maxLength: number
   /** Called once typing pauses, or at once on Enter. */
   onSearch: (text: string) => void
+  /** A button at the end of the box. */
+  end?: ReactNode
 }
 
 const pauseMs = 300
 
-export function SearchBox({ value, placeholder, maxLength, onSearch }: Props) {
+export function SearchBox({ value, placeholder, maxLength, onSearch, end }: Props) {
   const [draft, setDraft] = useState({ for: value, text: value })
   // The search changed from outside, as with Back or "Clear filters": the box follows.
   if (draft.for !== value) setDraft({ for: value, text: draft.text.trim() === value ? draft.text : value })
@@ -32,20 +34,23 @@ export function SearchBox({ value, placeholder, maxLength, onSearch }: Props) {
         onSearch(draft.text.trim())
       }}
     >
-      <label className="flex min-h-13.5 items-center gap-2.5 rounded-md border-2 border-ink px-3.5 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-stamp">
-        <Search aria-hidden className="shrink-0" />
-        <span className="sr-only">{t.browse.searchLabel}</span>
-        <input
-          type="search"
-          value={draft.text}
-          onChange={(event) => setDraft({ for: value, text: event.target.value })}
-          placeholder={placeholder}
-          maxLength={maxLength}
-          autoComplete="off"
-          enterKeyHint="search"
-          className="w-full flex-1 self-stretch bg-transparent text-button outline-none placeholder:text-soft"
-        />
-      </label>
+      <div className="flex min-h-13 items-center rounded-md border border-field bg-card has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent">
+        <label className="flex flex-1 items-center gap-2.5 self-stretch pl-3.5">
+          <Search aria-hidden className="size-5 shrink-0 text-soft" />
+          <span className="sr-only">{t.browse.searchLabel}</span>
+          <input
+            type="search"
+            value={draft.text}
+            onChange={(event) => setDraft({ for: value, text: event.target.value })}
+            placeholder={placeholder}
+            maxLength={maxLength}
+            autoComplete="off"
+            enterKeyHint="search"
+            className="w-full flex-1 self-stretch bg-transparent outline-none placeholder:text-soft"
+          />
+        </label>
+        {end && <div className="px-3.5">{end}</div>}
+      </div>
     </form>
   )
 }

@@ -23,7 +23,7 @@ export function DataList({ rows, label, heading: Heading = 'h3' }: Props) {
     <ul aria-label={label} className="border-b border-line">
       {rows.map(({ key, reference, title, detail, action }) => (
         <li key={key} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line py-2.5">
-          <span className="min-w-16 text-heading font-bold condensed-ref">{reference}</span>
+          <span className="min-w-16 font-semibold text-soft">{reference}</span>
           <div className="flex-[1_1_9rem]">
             <Heading className="leading-tight font-semibold">{title}</Heading>
             {detail && <div className="text-sm text-soft">{detail}</div>}

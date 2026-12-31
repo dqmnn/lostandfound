@@ -169,7 +169,7 @@ function ForDesk({ item, fetching, meta, user }: ForDeskProps) {
     <>
       <div className="px-4">
         <h1>
-          <span className="block text-title font-bold condensed-ref">{item.ref}</span>
+          <span className="block text-title font-bold">{item.ref}</span>
           <span className="block text-heading font-bold">{title}</span>
         </h1>
         <DeskNotice notice={notice} />

@@ -1,25 +1,32 @@
 import { useLocation, useParams } from 'react-router-dom'
 import { ActionBar } from '../components/ActionBar.tsx'
+import { BackButton } from '../components/BackButton.tsx'
+import { Badge } from '../components/Badge.tsx'
 import { ButtonLink } from '../components/Button.tsx'
+import { Card, Facts } from '../components/Card.tsx'
 import { CostSection } from '../components/CostSection.tsx'
+import { ItemPhoto } from '../components/ItemPhoto.tsx'
 import { OwnerActions } from '../components/OwnerActions.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { ShareButton } from '../components/ShareButton.tsx'
-import { Stamp } from '../components/Stamp.tsx'
 import { EmptyState, ErrorState, Loading } from '../components/States.tsx'
-import { TagLarge } from '../components/Tag.tsx'
-import { TagPicture } from '../components/TagPicture.tsx'
 import { Timeline } from '../components/Timeline.tsx'
 import { ApiError } from '../lib/api.ts'
 import { claimOn, claimSentence } from '../lib/claimView.ts'
 import { t } from '../lib/i18n/index.ts'
-import { itemFacts, itemSteps, nextSentence } from '../lib/itemView.ts'
+import { available, itemFacts, itemSteps, nextSentence } from '../lib/itemView.ts'
 import { usePhoto } from '../lib/photo.ts'
 import { useItem, useMeta, useMyClaims } from '../lib/queries.ts'
 import type { Item, Meta } from '../lib/types.ts'
 import { useTitle } from '../lib/useTitle.ts'
 
 const listed = { found: 'at_desk', lost: 'searching' } as const
+
+/** The photo above everything on a phone, to the edges; beside it on a wide screen. */
+const frame =
+  'flex flex-1 flex-col wide:grid wide:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] wide:content-start wide:gap-x-8 wide:px-4 wide:py-6'
+const photoFrame =
+  'relative mx-auto w-full max-w-xl overflow-hidden mid:max-wide:mt-4 mid:rounded-lg wide:max-w-none wide:self-start'
 
 function ItemView({ item, meta }: { item: Item; meta: Meta }) {
   const title = item.title ?? t.item.idCardTitle(item.type)
@@ -34,100 +41,97 @@ function ItemView({ item, meta }: { item: Item; meta: Meta }) {
   // is offered nothing until it is known whether they have claimed it already.
   const action = !isListed || item.view === 'owner' || claim || claims.isLoading ? null : item.type
 
+  const secrets = item.view === 'owner' && item.type === 'lost' && item.details
+
   return (
-    <>
-      <PageHeader back="/" end={<ShareButton title={title} />} />
-      {saved && (
-        <p role="status" className="mx-auto mb-7 w-full max-w-md px-4 font-semibold text-stamp">
-          {t.report.saved}
-        </p>
-      )}
-      <div className="flex flex-1 flex-col wide:grid wide:grid-cols-[minmax(0,26rem)_minmax(0,28rem)] wide:content-start wide:justify-center wide:gap-x-10 wide:pb-10">
-        <div className="mx-auto -mt-3.5 w-full max-w-md px-4 pt-6 wide:mt-0 wide:max-w-none">
-          <TagLarge
-            reference={item.ref}
-            title={title}
-            facts={itemFacts(item, meta)}
-            stamp={<Stamp>{t.stamps[item.status]}</Stamp>}
-            picture={<TagPicture src={photo} idCard={item.category === 'id_card'} alt={t.item.photoOf(title)} />}
-          />
-        </div>
-        {/* On a phone the box disappears, so the action bar can stay at the bottom of the whole page. */}
-        <div className="contents wide:block">
-          <div className="mx-auto w-full max-w-md px-4 pb-5 wide:max-w-none wide:px-0 wide:pt-2 wide:[&>section:first-child>h2]:mt-0">
-            {claim && (
-              <section>
-                <h2 className="mt-6 mb-2 text-heading font-bold">{t.claim.yours}</h2>
-                <p>{claimSentence(claim, meta)}</p>
-              </section>
-            )}
-            {isListed && !claim && <CostSection item={item} meta={meta} />}
-            {item.description && (
-              <section>
-                <h2 className="mt-6 mb-2 text-heading font-bold">{t.item.description}</h2>
-                <p className="whitespace-pre-line">{item.description}</p>
-              </section>
-            )}
-            {item.view === 'owner' && item.details && item.type === 'lost' && (
-              <section>
-                <h2 className="mt-6 mb-2 text-heading font-bold">{t.owner.private}</h2>
-                <p className="mb-2 text-note text-soft">{t.report.privateHint}</p>
-                <dl>
-                  {(
-                    [
-                      [t.report.marks, item.details.marks],
-                      [t.report.contents, item.details.contents],
-                      [t.report.lastSpot, item.details.lastSpot],
-                    ] as const
-                  ).map(
-                    ([term, value]) =>
-                      value && (
-                        <div key={term} className="border-t border-line py-2">
-                          <dt className="text-sm text-soft">{term}</dt>
-                          <dd className="whitespace-pre-line">{value}</dd>
-                        </div>
-                      ),
-                  )}
-                </dl>
-              </section>
-            )}
-            <section>
-              <h2 className="mt-6 mb-2 text-heading font-bold">{t.item.next}</h2>
-              <p>{nextSentence(item, meta)}</p>
-              {steps.length > 0 && (
-                <div className="mt-4" aria-label={t.item.progress} role="group">
-                  <Timeline steps={steps} />
-                </div>
-              )}
-            </section>
+    <div className={frame}>
+      <div className={photoFrame}>
+        <ItemPhoto src={photo} category={item.category} alt={t.item.photoOf(title)} />
+        <div className="absolute inset-x-4 top-3 flex items-start gap-2">
+          <BackButton to="/" floating />
+          <div className="ml-auto flex items-start gap-2">
+            <ShareButton title={title} />
           </div>
-          {item.view === 'owner' && <OwnerActions item={item} />}
-          {claim && (
-            <ActionBar>
-              <ButtonLink to={`/claims/${claim.id}`}>{t.claim.see}</ButtonLink>
-            </ActionBar>
-          )}
-          {action && (
-            <ActionBar>
-              {action === 'found' ? (
-                <ButtonLink to={`/items/${item.ref}/claim`}>{t.item.claim}</ButtonLink>
-              ) : (
-                <ButtonLink to={`/report/found?lost=${item.ref}`}>{t.item.foundIt}</ButtonLink>
-              )}
-            </ActionBar>
-          )}
         </div>
       </div>
-    </>
+      {/* On a phone the box disappears, so the action bar can stay at the bottom of the whole page. */}
+      <div className="contents wide:block">
+        <div className="mx-auto grid w-full max-w-xl gap-3 px-4 pt-5 pb-6 mid:px-0 wide:p-0">
+          {saved && (
+            <p role="status" className="font-semibold text-accent">
+              {t.report.saved}
+            </p>
+          )}
+          <div className="mb-1">
+            <h1 className="text-title font-bold tracking-tight">{title}</h1>
+            <p className="mt-2">
+              <Badge tone={available(item.status) ? 'accent' : 'neutral'}>{t.statuses[item.status]}</Badge>
+            </p>
+          </div>
+          {claim && (
+            <Card title={t.claim.yours}>
+              <p>{claimSentence(claim, meta)}</p>
+            </Card>
+          )}
+          <Card title={t.item.details}>
+            <Facts facts={itemFacts(item, meta)} />
+          </Card>
+          {item.description && (
+            <Card title={t.item.description}>
+              <p className="whitespace-pre-line">{item.description}</p>
+            </Card>
+          )}
+          {isListed && !claim && <CostSection item={item} meta={meta} />}
+          {secrets && (
+            <Card title={t.owner.private}>
+              <p className="mb-4 text-note text-soft">{t.report.privateHint}</p>
+              <Facts
+                stacked
+                facts={[
+                  { term: t.report.marks, value: secrets.marks },
+                  { term: t.report.contents, value: secrets.contents },
+                  { term: t.report.lastSpot, value: secrets.lastSpot },
+                ].filter(({ value }) => value)}
+              />
+            </Card>
+          )}
+          <Card title={t.item.next}>
+            <p>{nextSentence(item, meta)}</p>
+            {steps.length > 0 && (
+              <div className="mt-4" aria-label={t.item.progress} role="group">
+                <Timeline steps={steps} />
+              </div>
+            )}
+          </Card>
+        </div>
+        {item.view === 'owner' && <OwnerActions item={item} />}
+        {claim && (
+          <ActionBar>
+            <ButtonLink to={`/claims/${claim.id}`}>{t.claim.see}</ButtonLink>
+          </ActionBar>
+        )}
+        {action && (
+          <ActionBar>
+            {action === 'found' ? (
+              <ButtonLink to={`/items/${item.ref}/claim`}>{t.item.claim}</ButtonLink>
+            ) : (
+              <ButtonLink to={`/report/found?lost=${item.ref}`}>{t.item.foundIt}</ButtonLink>
+            )}
+          </ActionBar>
+        )}
+      </div>
+    </div>
   )
 }
 
 const placeholder = (
-  <div className="mx-auto max-w-md px-4 pt-6">
-    <div className="tag tag-big">
-      <div className="aspect-[1/0.86] bg-line" />
-      <div className="mt-4 h-11 w-1/2 bg-manila-edge/50" />
-      <div className="mt-3 h-28 bg-manila-edge/30" />
+  <div className={frame}>
+    <div className={`${photoFrame} aspect-4/3 bg-wash`} />
+    <div className="mx-auto grid w-full max-w-xl gap-3 px-4 pt-5 mid:px-0 wide:p-0">
+      <div className="h-7 w-3/4 rounded-sm bg-wash" />
+      <div className="h-6 w-1/3 rounded-sm bg-wash" />
+      <div className="h-44 rounded-lg bg-card" />
+      <div className="h-32 rounded-lg bg-card" />
     </div>
   </div>
 )
@@ -146,7 +150,7 @@ export function ItemPage() {
   const failed = item.error ?? meta.error
   return (
     <>
-      <PageHeader back="/" />
+      {(gone || failed) && <PageHeader back="/" />}
       {gone ? (
         <EmptyState
           as="h1"

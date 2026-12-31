@@ -37,7 +37,7 @@ One light theme. No other colours; status is told by words, not by a colour per 
 
 Apple's own font on Apple devices, Inter variable (self-hosted, `@fontsource-variable/inter`) everywhere else.
 - Page title 28px bold. Item name: 16px semibold on a card, 24px bold on its own page. Section heading 19px semibold.
-- Body 16px, details 14px, nothing below 13px. Tabular numbers. Sentence case everywhere.
+- Body 16px, details 14px, nothing below 13px. Sentence case everywhere.
 - The item's name is always stronger than its reference. A reference is a fact among the details; on desk and admin lists it is a quiet second line, because staff match it to the paper tag.
 
 ## Shape and motion
@@ -45,7 +45,7 @@ Apple's own font on Apple devices, Inter variable (self-hosted, `@fontsource-var
 - Corners: 14px on cards (`lg`), 10px on buttons and text boxes (`md`), 4px on badges and counts (`sm`).
 - Cards are white on the off-white page, with no border and no shadow. Shadow only on things that float.
 - Icons from `lucide-react`, 24px, 2px stroke.
-- Motion is short and says what happened: a sheet slides up, a button gives slightly under a press, a photo fades in. None of it with reduced motion.
+- Motion is short and says what happened: a sheet slides up, a button gives slightly under a press. None of it with reduced motion.
 
 ## Parts
 

@@ -55,7 +55,7 @@ export const sw: Dictionary = {
     other: 'Mahali pengine',
   } satisfies Record<LocationKey, string>,
 
-  stamps: {
+  statuses: {
     reported: 'Hakijawasilishwa',
     at_desk: 'Kiko dawatini',
     reserved: 'Kimetengwa',
@@ -102,6 +102,7 @@ export const sw: Dictionary = {
   account: {
     title: 'Akaunti yako',
     named: (name: string) => `Akaunti yako, ${name}`,
+    visitor: 'Akaunti na lugha',
     signIn: 'Ingia',
     signOut: 'Toka',
     create: 'Fungua akaunti',
@@ -801,7 +802,7 @@ export const sw: Dictionary = {
   },
 
   browse: {
-    title: 'Mali iliyopotea',
+    title: 'Tafuta',
     searchLabel: 'Tafuta vitu',
     searchFound: 'Ulipoteza nini?',
     searchLost: 'Ulipata nini?',
@@ -837,6 +838,9 @@ export const sw: Dictionary = {
     idCardTitle: (type: 'found' | 'lost') => (type === 'found' ? 'Kitambulisho' : 'Kitambulisho kilichopotea'),
     photoPrivate: 'Picha haionyeshwi',
     noPhoto: 'Hakuna picha',
+    rewardBadge: (amount: string) => `Zawadi ${amount}`,
+    details: 'Kuhusu kitu hiki',
+    reference: 'Nambari',
     photoOf: (title: string) => `Picha ya ${title}`,
     tabTitle: (ref: string, title: string) => `${ref}, ${title}`,
     share: 'Shiriki',

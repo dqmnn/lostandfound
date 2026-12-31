@@ -16,7 +16,7 @@ function PaperTag({ item, meta }: { item: DeskItem; meta: Meta }) {
   const title = itemTitle(item.category === 'id_card' ? { type: item.type, title: null } : item)
   return (
     <article className="paper-tag mx-auto w-[70mm] break-inside-avoid border-2 border-current p-[4mm] text-center">
-      <p className="text-ref-big font-extrabold whitespace-nowrap condensed-ref">{item.ref}</p>
+      <p className="text-ref-big font-extrabold whitespace-nowrap">{item.ref}</p>
       <p className="mt-1 text-heading font-bold">{title}</p>
       <p className="mt-1 font-semibold">{meta.desks.find((desk) => desk.id === item.desk)?.name}</p>
       <p>{t.desk.tag.found(formatDay(item.date))}</p>

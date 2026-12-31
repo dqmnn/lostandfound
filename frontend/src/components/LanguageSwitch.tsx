@@ -13,8 +13,8 @@ export function LanguageSwitch() {
           lang={each}
           aria-pressed={each === language}
           onClick={() => each !== language && chooseLanguage(each)}
-          className={`min-h-11 min-w-11 cursor-pointer border-b-3 font-semibold ${
-            each === language ? 'border-stamp text-ink' : 'border-transparent text-soft hover:text-ink'
+          className={`min-h-11 min-w-11 cursor-pointer border-b-2 font-semibold ${
+            each === language ? 'border-accent text-ink' : 'border-transparent text-soft hover:text-ink'
           }`}
         >
           {languageNames[each]}

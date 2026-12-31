@@ -37,9 +37,9 @@ export function SlipPage() {
     <>
       {header}
       <div className="mx-auto w-full max-w-md pb-8">
-        <div className="bg-stamp px-4 pt-5 pb-6 text-center text-page wide:rounded-md">
+        <div className="bg-accent px-4 pt-5 pb-6 text-center text-card wide:rounded-md">
           <p>{t.slip.give}</p>
-          <p className="my-2 text-code font-extrabold whitespace-nowrap condensed-ref">{ref}</p>
+          <p className="my-2 text-code font-extrabold whitespace-nowrap">{ref}</p>
           <p className="text-heading font-bold">{desk.name}</p>
           <p>{desk.place}</p>
           <p className="mt-1">{formatHours(desk.hours)}</p>

@@ -1,65 +1,56 @@
-import { SlidersHorizontal } from 'lucide-react'
+import { ChevronDown, SlidersHorizontal } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AccountButton } from '../components/AccountButton.tsx'
 import { Button, ButtonLink } from '../components/Button.tsx'
 import { FilterSheet } from '../components/FilterSheet.tsx'
 import { IconButton } from '../components/IconButton.tsx'
-import { LanguageSwitch } from '../components/LanguageSwitch.tsx'
+import { ItemCard } from '../components/ItemCard.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { SearchBox } from '../components/SearchBox.tsx'
 import { Sheet } from '../components/Sheet.tsx'
 import { EmptyState, ErrorState, Loading } from '../components/States.tsx'
-import { Tag } from '../components/Tag.tsx'
-import { TagPicture } from '../components/TagPicture.tsx'
 import { feedQuery, noNarrowing, readFilters, rememberCampus, type Filters } from '../lib/browse.ts'
-import { formatRelativeDay } from '../lib/format.ts'
+import { formatKes, formatRelativeDay } from '../lib/format.ts'
 import { t } from '../lib/i18n/index.ts'
 import { photoUrl } from '../lib/photo.ts'
 import { useFeed, useMeta } from '../lib/queries.ts'
 import { locationKeys, type Item, type Meta } from '../lib/types.ts'
 import { useTitle } from '../lib/useTitle.ts'
 
-// Two tags wide on a phone (one if the text is very large), then three, then five.
+// Two cards wide on a phone (one if the text is very large), then three, then four.
 const grid =
-  'grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-x-3 gap-y-4 px-4 pt-3.5 pb-5 mid:grid-cols-3 full:grid-cols-5'
+  'grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-3 px-4 pt-4 pb-6 mid:grid-cols-3 mid:gap-4 full:grid-cols-4'
 
 const placeholders = (
   <div className={grid}>
     {[0, 1, 2, 3].map((n) => (
-      <div key={n} className="tag">
-        <div className="aspect-[1/0.86] bg-line" />
-        <div className="mt-2.5 h-5 w-2/3 bg-manila-edge/50" />
-        <div className="mt-2 h-14 bg-manila-edge/30" />
+      <div key={n} className="overflow-hidden rounded-lg bg-card">
+        <div className="aspect-4/3 bg-wash" />
+        <div className="p-3">
+          <div className="h-4 w-4/5 rounded-sm bg-wash" />
+          <div className="mt-2 h-4 w-3/5 rounded-sm bg-wash" />
+          <div className="mt-3 h-6 w-1/2 rounded-sm bg-wash" />
+        </div>
       </div>
     ))}
   </div>
 )
 
-function ItemTag({ item }: { item: Item }) {
-  const title = item.title ?? t.item.idCardTitle(item.type)
-  return (
-    <li>
-      <Tag
-        to={`/items/${item.ref}`}
-        reference={item.ref}
-        title={title}
-        place={t.locations[item.location]}
-        date={formatRelativeDay(item.date)}
-        picture={
-          <TagPicture
-            src={item.photo ? photoUrl(item.photo) : null}
-            idCard={item.category === 'id_card'}
-            alt=""
-            lazy
-          />
-        }
-      />
-    </li>
-  )
+/** Where a found item is held, or what is offered for a lost one. Its status is that of the whole list. */
+function badge(item: Item, meta: Meta) {
+  if (item.type === 'found') return meta.desks.find((desk) => desk.id === item.desk)?.name
+  return item.reward === null ? undefined : t.item.rewardBadge(formatKes(item.reward))
 }
 
-function Results({ filters, narrowed, onClear }: { filters: Filters; narrowed: boolean; onClear: () => void }) {
+interface ResultsProps {
+  meta: Meta
+  filters: Filters
+  narrowed: boolean
+  onClear: () => void
+}
+
+function Results({ meta, filters, narrowed, onClear }: ResultsProps) {
   const feed = useFeed(feedQuery(filters), true)
   const items = feed.data?.pages.flatMap((page) => page.items) ?? []
   const empty = items.length === 0 && !feed.isPlaceholderData
@@ -99,7 +90,17 @@ function Results({ filters, narrowed, onClear }: { filters: Filters; narrowed: b
       <div aria-busy={feed.isPlaceholderData} className={feed.isPlaceholderData ? 'opacity-60' : undefined}>
         <ul className={grid}>
           {items.map((item) => (
-            <ItemTag key={item.ref} item={item} />
+            <li key={item.ref}>
+              <ItemCard
+                to={`/items/${item.ref}`}
+                photo={item.photo ? photoUrl(item.photo) : null}
+                category={item.category}
+                title={item.title ?? t.item.idCardTitle(item.type)}
+                place={t.locations[item.location]}
+                date={formatRelativeDay(item.date)}
+                badge={badge(item, meta)}
+              />
+            </li>
           ))}
         </ul>
         {feed.isError && <ErrorState error={feed.error} onRetry={() => void feed.fetchNextPage()} />}
@@ -137,8 +138,8 @@ function TypeTabs({ filters, linkTo }: { filters: Filters; linkTo: (type: Filter
           to={linkTo(type)}
           preventScrollReset
           aria-current={filters.type === type ? 'page' : undefined}
-          className={`flex min-h-11 min-w-11 items-center border-b-3 font-semibold ${
-            filters.type === type ? 'border-stamp text-ink' : 'border-transparent text-soft hover:text-ink'
+          className={`flex min-h-11 min-w-11 items-center border-b-2 font-semibold ${
+            filters.type === type ? 'border-accent text-ink' : 'border-transparent text-soft hover:text-ink'
           }`}
         >
           {t.browse[type](counts?.[type] ?? null)}
@@ -191,22 +192,21 @@ function Browse({ meta }: { meta: Meta }) {
       <PageHeader
         title={t.browse.title}
         end={
-          <>
-            <Button variant="text" onClick={() => setSheet('campus')}>
-              <span className="sr-only">{t.browse.campus}: </span>
-              {campus?.name ?? t.browse.allCampuses}
-            </Button>
-            {/* The top bar has it on a wide screen. */}
-            <span className="contents wide:hidden">
-              <AccountButton />
-            </span>
-          </>
+          // The top bar has it on a wide screen.
+          <span className="contents wide:hidden">
+            <AccountButton />
+          </span>
         }
       />
       <div className="px-4">
-        {/* The top bar has it on a wide screen. */}
-        <div className="mb-2 flex justify-end wide:hidden">
-          <LanguageSwitch />
+        <div className="-mt-2 mb-1">
+          <Button variant="text" onClick={() => setSheet('campus')}>
+            <span>
+              <span className="sr-only">{t.browse.campus}: </span>
+              {campus?.name ?? t.browse.allCampuses}
+            </span>
+            <ChevronDown aria-hidden className="-ml-1 size-5" />
+          </Button>
         </div>
         <div className="max-w-xl">
           <SearchBox
@@ -214,29 +214,31 @@ function Browse({ meta }: { meta: Meta }) {
             placeholder={filters.type === 'found' ? t.browse.searchFound : t.browse.searchLost}
             maxLength={meta.limits.text.searchMax}
             onSearch={search}
+            end={
+              <IconButton
+                label={narrowings ? t.browse.filtersOn(narrowings) : t.browse.filters}
+                onClick={() => setSheet('filters')}
+              >
+                <SlidersHorizontal aria-hidden className="size-5" />
+                {narrowings > 0 && <span className="text-accent">{narrowings}</span>}
+              </IconButton>
+            }
           />
         </div>
-        <div className="mt-3.5 flex items-center justify-between gap-3 border-b border-line">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 border-b border-line">
           <TypeTabs
             filters={filters}
             linkTo={(type) => `?${addressWith({ type })(params).toString()}`}
           />
-          <IconButton
-            label={narrowings ? t.browse.filtersOn(narrowings) : t.browse.filters}
-            onClick={() => setSheet('filters')}
-          >
-            <SlidersHorizontal aria-hidden />
-            {narrowings > 0 && <span className="text-stamp">{narrowings}</span>}
-          </IconButton>
+          {narrowings > 0 && (
+            <Button variant="text" onClick={() => change(noNarrowing)}>
+              {t.browse.clear}
+            </Button>
+          )}
         </div>
-        {narrowings > 0 && (
-          <Button variant="text" onClick={() => change(noNarrowing)}>
-            {t.browse.clear}
-          </Button>
-        )}
       </div>
 
-      <Results filters={filters} narrowed={narrowings > 0 || filters.q !== ''} onClear={clear} />
+      <Results meta={meta} filters={filters} narrowed={narrowings > 0 || filters.q !== ''} onClear={clear} />
 
       <FilterSheet
         open={sheet === 'filters'}

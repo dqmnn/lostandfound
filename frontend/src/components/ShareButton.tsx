@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { t } from '../lib/i18n/index.ts'
 import { IconButton } from './IconButton.tsx'
 
-/** Uses the phone's share sheet, or copies the address where there is none. */
+/** Lies over the item's photo. Uses the phone's share sheet, or copies the address where there is none. */
 export function ShareButton({ title }: { title: string }) {
   const [said, setSaid] = useState('')
 
@@ -25,10 +25,10 @@ export function ShareButton({ title }: { title: string }) {
 
   return (
     <>
-      <span role="status" className="mr-4 text-sm text-soft">
+      <span role="status" className="rounded-md bg-card text-sm font-medium not-empty:px-3 not-empty:py-2.5">
         {said}
       </span>
-      <IconButton label={t.item.share} onClick={() => void share()}>
+      <IconButton floating label={t.item.share} onClick={() => void share()}>
         <Share aria-hidden />
       </IconButton>
     </>

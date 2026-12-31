@@ -22,10 +22,10 @@ function Code({ code, desk, item }: { code: string; desk: string; item: string }
   const half = Math.ceil(code.length / 2)
   return (
     <>
-      <div className="-mx-4 bg-stamp px-4 pt-5 pb-30 text-center text-page wide:mx-0 wide:rounded-t-md">
+      <div className="-mx-4 bg-accent px-4 pt-5 pb-30 text-center text-card wide:mx-0 wide:rounded-t-md">
         <p>{t.pickup.show(desk)}</p>
         <p className="sr-only">{t.pickup.codeIs(code.split('').join(' '))}</p>
-        <p aria-hidden className="mt-3 flex justify-center gap-4.5 text-code font-extrabold condensed-ref">
+        <p aria-hidden className="mt-3 flex justify-center gap-4.5 text-code font-extrabold">
           <span>{code.slice(0, half)}</span>
           <span>{code.slice(half)}</span>
         </p>

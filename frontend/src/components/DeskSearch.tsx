@@ -28,7 +28,7 @@ export function DeskSearch({ reference }: { reference: Meta['reference'] }) {
         void navigate({ pathname: `/desk/items/${ref}`, search: params.toString() })
       }}
     >
-      <div className="flex min-h-13.5 items-center gap-2.5 rounded-md border-2 border-ink pr-1 pl-3.5 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-stamp">
+      <div className="flex min-h-13.5 items-center gap-2.5 rounded-md border border-field bg-card pr-1 pl-3.5 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent">
         <Search aria-hidden className="shrink-0" />
         <input
           value={text}

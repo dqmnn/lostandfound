@@ -36,7 +36,7 @@ function Entry({ entry, meta }: { entry: AuditEntry; meta: Meta | undefined }) {
       <h2 className="font-semibold">
         {(words.actions as Record<string, string>)[entry.action] ?? entry.action}
         {entry.ref && (
-          <Link to={`/desk/items/${entry.ref}`} className={`${buttonClass({ variant: 'text' })} ml-2 condensed-ref`}>
+          <Link to={`/desk/items/${entry.ref}`} className={`${buttonClass({ variant: 'text' })} ml-2`}>
             {entry.ref}
           </Link>
         )}

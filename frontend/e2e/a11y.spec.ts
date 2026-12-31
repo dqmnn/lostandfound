@@ -8,7 +8,7 @@ import { api, session, useSession } from './pages.ts'
 /**
  * Left out: `target-size` counts a control that is scrolled under the bottom bar as too small (the
  * other tests ask for 44px), and `label-content-name-mismatch` is experimental, and minds that a
- * tag in a list is named after its reference and title, not its place and date too.
+ * card in a list is named after its item, not its place and date too.
  */
 const leftOut = ['target-size', 'label-content-name-mismatch']
 

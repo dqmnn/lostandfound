@@ -90,7 +90,7 @@ function Queue({ meta, user, main }: { meta: Meta; user: User; main: boolean }) 
                 preventScrollReset
                 aria-current={view === each ? 'page' : undefined}
                 className={`flex min-h-11 min-w-11 items-center justify-center border-b-3 font-semibold ${
-                  view === each ? 'border-stamp text-ink' : 'border-transparent text-soft hover:text-ink'
+                  view === each ? 'border-accent text-ink' : 'border-transparent text-soft hover:text-ink'
                 }`}
               >
                 {t.desk.views[each]}

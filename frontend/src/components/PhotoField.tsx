@@ -28,7 +28,7 @@ export function PhotoField({ photo, hint, error, current = null, required = fals
       </p>
       {shown && <img src={shown} alt={t.photo.preview} className="mb-2.5 max-h-60 w-full rounded-md bg-wash object-contain" />}
       <label
-        className={`${buttonClass({ variant: 'line' })} has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-stamp`}
+        className={`${buttonClass({ variant: 'line' })} has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent`}
       >
         <Camera aria-hidden className="shrink-0" />
         {photo.working ? t.photo.working : shown ? t.photo.another : t.photo.choose}

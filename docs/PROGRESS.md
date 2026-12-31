@@ -157,10 +157,10 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## 10. New look: Browse and the item page (Opus)
 
-- [ ] `DESIGN.md` rewritten: photos lead, evergreen on off-white, no pill shapes
-- [ ] Tokens, fonts and shared components
-- [ ] Browse: calmer header, new cards; language and sign-in in the account sheet
-- [ ] Item page
+- [x] `DESIGN.md` rewritten: photos lead, evergreen on off-white, no pill shapes
+- [x] Tokens, fonts and shared components
+- [x] Browse: calmer header, new cards; language and sign-in in the account sheet
+- [x] Item page
 - [ ] Real photos for the demo, with their sources in `docs/photo-credits.md`
 - [ ] Owner has seen the real screens and agrees
 

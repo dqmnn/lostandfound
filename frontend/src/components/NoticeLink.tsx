@@ -9,7 +9,7 @@ export function NoticeLink() {
     <Link
       to="/mine/notifications"
       aria-label={unread ? t.notifications.unreadLink(unread) : t.notifications.title}
-      className="-mx-2.5 inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-md font-bold text-stamp hover:bg-wash"
+      className="-mx-2.5 inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-md font-bold text-accent hover:bg-wash"
     >
       <Bell aria-hidden className="text-ink" />
       {unread > 0 && <span>{unread}</span>}

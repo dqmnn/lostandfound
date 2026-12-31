@@ -52,7 +52,7 @@ export function Checkbox({ label, hint, ...rest }: CheckboxProps) {
   return (
     <div>
       <label className="flex min-h-11 cursor-pointer items-start gap-2.5 py-2.5 has-disabled:cursor-default has-disabled:text-soft">
-        <input {...rest} type="checkbox" aria-describedby={hint ? id : rest['aria-describedby']} className="size-6 shrink-0 accent-stamp" />
+        <input {...rest} type="checkbox" aria-describedby={hint ? id : rest['aria-describedby']} className="size-6 shrink-0 accent-accent" />
         <span>{label}</span>
       </label>
       {hint && (

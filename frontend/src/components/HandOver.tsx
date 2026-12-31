@@ -147,7 +147,7 @@ export function HandOver({ item, claim, meta, user, onDone, onOvertaken }: Props
                     }}
                     inputMode="numeric"
                     autoComplete="off"
-                    className="control text-center text-code! font-extrabold condensed-ref"
+                    className="control text-center text-code! font-extrabold"
                   />
                 )}
               </Field>

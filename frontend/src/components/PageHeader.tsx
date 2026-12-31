@@ -1,8 +1,5 @@
-import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { t } from '../lib/i18n/index.ts'
-import { IconButton } from './IconButton.tsx'
+import { BackButton } from './BackButton.tsx'
 
 interface Props {
   /** The page's `h1`. Leave out where the page draws its own. */
@@ -15,17 +12,13 @@ interface Props {
 }
 
 export function PageHeader({ title, back, end, as: Heading = 'h1' }: Props) {
-  const navigate = useNavigate()
-  const { key } = useLocation()
   return (
-    <div className="flex min-h-14 flex-wrap items-center gap-x-2 px-4">
-      {back !== undefined && (
-        // The first page of a visit has no page of the app behind it.
-        <IconButton label={t.back} onClick={() => void (key === 'default' ? navigate(back) : navigate(-1))}>
-          <ChevronLeft aria-hidden />
-        </IconButton>
+    <div className="flex min-h-16 flex-wrap items-center gap-x-2 px-4 pt-2">
+      {back !== undefined && <BackButton to={back} />}
+      {title && (
+        // A main page has a larger title than one that is gone back from.
+        <Heading className={`py-1 font-bold tracking-tight ${back === undefined ? 'text-page-title' : 'text-title'}`}>{title}</Heading>
       )}
-      {title && <Heading className="text-ref font-bold condensed-title">{title}</Heading>}
       {end && <div className="ml-auto flex items-center gap-3">{end}</div>}
     </div>
   )

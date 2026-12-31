@@ -60,7 +60,7 @@ export function NotificationsPage() {
                     {t.notifications.types[notice.type](notice.ref)}
                   </span>
                   <span className="block text-sm text-soft">
-                    {!notice.read && <span className="font-bold text-stamp">{t.notifications.new} </span>}
+                    {!notice.read && <span className="font-bold text-accent">{t.notifications.new} </span>}
                     <time dateTime={notice.createdAt} title={formatDay(notice.createdAt)}>
                       {formatRelativeDay(notice.createdAt)}
                     </time>

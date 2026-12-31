@@ -25,10 +25,16 @@ export function Button({ variant, inline, busy = false, type = 'button', onClick
   )
 }
 
+interface LinkProps extends ButtonLook {
+  to: string
+  onClick?: () => void
+  children: ReactNode
+}
+
 /** A link that looks like a button, for going somewhere rather than doing something. */
-export function ButtonLink({ to, variant, inline, children }: ButtonLook & { to: string; children: ReactNode }) {
+export function ButtonLink({ to, variant, inline, onClick, children }: LinkProps) {
   return (
-    <Link to={to} className={buttonClass({ variant, inline })}>
+    <Link to={to} onClick={onClick} className={buttonClass({ variant, inline })}>
       {children}
     </Link>
   )
