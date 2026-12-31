@@ -33,7 +33,11 @@ describe('reporting a found item', () => {
     for (const [who, view] of [[w.finder, 'owner'], [w.staff, 'staff'], [w.admin, 'admin']] as const) {
       expect((await w.get(`/items/${ref}`, who)).body).toMatchObject({ view })
     }
-    expect((await w.get(`/items?campus=${w.campus}`, w.finder)).body).toEqual({ items: [], nextCursor: null })
+    expect((await w.get(`/items?campus=${w.campus}`, w.finder)).body).toEqual({
+      items: [],
+      nextCursor: null,
+      counts: { found: 0, lost: 0 },
+    })
   })
 
   it('needs a signed-in person, a known desk, a location on its campus and a date that has come', async () => {

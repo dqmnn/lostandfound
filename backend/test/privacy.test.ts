@@ -68,7 +68,11 @@ describe('what the public sees', () => {
     }
     expect((await w.get(`/items/${found}`)).body).toMatchObject({ title: null, description: null })
     for (const q of ['Wanjiru', 'title-found', 'title-open', 'open-description', 'secret']) {
-      expect((await w.get(`/items?campus=${w.campus}&q=${q}`)).body, q).toEqual({ items: [], nextCursor: null })
+      expect((await w.get(`/items?campus=${w.campus}&q=${q}`)).body, q).toEqual({
+        items: [],
+        nextCursor: null,
+        counts: { found: 0, lost: 0 },
+      })
     }
     expect((await w.get(`/items?campus=${w.campus}&q=${found}`)).body).toMatchObject({ items: [{ ref: found }] })
   })

@@ -36,6 +36,19 @@ describe('the public feed', () => {
     expect(await refs('type=lost')).toEqual([lost])
   })
 
+  it('counts what matches of each type, whichever type is shown', async () => {
+    const { w } = await setUp()
+    await w.listed()
+    await w.listed({ category: 'books' })
+    await w.lost()
+    await w.reported()
+    const counts = async (query: string) =>
+      ((await w.get(`/items?campus=${w.campus}&${query}`)).body as { counts?: object }).counts
+
+    expect(await counts('type=found')).toEqual({ found: 2, lost: 1 })
+    expect(await counts('type=lost&category=books')).toEqual({ found: 1, lost: 0 })
+  })
+
   it('filters by category, location and dates', async () => {
     const { w, refs } = await setUp()
     const old = await w.listed({ date: '2026-01-10', location: 'parking_lot' })

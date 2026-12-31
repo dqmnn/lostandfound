@@ -2,6 +2,7 @@ import type { z } from 'zod'
 import { AppError } from '../errors.ts'
 import { signedIn, type Input } from '../middleware/handle.ts'
 import { Item, type ItemDoc } from '../models/Item.ts'
+import { itemTypes, type ItemType } from '../models/statuses.ts'
 import { User, type UserDoc } from '../models/User.ts'
 import { foundBody, lostBody, type feedQuery } from '../routes/schemas.ts'
 import { serializeItem } from '../serializers.ts'
@@ -31,11 +32,10 @@ async function showTo(user: UserDoc | undefined, item: ItemDoc) {
 
 export async function listItems({ query }: Input<undefined, z.infer<typeof feedQuery>>) {
   const { type, campus, category, location, from, to, q, cursor } = query
-  const types = type ? [type] : (['found', 'lost'] as const)
-  const conditions: Record<string, unknown>[] = [
-    { $or: types.map((each) => ({ type: each, status: listedStatus[each] })) },
-    afterCursor('date', cursor),
-  ]
+  const listed = (types: readonly ItemType[]) => ({
+    $or: types.map((each) => ({ type: each, status: listedStatus[each] })),
+  })
+  const conditions: Record<string, unknown>[] = []
   if (campus) conditions.push({ campus })
   if (category) conditions.push({ category })
   if (location) conditions.push({ location })
@@ -53,8 +53,18 @@ export async function listItems({ query }: Input<undefined, z.infer<typeof feedQ
       ],
     })
   }
-  const rows = await Item.find({ $and: conditions }).sort(newestFirst('date')).limit(pageLimit)
-  return toPage(rows, (item) => item.date, (item) => serializeItem(item, 'public'))
+  const count = (each: ItemType) => Item.countDocuments({ $and: [listed([each]), ...conditions] })
+  const [rows, counts] = await Promise.all([
+    Item.find({ $and: [listed(type ? [type] : itemTypes), afterCursor('date', cursor), ...conditions] })
+      .sort(newestFirst('date'))
+      .limit(pageLimit),
+    // How many of each type match, whichever is shown. Only the first page needs it.
+    cursor ? null : Promise.all(itemTypes.map(count)),
+  ])
+  return {
+    ...toPage(rows, (item) => item.date, (item) => serializeItem(item, 'public')),
+    ...(counts && { counts: { found: counts[0]!, lost: counts[1]! } }),
+  }
 }
 
 export async function getItem({ user, params }: Input<undefined, undefined>) {
