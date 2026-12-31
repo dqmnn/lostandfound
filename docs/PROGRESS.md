@@ -147,7 +147,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 - [x] Browser test of the whole flow with three accounts, plus a waiver and a walk-in
 - [x] Accessibility and keyboard check
-- [ ] README: problem, screenshots, flow, decisions, limits, M-Pesa concept, what changed since the coursework
+- [x] README: problem, screenshots, flow, decisions, limits, M-Pesa concept, what changed since the coursework
 - [x] Remove `docs/mockups/`
 - [ ] Fresh clone follows the README to a working demo
 - [ ] Final review (Opus)
