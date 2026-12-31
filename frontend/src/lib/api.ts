@@ -26,6 +26,25 @@ type Options = {
 
 type ErrorBody = { error?: { code?: string; fields?: Record<string, string> } }
 
+interface Page<Row> {
+  items: Row[]
+  nextCursor: string | null
+}
+
+/** Every row of one person's list, which is short. It stops after `maxPages` whatever the API says. */
+export async function allPages<Row>(path: string, signal?: AbortSignal, maxPages = 10): Promise<Row[]> {
+  const rows: Row[] = []
+  let cursor: string | null = null
+  for (let page = 0; page < maxPages; page++) {
+    const query: string = cursor ? `?${new URLSearchParams({ cursor })}` : ''
+    const answer: Page<Row> = await api<Page<Row>>(`${path}${query}`, { signal })
+    rows.push(...answer.items)
+    cursor = answer.nextCursor
+    if (!cursor) break
+  }
+  return rows
+}
+
 export async function api<T>(path: string, options: Options = {}): Promise<T> {
   const { method = 'GET', body, signal } = options
   const token = options.token ?? getToken() ?? undefined

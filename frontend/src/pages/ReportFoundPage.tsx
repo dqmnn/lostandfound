@@ -115,7 +115,7 @@ function FoundForm({ meta, lost }: { meta: Meta; lost: Item | null }) {
         <FormError error={failure} />
       </div>
       <ActionBar>
-        <div className="mx-auto w-full max-w-md">
+        <div className="mx-auto w-full max-w-md wide:px-4">
           <Button type="submit" busy={busy}>
             {busy ? t.report.sending : t.report.send}
           </Button>

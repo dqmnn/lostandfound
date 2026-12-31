@@ -49,9 +49,11 @@ export function PhotoField({ photo, hint, error, current = null }: Props) {
           {t.photo.remove}
         </Button>
       )}
-      <p id={`${id}-error`} role="alert" className="mt-1.5 text-note font-semibold text-red empty:hidden">
-        {problem}
-      </p>
+      {problem && (
+        <p id={`${id}-error`} role="alert" className="mt-1.5 text-note font-semibold text-red">
+          {problem}
+        </p>
+      )}
     </div>
   )
 }

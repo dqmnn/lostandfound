@@ -11,10 +11,11 @@ import { TagLarge } from '../components/Tag.tsx'
 import { TagPicture } from '../components/TagPicture.tsx'
 import { Timeline } from '../components/Timeline.tsx'
 import { ApiError } from '../lib/api.ts'
+import { claimOn, claimSentence } from '../lib/claimView.ts'
 import { t } from '../lib/i18n/index.ts'
 import { itemFacts, itemSteps, nextSentence } from '../lib/itemView.ts'
 import { usePhoto } from '../lib/photo.ts'
-import { useItem, useMeta } from '../lib/queries.ts'
+import { useItem, useMeta, useMyClaims } from '../lib/queries.ts'
 import type { Item, Meta } from '../lib/types.ts'
 import { useTitle } from '../lib/useTitle.ts'
 
@@ -27,14 +28,17 @@ function ItemView({ item, meta }: { item: Item; meta: Meta }) {
   const photo = usePhoto(item.category === 'id_card' ? null : item.photo, !isListed)
   const steps = itemSteps(item)
   const saved = (useLocation().state as { saved?: boolean } | null)?.saved === true
-  // A finder cannot claim what they reported, nor an owner find their own.
-  const action = !isListed || item.view === 'owner' ? null : item.type
+  const claims = useMyClaims()
+  const claim = claimOn(claims.data, item.ref)
+  // A finder cannot claim what they reported, nor an owner find their own. Someone signed in
+  // is offered nothing until it is known whether they have claimed it already.
+  const action = !isListed || item.view === 'owner' || claim || claims.isLoading ? null : item.type
 
   return (
     <>
       <PageHeader back="/" end={<ShareButton title={title} />} />
       {saved && (
-        <p role="status" className="mx-auto mb-2 w-full max-w-md px-4 font-semibold text-stamp">
+        <p role="status" className="mx-auto mb-7 w-full max-w-md px-4 font-semibold text-stamp">
           {t.report.saved}
         </p>
       )}
@@ -51,7 +55,13 @@ function ItemView({ item, meta }: { item: Item; meta: Meta }) {
         {/* On a phone the box disappears, so the action bar can stay at the bottom of the whole page. */}
         <div className="contents wide:block">
           <div className="mx-auto w-full max-w-md px-4 pb-5 wide:max-w-none wide:px-0 wide:pt-2 wide:[&>section:first-child>h2]:mt-0">
-            {isListed && <CostSection item={item} meta={meta} />}
+            {claim && (
+              <section>
+                <h2 className="mt-6 mb-2 text-heading font-bold">{t.claim.yours}</h2>
+                <p>{claimSentence(claim, meta)}</p>
+              </section>
+            )}
+            {isListed && !claim && <CostSection item={item} meta={meta} />}
             {item.description && (
               <section>
                 <h2 className="mt-6 mb-2 text-heading font-bold">{t.item.description}</h2>
@@ -92,6 +102,11 @@ function ItemView({ item, meta }: { item: Item; meta: Meta }) {
             </section>
           </div>
           {item.view === 'owner' && <OwnerActions item={item} />}
+          {claim && (
+            <ActionBar>
+              <ButtonLink to={`/claims/${claim.id}`}>{t.claim.see}</ButtonLink>
+            </ActionBar>
+          )}
           {action && (
             <ActionBar>
               {action === 'found' ? (
@@ -122,6 +137,8 @@ export function ItemPage() {
   const item = useItem(ref)
   const meta = useMeta()
   const gone = item.error instanceof ApiError && item.error.code === 'NOT_FOUND'
+  // A claimed item leaves the list while it is held, but its claim can still be opened.
+  const claim = claimOn(useMyClaims().data, ref)
   useTitle(item.data ? t.item.tabTitle(item.data.ref, item.data.title ?? t.item.idCardTitle(item.data.type)) : gone ? t.item.gone : ref)
 
   if (item.data && meta.data) return <ItemView item={item.data} meta={meta.data} />
@@ -134,8 +151,14 @@ export function ItemPage() {
         <EmptyState
           as="h1"
           title={t.item.gone}
-          hint={t.item.goneHint}
-          action={<ButtonLink to="/">{t.item.browseInstead}</ButtonLink>}
+          hint={claim ? t.claim.stillYours : t.item.goneHint}
+          action={
+            claim ? (
+              <ButtonLink to={`/claims/${claim.id}`}>{t.claim.see}</ButtonLink>
+            ) : (
+              <ButtonLink to="/">{t.item.browseInstead}</ButtonLink>
+            )
+          }
         />
       ) : (
         <>

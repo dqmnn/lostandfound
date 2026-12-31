@@ -1,8 +1,8 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
-import { api } from './api.ts'
+import { allPages, api } from './api.ts'
 import { useToken } from './session.ts'
-import type { Feed, Item, Meta, User } from './types.ts'
+import type { Claim, Feed, Item, Meta, User } from './types.ts'
 
 /** Campuses, desks and the rules the screens need. It changes rarely. */
 export const useMeta = () =>
@@ -52,5 +52,27 @@ export function useItem(ref: string, enabled = true) {
     enabled,
     queryKey: ['item', ref, token],
     queryFn: ({ signal }) => api<Item>(`/items/${encodeURIComponent(ref)}`, { signal }),
+  })
+}
+
+/** The person's claims, newest first. */
+export function useMyClaims() {
+  const token = useToken()
+  return useQuery({
+    queryKey: ['claims', token],
+    queryFn: ({ signal }) => allPages<Claim>('/me/claims', signal),
+    enabled: token !== null,
+  })
+}
+
+/** An item the person reported, with what a finder stands to get from it. */
+export type MyItem = Item & { earning: { status: string; amount: number } | null }
+
+export function useMyItems() {
+  const token = useToken()
+  return useQuery({
+    queryKey: ['my-items', token],
+    queryFn: ({ signal }) => allPages<MyItem>('/me/items', signal),
+    enabled: token !== null,
   })
 }

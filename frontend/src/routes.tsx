@@ -3,6 +3,8 @@ import { Layout } from './components/Layout.tsx'
 import { RequireUser } from './components/RequireUser.tsx'
 import { RegisterPage, SignInPage } from './pages/AuthPages.tsx'
 import { BrowsePage } from './pages/BrowsePage.tsx'
+import { ClaimFormPage } from './pages/ClaimFormPage.tsx'
+import { ClaimPage } from './pages/ClaimPage.tsx'
 import { CrashPage } from './pages/CrashPage.tsx'
 import { ItemPage } from './pages/ItemPage.tsx'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
@@ -30,6 +32,8 @@ export const routes: RouteObject[] = [
               { path: '/report/lost', element: <ReportLostPage /> },
               { path: '/items/:ref/edit', element: <EditReportPage /> },
               { path: '/items/:ref/slip', element: <SlipPage /> },
+              { path: '/items/:ref/claim', element: <ClaimFormPage /> },
+              { path: '/claims/:id', element: <ClaimPage /> },
             ],
           },
           { path: '*', element: <NotFoundPage /> },

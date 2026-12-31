@@ -115,6 +115,36 @@ export interface Item {
   details?: { contents: string; marks: string; lastSpot: string }
 }
 
+export type ClaimStatus =
+  | 'pending'
+  | 'approved'
+  | 'paid'
+  | 'collected'
+  | 'rejected'
+  | 'withdrawn'
+  | 'expired'
+  | 'refunded'
+
+export type WaiverReason = 'id_card' | 'hardship'
+
+/** A claim as `GET /me/claims` sends it to the person who made it. */
+export interface Claim {
+  id: string
+  status: ClaimStatus
+  createdAt: string
+  rejectReason: string | null
+  rejectCode: 'returned_to_other' | null
+  paidAt: string | null
+  expiresAt: string | null
+  lostRef: string
+  waiverRequest: { reason: WaiverReason; note?: string | null } | null
+  waiver: { reason: WaiverReason; note?: string | null } | null
+  dispute: { reason: string; resolution: 'refunded' | 'dismissed' | null; note: string | null } | null
+  /** In its public form, whatever the item's status. */
+  item: Omit<Item, 'view'>
+  payment: { status: string; amount: number } | null
+}
+
 export interface Desk {
   id: string
   campus: string
@@ -132,6 +162,7 @@ export interface Meta {
   campuses: { key: string; name: string; locations: LocationKey[] }[]
   desks: Desk[]
   limits: {
+    maxOpenClaims: number
     maxReward: number
     passwordMin: number
     photoMaxBytes: number

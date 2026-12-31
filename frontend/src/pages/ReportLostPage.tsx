@@ -62,7 +62,7 @@ function LostForm({ meta, report }: { meta: Meta; report: Item | null }) {
         <FormError error={failure} />
       </div>
       <ActionBar>
-        <div className="mx-auto w-full max-w-md">
+        <div className="mx-auto w-full max-w-md wide:px-4">
           <Button type="submit" busy={busy}>
             {busy ? t.report.sending : report ? t.report.save : t.report.send}
           </Button>

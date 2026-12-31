@@ -106,8 +106,8 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 - [x] Sign in, register, demo sign-in, return to where you were
 - [x] Report lost and found, with photo; desk slip
-- [ ] Claim, with waiver request and lost report written in place
-- [ ] Payment, pickup code, dispute
+- [x] Claim, with waiver request and lost report written in place
+- [x] Payment, pickup code, dispute
 - [ ] My items, matches, notifications
 
 ## 6. Desk and admin (Sonnet)

@@ -31,6 +31,7 @@ export const meta: Meta = {
     },
   ],
   limits: {
+    maxOpenClaims: 3,
     maxReward: 100_000,
     passwordMin: 8,
     photoMaxBytes: 2 * 1024 * 1024,

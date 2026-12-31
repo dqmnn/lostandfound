@@ -15,11 +15,13 @@ interface Props {
   errors: Errors
   photo: PhotoUpload
   currentPhoto?: string | null
+  /** Who sees the photo, where it is not the usual. */
+  photoHint?: string
   /** Goes under the title, for the category. */
   children?: ReactNode
 }
 
-export function LostFields({ meta, category, values, errors, photo, currentPhoto = null, children }: Props) {
+export function LostFields({ meta, category, values, errors, photo, currentPhoto = null, photoHint, children }: Props) {
   const { text, maxReward } = meta.limits
   const [campus, setCampus] = useState(values.campus ?? meta.campuses[0]!.key)
   const places = meta.campuses.find((each) => each.key === campus)?.locations ?? meta.locations
@@ -127,7 +129,7 @@ export function LostFields({ meta, category, values, errors, photo, currentPhoto
       </Field>
       <PhotoField
         photo={photo}
-        hint={idCard ? t.photo.idCard : t.photo.lostHint}
+        hint={idCard ? t.photo.idCard : (photoHint ?? t.photo.lostHint)}
         error={errors.photo}
         current={currentPhoto}
       />
