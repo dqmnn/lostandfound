@@ -120,7 +120,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 - [x] Check-in and walk-in
 - [x] Claim comparison: approve, waive, reject
 - [x] Hand over, refund, reissue, move
-- [ ] Admin: ledger, disputes, users, desks, disposal, a few useful numbers
+- [x] Admin: ledger, disputes, users, desks, disposal, a few useful numbers
 
 ## Review B (Opus)
 

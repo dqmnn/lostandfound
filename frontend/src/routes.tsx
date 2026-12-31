@@ -2,13 +2,19 @@ import type { RouteObject } from 'react-router-dom'
 import { Layout } from './components/Layout.tsx'
 import { RequireRole } from './components/RequireRole.tsx'
 import { RequireUser } from './components/RequireUser.tsx'
+import { AdminPage } from './pages/AdminPage.tsx'
+import { AuditPage } from './pages/AuditPage.tsx'
 import { RegisterPage, SignInPage } from './pages/AuthPages.tsx'
 import { BrowsePage } from './pages/BrowsePage.tsx'
 import { ClaimFormPage } from './pages/ClaimFormPage.tsx'
 import { ClaimPage } from './pages/ClaimPage.tsx'
 import { CrashPage } from './pages/CrashPage.tsx'
+import { DeskFormPage } from './pages/DeskFormPage.tsx'
 import { DeskItemPage } from './pages/DeskItemPage.tsx'
 import { DeskPage } from './pages/DeskPage.tsx'
+import { DesksPage } from './pages/DesksPage.tsx'
+import { DisputesPage } from './pages/DisputesPage.tsx'
+import { LedgerPage } from './pages/LedgerPage.tsx'
 import { ItemPage } from './pages/ItemPage.tsx'
 import { MinePage } from './pages/MinePage.tsx'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
@@ -17,6 +23,7 @@ import { ReportFoundPage } from './pages/ReportFoundPage.tsx'
 import { EditReportPage, ReportLostPage } from './pages/ReportLostPage.tsx'
 import { ReportPage } from './pages/ReportPage.tsx'
 import { SlipPage } from './pages/SlipPage.tsx'
+import { UsersPage } from './pages/UsersPage.tsx'
 import { WalkInPage } from './pages/WalkInPage.tsx'
 
 export const routes: RouteObject[] = [
@@ -42,6 +49,19 @@ export const routes: RouteObject[] = [
               { path: '/claims/:id', element: <ClaimPage /> },
               { path: '/mine', element: <MinePage /> },
               { path: '/mine/notifications', element: <NotificationsPage /> },
+              {
+                element: <RequireRole roles={['admin']} />,
+                children: [
+                  { path: '/admin', element: <AdminPage /> },
+                  { path: '/admin/ledger', element: <LedgerPage /> },
+                  { path: '/admin/disputes', element: <DisputesPage /> },
+                  { path: '/admin/users', element: <UsersPage /> },
+                  { path: '/admin/desks', element: <DesksPage /> },
+                  { path: '/admin/desks/new', element: <DeskFormPage /> },
+                  { path: '/admin/desks/:id', element: <DeskFormPage /> },
+                  { path: '/admin/audit', element: <AuditPage /> },
+                ],
+              },
               {
                 element: <RequireRole roles={['staff', 'admin']} />,
                 children: [

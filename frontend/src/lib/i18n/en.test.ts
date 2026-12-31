@@ -20,6 +20,15 @@ describe('the dictionary', () => {
     expect(Object.keys(en.notifications.types)).toEqual([...notificationTypes])
   })
 
+  it('has words for every action the activity list can hold', () => {
+    const actions = Object.values(sources).flatMap((source) =>
+      [...source.matchAll(/audit\(session, '([a-z_]+)'/g)].map((match) => match[1]!),
+    )
+
+    expect(actions.length).toBeGreaterThan(20)
+    expect(actions.filter((action) => !(action in en.admin.audit.actions))).toEqual([])
+  })
+
   it('has a message for every error code the API sends', () => {
     const codes = Object.values(sources).flatMap((source) =>
       [...source.matchAll(/(?:AppError\(\d+, |code: |\? )'([A-Z]+(?:_[A-Z]+)*)'/g)].map((match) => match[1]!),

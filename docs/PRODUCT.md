@@ -88,7 +88,7 @@ JSON under `/api`. Bearer token. Errors: `{ "error": { "code": "CLAIM_LIMIT", "f
 | `GET /desk/queue`; `POST /desk/walk-ins`; `POST /desk/items/:ref/check-in`, `/move`; `GET /desk/items/:ref/claims` | staff | |
 | `POST /desk/claims/:id/approve`, `/reject`, `/refund`, `/reissue-code` | staff | `approve` takes an optional waiver |
 | `POST /desk/pickup` | staff | `{ ref, code }` |
-| `GET /admin/stats`, `/ledger`, `/disputes`, `/users`, `/audit`; `POST /admin/disputes/:id/resolve`; `PATCH /admin/users/:id`; `GET, POST, PATCH /admin/desks`; `POST /admin/items/:ref/dispose` | admin | |
+| `GET /admin/stats`, `/ledger`, `/disputes`, `/users?q`, `/audit`; `POST /admin/disputes/:id/resolve`; `PATCH /admin/users/:id`; `GET, POST, PATCH /admin/desks`; `POST /admin/items/:ref/dispose` | admin | |
 
 **Security:** rate limits on sign-in, claims and pickup; `helmet`; CORS allow-list from the environment; bcrypt; tokens expire after 7 days; a banned user's token stops working at once; an admin cannot change their own role.
 

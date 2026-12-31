@@ -238,6 +238,60 @@ export interface QueueRow extends DeskItem {
   claims: { count: number; oldestAt: string; waiverAsked: boolean } | null
 }
 
+export interface AdminUser extends User {
+  banned: boolean
+  /** A shared demo account, which cannot be changed. */
+  demo: boolean
+  createdAt: string
+}
+
+type Money = { amount: number; finderShare: number; deskShare: number }
+
+export interface Stats {
+  found: Partial<Record<ItemStatus, number>>
+  claims: Partial<Record<ClaimStatus, number>>
+  /** Sums by the state of the payment. */
+  money: Partial<Record<PaymentStatus, Money>>
+  disputes: number
+  uncollected: number
+  disposable: number
+  users: number
+}
+
+export type PaymentStatus = 'awaiting_payment' | 'escrowed' | 'released' | 'disputed' | 'refunded' | 'cancelled'
+
+export interface LedgerRow extends Money {
+  id: string
+  claimId: string
+  ref: string
+  desk: string
+  status: PaymentStatus
+  payer: Person | null
+  finder: Person | null
+  createdAt: string
+}
+
+export interface DisputeRow {
+  claimId: string
+  ref: string
+  desk: string
+  reason: string
+  openedAt: string
+  claimant: Person | null
+  amount: number
+}
+
+export interface AuditEntry {
+  id: string
+  action: string
+  at: string
+  actor: { id: string; name: string } | null
+  ref: string | null
+  deskId: string | null
+  fromDeskId: string | null
+  reason: string | null
+}
+
 export interface Meta {
   demo: boolean
   currency: string

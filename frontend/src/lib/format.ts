@@ -67,12 +67,24 @@ export const formatNumber = (value: number, lang: Language = language) =>
 
 export const formatKes = (amount: number, lang: Language = language) => t.money.kes(formatNumber(amount, lang))
 
+/** "Mon" for day 1, "Sun" for day 7. */
+export const formatWeekday = (day: number, lang: Language = language) =>
+  // 2024-01-01 was a Monday.
+  new Intl.DateTimeFormat(locales[lang], { weekday: 'short', timeZone: 'UTC' }).format(Date.UTC(2024, 0, day))
+
+/** "Wed 14 Oct, 9:40". */
+export const formatMoment = (value: string, lang: Language = language) =>
+  t.dates.dayAndTime(
+    formatDay(value, lang),
+    new Intl.DateTimeFormat(locales[lang], { timeZone, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).format(
+      toDate(value),
+    ),
+  )
+
 /** "Mon to Fri, 8:00 to 17:00". Day 1 is Monday. */
 export function formatHours(hours: { days: number[]; open: string; close: string }, lang: Language = language) {
   const days = [...hours.days].sort((a, b) => a - b)
-  // 2024-01-01 was a Monday.
-  const name = (day: number) =>
-    new Intl.DateTimeFormat(locales[lang], { weekday: 'short', timeZone: 'UTC' }).format(Date.UTC(2024, 0, day))
+  const name = (day: number) => formatWeekday(day, lang)
   const first = days[0]!
   const last = days.at(-1)!
   const unbroken = days.length > 2 && last - first === days.length - 1

@@ -3,16 +3,19 @@ import { t } from '../lib/i18n/index.ts'
 import { usePhoto } from '../lib/photo.ts'
 import type { DeskItem, Person } from '../lib/types.ts'
 
-/** A person's name, with contact details for those who are sent them. */
-export function PersonLines({ person }: { person: Person }) {
-  const sent = person.email !== undefined
+/** Contact details, for those who are sent them. */
+export function Contact({ person }: { person: Person }) {
+  if (person.email === undefined) return null
   const contacts = [person.email, person.phone].filter(Boolean)
+  return <span className="block font-normal">{contacts.length ? contacts.join(', ') : t.desk.contact.hidden}</span>
+}
+
+/** A person's name, with those details. */
+export function PersonLines({ person }: { person: Person }) {
   return (
     <>
       <span className="block">{person.name}</span>
-      {sent && (
-        <span className="block font-normal">{contacts.length ? contacts.join(', ') : t.desk.contact.hidden}</span>
-      )}
+      <Contact person={person} />
     </>
   )
 }
