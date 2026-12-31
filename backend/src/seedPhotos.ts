@@ -1,4 +1,4 @@
-// The demo's photos: a simple drawing of each thing, small and carrying nobody's licence.
+// The demo's photos: free stock, with their sources in docs/photo-credits.md.
 import { readFileSync } from 'node:fs'
 
 export type SeedPicture =

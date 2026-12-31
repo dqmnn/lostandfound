@@ -4,10 +4,10 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## Handover
 
-- **Last done:** the final review. Every stage is finished. **The owner has not read the Swahili yet.**
-- **Next:** only the Owner boxes at the end of this file.
+- **Last done:** stage 10, the new look on Browse and the item page, with real photos in the demo. The other pages have the new colours and font but still their old layout. **The owner has not read the Swahili yet.**
+- **Next:** the owner looks at the real screens. Stage 11 starts only when they agree.
 - **Focus and announcements:** `lib/focus.ts`; a control that its own action removes uses `useKeepFocus`. `e2e/a11y.spec.ts` runs axe over one page of each kind (two rules left out, said there why).
-- **Languages:** `lib/i18n/en.ts` and `sw.ts`; add every new line to both (the build fails otherwise, and `sw.test.ts` catches lines left in English). The choice is in `localStorage` (`language`) and changing it reloads the page. `LanguageSwitch` is in the top bar, on Browse and the sign-in pages on a phone, and in the account sheet. The browser words dates and "2 hours ago". Browser tests run in `en-GB`.
+- **Languages:** `lib/i18n/en.ts` and `sw.ts`; add every new line to both (the build fails otherwise, and `sw.test.ts` catches lines left in English). The choice is in `localStorage` (`language`) and changing it reloads the page. `LanguageSwitch` is in the account sheet (visitors can open it too) and on the sign-in pages. The browser words dates and "2 hours ago". Browser tests run in `en-GB`.
 - **QR codes:** `QrCode` draws one (`uqr`). The pickup code follows `#`, and `lib/scan.ts` takes it out of the address before the router starts; it is kept in memory only and dropped when the session changes, so signed-out staff scan again. `e2e/qr.spec.ts` decodes both codes and looks for the code in every address.
 - **Known problems:**
   - Native date and time boxes follow the browser's own language, not the app's choice. Desk names, campus names and what people typed stay in English. Changing language forgets a scanned pickup code, so it is scanned again.
@@ -31,7 +31,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
   - **API and session:** `api()` sends the token (a `Blob` body is sent as it is, for photos) and ends the session on `UNAUTHENTICATED` or `BANNED` (the frame then shows the blocked screen). `allPages()` reads a whole list. `lib/session.ts`: `signIn`, `signOut`, `useToken`, `useEnded`. `lib/queries.ts`: `useUser`, `useMeta`, `useItem`, `useFeed`, `useMyClaims`, `useMyItems`, `useMyMatches`, `useNotices`, `useUnread`, `useRefresh` (ask for everything again after a change), `useDeskClaims`, `useStats`, `usePaged` with `PagedList` ("Show more"). Put the token in the key of any private query (all but `meta` and `feed` are dropped when the session changes).
   - **Forms** (`lib/form.ts`): `useForm()` checks the boxes (`noValidate`, native attributes, every control needs a `name`), shows `VALIDATION` fields, moves to the first problem and sends once; `FieldError` marks one box; `useAction()` is the same guard without a form; `textOf`. `FormError` shows what failed. `lib/unsaved.ts` with `LeaveDialog` warns before typed text is lost.
   - **Photos:** `usePhoto(id, isPrivate)` in `lib/photo.ts` shows one; `usePhotoUpload()` in `lib/photoUpload.ts` with `PhotoField` shrinks, previews and uploads one.
-  - **Components:** `Button`, `ButtonLink` (`variant`: solid, line, danger, text; `inline`; `busy`), `IconButton`, `Field`, `Checkbox`, `Sheet`, `Dialog`, `ConfirmAction` (a button that asks first, then refreshes), `ActionBar`, `PageHeader` (`title`, `back`, `end`, `as`), `MetaGate` (header, then content once `/meta` is here), `Tag`, `TagLarge`, `Stamp` (`fresh` after a change), `TagPicture`, `DataList`, `Timeline`, `EmptyState`, `ErrorState`, `Loading`, `Split`, `CategorySelect`, `LostFields`, `AccountButton`, `NoticeLink`.
+  - **Components:** `Button`, `ButtonLink` (`variant`: solid, line, danger, text; `inline`; `busy`), `IconButton`, `Field`, `Checkbox`, `Sheet`, `Dialog`, `ConfirmAction` (a button that asks first, then refreshes), `ActionBar`, `PageHeader` (`title`, `back`, `end`, `as`), `MetaGate` (header, then content once `/meta` is here), `ItemCard`, `ItemPhoto` (4:3, with the placeholders), `Badge` (`accent` or `neutral`), `Card`, `Facts` (`stacked` for long terms), `BackButton` (`floating` over a photo), `DataList`, `Timeline`, `EmptyState`, `ErrorState`, `Loading`, `Split`, `CategorySelect`, `LostFields`, `AccountButton`, `NoticeLink`.
   - **Page rules:** one `h1`; call `useTitle()`. A page with an `ActionBar` loses the bottom navigation on phones: make it the last child of a column that fills the page (see `ClaimPage.tsx`). Breakpoints are `mid` (600px), `wide` (900px) and `full` (1100px). Only the colours in `index.css` exist.
   - **Desk and admin:** `lib/desk.ts` (typed references, the words on a queue row, `steady` so a refreshed list does not move). `ConfirmAction` takes `onOvertaken` for when someone else got there first, `ReasonAction` is one that needs a few words, `DeskNotice` says what happened. Also `QueueList`, `DeskRecord`, `ClaimCompare`, `ClaimDecision`, `HandOver`, `ItemActions`, `CheckInForm`, `IntakeFields`, `FoundFields`, `AdminFrame`.
   - **Notifications:** `lib/notices.ts` says where each type leads, by role.
@@ -161,7 +161,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 - [x] Tokens, fonts and shared components
 - [x] Browse: calmer header, new cards; language and sign-in in the account sheet
 - [x] Item page
-- [ ] Real photos for the demo, with their sources in `docs/photo-credits.md`
+- [x] Real photos for the demo, with their sources in `docs/photo-credits.md`
 - [ ] Owner has seen the real screens and agrees
 
 ## 11. New look: every other screen (Sonnet)
