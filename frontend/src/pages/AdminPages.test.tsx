@@ -79,7 +79,7 @@ describe('admin pages', () => {
     expect(sent).toEqual([])
     await userEvent.selectOptions(within(dialog).getByRole('combobox', { name: t.admin.users.desk }), 'desk1')
     await userEvent.click(within(dialog).getByRole('button', { name: t.admin.users.save }))
-    expect(await screen.findByRole('status')).toHaveTextContent(t.admin.users.roleChanged('Ben'))
+    expect(await screen.findByText(t.admin.users.roleChanged('Ben'))).toHaveAttribute('role', 'status')
 
     await userEvent.click(within(rowOf('Ben')).getByRole('button', { name: t.admin.users.block }))
     dialog = screen.getByRole('dialog', { name: t.admin.users.blockTitle('Ben') })

@@ -30,6 +30,17 @@ export const sw: Dictionary = {
   close: 'Funga',
   loading: 'Inapakia…',
   retry: 'Jaribu tena',
+  waking: {
+    starting: {
+      title: 'Mfumo unaamka',
+      hint: 'Hulala wakati hakuna anayeutumia. Kwa kawaida huchukua hadi dakika moja. Ukurasa utafunguka wenyewe, kwa hivyo huhitaji kuupakia upya.',
+    },
+    slow: { title: 'Karibu tayari', hint: 'Inachukua muda mrefu kuliko kawaida. Bado tunajaribu.' },
+    silent: {
+      title: 'Mfumo haujibu',
+      hint: 'Angalia mtandao wako, au ujaribu tena baada ya dakika chache.',
+    },
+  },
   pageTitle: (page: string) => `${page} · Campus Lost & Found`,
 
   categories: {

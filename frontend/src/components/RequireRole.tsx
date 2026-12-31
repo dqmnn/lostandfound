@@ -5,6 +5,7 @@ import type { Role } from '../lib/types.ts'
 import { useTitle } from '../lib/useTitle.ts'
 import { ButtonLink } from './Button.tsx'
 import { EmptyState, ErrorState, Loading } from './States.tsx'
+import { WakingNotice } from './WakingNotice.tsx'
 
 function NotAllowed({ title, hint }: { title: string; hint: string }) {
   useTitle(title)
@@ -15,7 +16,12 @@ function NotAllowed({ title, hint }: { title: string; hint: string }) {
 export function RequireRole({ roles }: { roles: Role[] }) {
   const me = useMe()
   if (!me.data) {
-    return me.error ? <ErrorState error={me.error} busy={me.isFetching} onRetry={() => void me.refetch()} /> : <Loading />
+    return (
+      <>
+        <WakingNotice />
+        {me.error ? <ErrorState error={me.error} busy={me.isFetching} onRetry={() => void me.refetch()} /> : <Loading />}
+      </>
+    )
   }
   if (roles.includes(me.data.role)) return <Outlet />
   return roles.includes('staff') ? (

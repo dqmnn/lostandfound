@@ -58,6 +58,7 @@ Schibsted Grotesk variable, self-hosted (`@fontsource-variable/schibsted-grotesk
 - **DataList:** the rows of every queue, ledger and history, in one white card with hairlines between: `RowPhoto`, the item's name, its reference quietly beneath where staff need it, what is going on, and one action (`RowLink`): a word where it does something, a chevron where it only opens the row.
 - **Forms:** the photo first, then the boxes in cards by subject, such as "The item", "Where and when" and "Private details". Labels stay above the boxes.
 - **Card**, **Facts** (term and value rows in a card), **Bottom action bar**, **Sheet**, **Dialog** (only to confirm something that cannot be undone), **Field**, **Button** (solid, line, danger, text), **Timeline**, **EmptyState**.
+- **WakingNotice:** below the head of any page once the API has kept someone waiting for four seconds: what is going on, how long it takes, and a thin moving bar, since nobody knows how far it is. It goes by itself.
 - **The paper tag** that the desk prints is black on white and has its own plain layout.
 
 ## Never
