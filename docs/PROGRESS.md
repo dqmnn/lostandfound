@@ -4,22 +4,26 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## Handover
 
-- **Last done:** stage 4, design base: tokens, the English dictionary, shared components, the frame, Browse and the item page.
-- **Next:** stage 5, user side.
+- **Last done:** stage 5, user side: sign in and register, reports with photos and the desk slip, claims, demo payment, pickup code, disputes, My items and notifications.
+- **Next:** stage 6, desk and admin.
 - **Known problems:**
   - The first three stage 2 commits each have one unused import, so lint and types fail on those commits alone. The later commits are fine.
-  - The backend tests take about 40 seconds, most of it database work.
-  - A real payment provider would need a route for its answers, and a refund for money that arrives after an approval ended.
-  - The item page does not know that the signed-in person already claimed the item, so it still offers "This is mine" (the API would answer `ALREADY_CLAIMED`). Stage 5 can check `GET /me/claims`.
-  - A banned person's token answers `BANNED`, which does not sign them out.
-- **Built in stage 4** (all under `frontend/src`; look in the file before writing a new one):
-  - **Routes** are in `routes.tsx`. Links already point to these, which show "Page not found" until built: `/items/:ref/claim`, `/report`, `/report/found` (also with `?lost=LF-0001`), `/report/lost`, `/mine`, `/desk`. Nothing links to sign-in yet.
-  - **Text:** `t` from `lib/i18n`. Values and plurals are functions. `t.next[status](facts)` says what happens next, `t.errors` has every API code, and `errorMessage(error)` in `lib/errors.ts` picks one. Field messages for `VALIDATION` are still to write. A new language is a `Dictionary` added in `lib/i18n/index.ts`; `t` is chosen when the app loads.
-  - **Formats** (`lib/format.ts`): `formatDay`, `formatRelativeDay`, `formatDayTime`, `formatHours`, `formatNumber`, `formatKes`, in campus time. `splitReward` is in `lib/money.ts`.
-  - **API and session:** `api()` sends the token itself and signs out on `UNAUTHENTICATED`. `signIn(token)`, `signOut()`, `useToken()` in `lib/session.ts`; `useUser()`, `useMeta()`, `useItem()`, `useFeed()` in `lib/queries.ts`. Put the token in the key of any private query (all but `meta` and `feed` are dropped when the session changes). `usePhoto(id, isPrivate)` in `lib/photo.ts` gives an address to show; uploading still needs its own helper.
-  - **Components:** `Button`, `ButtonLink` (`variant`: solid, line, danger, text; `inline`; `busy`), `IconButton`, `Field` (draws your input, select or textarea from the props it passes), `Checkbox`, `Sheet`, `Dialog` (only for what cannot be undone), `ActionBar`, `PageHeader` (`title`, `back`, `end`), `Tag`, `TagLarge`, `Stamp` (`fresh` after a change), `TagPicture`, `DataList`, `Timeline`, `EmptyState`, `ErrorState`, `Loading`, `Split`.
-  - **Page rules:** one `h1`; call `useTitle()`. A page with an `ActionBar` loses the bottom navigation on phones: make it the last child of a column that fills the page (see `ItemPage.tsx`, which uses `contents` for this). Breakpoints are `mid` (600px), `wide` (900px) and `full` (1100px). Only the colours in `index.css` exist.
-  - **Tests:** `test/app.tsx` renders the whole app on a made-up API (`fakeApi`, `renderApp`, sample `meta` and `item`). jsdom has a stand-in for `showModal`; check real focus behaviour in `e2e/`.
+  - The backend tests take about 40 seconds, most of it database work. `check` takes about 70 seconds.
+  - A real payment provider would need a route for its answers, and a refund for money that arrives after an approval ended. The claim page assumes a payment is settled when `pay` answers.
+  - If a sign-in ends while a form is half written (the demo's daily reset), what was typed is lost.
+  - A finder's found report cannot be edited on screen, only withdrawn (the API allows editing until hand-in).
+  - Photos were tried only with generated pictures in Edge, not with a phone camera. A format the browser cannot open (such as HEIC in some browsers) gets the "not a JPEG, PNG or WebP" message.
+- **Built in stages 4 and 5** (all under `frontend/src`; look in the file before writing a new one):
+  - **Routes** are in `routes.tsx`. Pages that need an account are children of `RequireUser`. `/desk` is linked (navigation, notifications) and shows "Page not found" until built.
+  - **Text:** `t` from `lib/i18n`. Values and plurals are functions. `t.next[status](facts)` says what happens next, `t.errors` has every API code, `errorMessage(error)` in `lib/errors.ts` picks one, and `t.fields` says what is wrong with a box. A new language is a `Dictionary` added in `lib/i18n/index.ts`.
+  - **Formats** (`lib/format.ts`): `formatDay`, `formatRelativeDay`, `formatDayTime`, `formatHours`, `formatNumber`, `formatKes`, `campusToday`, in campus time. `splitReward` is in `lib/money.ts`.
+  - **API and session:** `api()` sends the token (a `Blob` body is sent as it is, for photos) and ends the session on `UNAUTHENTICATED` or `BANNED` (the frame then shows the blocked screen). `allPages()` reads a whole list. `lib/session.ts`: `signIn`, `signOut`, `useToken`, `useEnded`. `lib/queries.ts`: `useUser`, `useMeta`, `useItem`, `useFeed`, `useMyClaims`, `useMyItems`, `useMyMatches`, `useNotices`, `useUnread`, `useRefresh` (ask for everything again after a change). Put the token in the key of any private query (all but `meta` and `feed` are dropped when the session changes).
+  - **Forms** (`lib/form.ts`): `useForm()` checks the boxes (`noValidate`, native attributes, every control needs a `name`), shows `VALIDATION` fields, moves to the first problem and sends once; `FieldError` marks one box; `useAction()` is the same guard without a form; `textOf`. `FormError` shows what failed. `lib/unsaved.ts` with `LeaveDialog` warns before typed text is lost.
+  - **Photos:** `usePhoto(id, isPrivate)` in `lib/photo.ts` shows one; `usePhotoUpload()` in `lib/photoUpload.ts` with `PhotoField` shrinks, previews and uploads one (check-in and walk-in can use both).
+  - **Components:** `Button`, `ButtonLink` (`variant`: solid, line, danger, text; `inline`; `busy`), `IconButton`, `Field`, `Checkbox`, `Sheet`, `Dialog`, `ConfirmAction` (a button that asks first, then refreshes), `ActionBar`, `PageHeader` (`title`, `back`, `end`), `MetaGate` (header, then content once `/meta` is here), `Tag`, `TagLarge`, `Stamp` (`fresh` after a change), `TagPicture`, `DataList`, `Timeline`, `EmptyState`, `ErrorState`, `Loading`, `Split`, `CategorySelect`, `LostFields`, `AccountButton`, `NoticeLink`.
+  - **Page rules:** one `h1`; call `useTitle()`. A page with an `ActionBar` loses the bottom navigation on phones: make it the last child of a column that fills the page (see `ClaimPage.tsx`). Breakpoints are `mid` (600px), `wide` (900px) and `full` (1100px). Only the colours in `index.css` exist.
+  - **Notifications:** `lib/notices.ts` says where each type leads; desk types already point to `/desk`, which stage 6 may make more exact.
+  - **Tests:** `test/app.tsx` renders the whole app on a made-up API (`fakeApi`, `renderApp`, sample `meta` and `item`). jsdom has a stand-in for `showModal`. Browser tests in `e2e/` share one demo and run against the built app; they must not change the demo accounts' data (`flow.spec.ts` registers its own people, and `faults.ts` finds sideways scrolling and small targets). The API allows 10 registrations an hour, and one run uses 3.
 - **From Review A, for the screens:**
   - Someone who registers in demo mode has their email and phone hidden from admins (`null`), because anyone can be a demo admin. Their name still shows, so in demo mode the register form should ask people to use made-up details.
   - Desk claims also carry `claimantWorksHere`: the claimant works at that desk and could have read its notes. Show it as a fact, like the timing facts.
