@@ -1,4 +1,4 @@
-import type { Category, ErrorCode, ItemStatus, LocationKey, Role, WaiverReason } from '../types.ts'
+import type { Category, ErrorCode, ItemStatus, LocationKey, NotificationType, Role, WaiverReason } from '../types.ts'
 
 const plurals = new Intl.PluralRules('en')
 /** Picks the whole sentence for a number, so that no sentence is built from pieces. */
@@ -306,6 +306,60 @@ export const en = {
       action: 'Open dispute',
       keep: 'Not now',
     },
+  },
+
+  mine: {
+    todo: 'Needs you',
+    claims: 'My claims',
+    reports: 'My reports',
+    empty: 'Nothing of yours yet',
+    emptyHint: 'Report something you lost or found, or claim an item from the list.',
+    pay: 'Pay',
+    showCode: 'Show code',
+    slip: 'Desk slip',
+    look: 'Look',
+    open: 'Open',
+    match: (title: string, ref: string) => `May be your lost ${title} (${ref}). Look, and claim it if it is.`,
+    foundReport: 'You found it',
+    lostReport: 'You lost it',
+    searching: 'Still being looked for. You are told when a likely match is listed.',
+    matched: 'Used by one of your claims.',
+    listed: 'Listed at the desk. Waiting for its owner to claim it.',
+    earned: (amount: string) => `Reward: ${amount} paid to you.`,
+    earningHeld: (amount: string) => `Reward: ${amount} held for you until it is collected.`,
+    earningDue: (amount: string) => `Reward: ${amount}, once the owner pays and collects.`,
+    coming: (amount: string) => `${amount} in rewards is on its way to you.`,
+    received: (amount: string) => `${amount} has been paid to you.`,
+  },
+
+  notifications: {
+    title: 'Notifications',
+    unread: (n: number) => count(n, `${n} unread notification`, `${n} unread notifications`),
+    unreadLink: (n: number) => `Notifications, ${n} unread`,
+    new: 'New',
+    readAll: 'Mark all as read',
+    empty: 'No notifications',
+    emptyHint: 'News about your reports and claims shows here.',
+    types: {
+      item_checked_in: (ref: string) => `${ref}, which you found, is checked in and listed.`,
+      claim_received: (ref: string) => `There is a new claim on ${ref} to decide.`,
+      claim_approved: (ref: string) => `Your claim on ${ref} was approved.`,
+      claim_rejected: (ref: string) => `Your claim on ${ref} was rejected.`,
+      claim_withdrawn: (ref: string) => `A claim on ${ref} was withdrawn.`,
+      claim_paid: (ref: string) => `${ref} is ready to be handed over.`,
+      claim_refunded: (ref: string) => `Your claim on ${ref} was refunded in full.`,
+      item_returned: (ref: string) => `You collected ${ref}.`,
+      reward_released: (ref: string) => `Your reward for ${ref} was paid to you.`,
+      code_reissued: (ref: string) => `You have a new pickup code for ${ref}.`,
+      reward_waived: (ref: string) => `The fee for ${ref} was waived, so there is no reward for it.`,
+      dispute_opened: (ref: string) => `A dispute was opened on ${ref}.`,
+      dispute_resolved: (ref: string) => `An admin decided your dispute on ${ref}.`,
+      item_moved: (ref: string) => `${ref} was moved to your desk.`,
+      item_disposed: (ref: string) => `${ref} was not claimed in time and was disposed of.`,
+      report_expired: (ref: string) => `Your report ${ref} expired before the item was handed in.`,
+      claim_expired: (ref: string) => `An approved claim on ${ref} ran out of time to pay.`,
+      match_found: (ref: string) => `${ref} may be what you lost.`,
+    } satisfies Record<NotificationType, (ref: string) => string>,
   },
 
   browse: {

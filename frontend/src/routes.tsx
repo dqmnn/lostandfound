@@ -7,7 +7,9 @@ import { ClaimFormPage } from './pages/ClaimFormPage.tsx'
 import { ClaimPage } from './pages/ClaimPage.tsx'
 import { CrashPage } from './pages/CrashPage.tsx'
 import { ItemPage } from './pages/ItemPage.tsx'
+import { MinePage } from './pages/MinePage.tsx'
 import { NotFoundPage } from './pages/NotFoundPage.tsx'
+import { NotificationsPage } from './pages/NotificationsPage.tsx'
 import { ReportFoundPage } from './pages/ReportFoundPage.tsx'
 import { EditReportPage, ReportLostPage } from './pages/ReportLostPage.tsx'
 import { ReportPage } from './pages/ReportPage.tsx'
@@ -34,6 +36,8 @@ export const routes: RouteObject[] = [
               { path: '/items/:ref/slip', element: <SlipPage /> },
               { path: '/items/:ref/claim', element: <ClaimFormPage /> },
               { path: '/claims/:id', element: <ClaimPage /> },
+              { path: '/mine', element: <MinePage /> },
+              { path: '/mine/notifications', element: <NotificationsPage /> },
             ],
           },
           { path: '*', element: <NotFoundPage /> },

@@ -2,7 +2,7 @@ import { ConciergeBell, Plus, Search, Tag, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router-dom'
 import { t } from '../lib/i18n/index.ts'
-import { useUser } from '../lib/queries.ts'
+import { useUnread, useUser } from '../lib/queries.ts'
 import { clearEnded, useEnded } from '../lib/session.ts'
 import { AccountButton } from './AccountButton.tsx'
 import { Button } from './Button.tsx'
@@ -12,15 +12,17 @@ interface Destination {
   to: string
   label: string
   icon: LucideIcon
+  /** Unread notifications. */
+  count?: number
   /** Other paths that belong to it. */
   also?: string
 }
 
-function destinations(worksAtADesk: boolean): Destination[] {
+function destinations(worksAtADesk: boolean, unread: number): Destination[] {
   return [
     { to: '/', label: t.nav.browse, icon: Search, also: '/items' },
     { to: '/report', label: t.nav.report, icon: Plus },
-    { to: '/mine', label: t.nav.mine, icon: Tag },
+    { to: '/mine', label: t.nav.mine, icon: Tag, count: unread },
     ...(worksAtADesk ? [{ to: '/desk', label: t.nav.desk, icon: ConciergeBell }] : []),
   ]
 }
@@ -39,7 +41,7 @@ function Nav({ items, bottom }: { items: Destination[]; bottom: boolean }) {
           : 'flex gap-6'
       }
     >
-      {items.map(({ to, label, icon: Icon, also }) => {
+      {items.map(({ to, label, icon: Icon, also, count = 0 }) => {
         const current = under(pathname, to) || (also !== undefined && under(pathname, also))
         const shape = bottom
           ? 'flex min-h-15 flex-col items-center justify-center gap-0.5 px-1 text-center text-xs'
@@ -51,8 +53,19 @@ function Nav({ items, bottom }: { items: Destination[]; bottom: boolean }) {
             aria-current={current ? 'page' : undefined}
             className={`${shape} font-semibold ${current ? 'text-stamp' : 'text-soft hover:text-ink'}`}
           >
-            <Icon aria-hidden className={bottom ? undefined : 'size-5'} />
+            <span className={`relative ${count > 0 && !bottom ? 'mr-2.5' : ''}`}>
+              <Icon aria-hidden className={bottom ? undefined : 'size-5'} />
+              {count > 0 && (
+                <span
+                  aria-hidden
+                  className="absolute -top-1.5 left-full -ml-2 min-w-5 rounded-md bg-stamp px-1 text-center text-xs font-bold text-page"
+                >
+                  {count}
+                </span>
+              )}
+            </span>
             {label}
+            {count > 0 && <span className="sr-only">, {t.notifications.unread(count)}</span>}
           </Link>
         )
       })}
@@ -82,7 +95,7 @@ function Blocked() {
       action={
         <Button
           onClick={() => {
-            void navigate('/', { replace: true })
+            void navigate('/', { replace: true, flushSync: true })
             clearEnded()
           }}
         >
@@ -97,7 +110,8 @@ function Blocked() {
 export function Layout() {
   const user = useUser()
   const blocked = useEnded() === 'banned'
-  const items = destinations(user?.role === 'staff' || user?.role === 'admin')
+  const unread = useUnread()
+  const items = destinations(user?.role === 'staff' || user?.role === 'admin', unread)
   useFocusOnNavigation()
 
   return (

@@ -2,7 +2,7 @@ import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-quer
 import { useCallback } from 'react'
 import { allPages, api } from './api.ts'
 import { useToken } from './session.ts'
-import type { Claim, Feed, Item, Meta, User } from './types.ts'
+import type { Claim, Feed, Item, Meta, Notice, User } from './types.ts'
 
 /** Campuses, desks and the rules the screens need. It changes rarely. */
 export const useMeta = () =>
@@ -73,6 +73,47 @@ export function useMyItems() {
   return useQuery({
     queryKey: ['my-items', token],
     queryFn: ({ signal }) => allPages<MyItem>('/me/items', signal),
+    enabled: token !== null,
+  })
+}
+
+/** Listed items that may answer one of the person's lost reports. */
+export function useMyMatches() {
+  const token = useToken()
+  return useQuery({
+    queryKey: ['matches', token],
+    queryFn: ({ signal }) => allPages<{ lost: Item; matches: Item[] }>('/me/matches', signal),
+    enabled: token !== null,
+  })
+}
+
+export interface Notices {
+  items: Notice[]
+  nextCursor: string | null
+  unread: number
+}
+
+/** How many notifications wait to be read, looked at again while the app is open. */
+export function useUnread() {
+  const token = useToken()
+  return (
+    useQuery({
+      queryKey: ['notifications', token, 'unread'],
+      queryFn: ({ signal }) => api<Notices>('/me/notifications', { signal }),
+      enabled: token !== null,
+      refetchInterval: 60_000,
+    }).data?.unread ?? 0
+  )
+}
+
+export function useNotices() {
+  const token = useToken()
+  return useInfiniteQuery({
+    queryKey: ['notifications', token, 'list'],
+    queryFn: ({ pageParam, signal }) =>
+      api<Notices>(`/me/notifications${pageParam ? `?${new URLSearchParams({ cursor: pageParam })}` : ''}`, { signal }),
+    initialPageParam: '',
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
     enabled: token !== null,
   })
 }

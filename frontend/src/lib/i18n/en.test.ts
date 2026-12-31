@@ -1,6 +1,7 @@
 // The web app keeps its own lists, so they are checked against the API's.
 import { describe, expect, it } from 'vitest'
 import { categoryKeys, locationKeys as apiLocations } from '../../../../backend/src/config/rules.ts'
+import { notificationTypes } from '../../../../backend/src/models/Notification.ts'
 import { itemStatuses as apiStatuses } from '../../../../backend/src/models/statuses.ts'
 import { categories, itemStatuses, locationKeys } from '../types.ts'
 import { en } from './en.ts'
@@ -16,6 +17,7 @@ describe('the dictionary', () => {
     expect([...categories]).toEqual(categoryKeys)
     expect([...locationKeys]).toEqual([...apiLocations])
     expect([...itemStatuses].sort()).toEqual([...apiStatuses].sort())
+    expect(Object.keys(en.notifications.types)).toEqual([...notificationTypes])
   })
 
   it('has a message for every error code the API sends', () => {

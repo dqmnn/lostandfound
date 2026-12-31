@@ -145,6 +145,35 @@ export interface Claim {
   payment: { status: string; amount: number } | null
 }
 
+export type NotificationType =
+  | 'item_checked_in'
+  | 'claim_received'
+  | 'claim_approved'
+  | 'claim_rejected'
+  | 'claim_withdrawn'
+  | 'claim_paid'
+  | 'claim_refunded'
+  | 'item_returned'
+  | 'reward_released'
+  | 'code_reissued'
+  | 'reward_waived'
+  | 'dispute_opened'
+  | 'dispute_resolved'
+  | 'item_moved'
+  | 'item_disposed'
+  | 'report_expired'
+  | 'claim_expired'
+  | 'match_found'
+
+export interface Notice {
+  id: string
+  type: NotificationType
+  ref: string
+  claimId: string | null
+  read: boolean
+  createdAt: string
+}
+
 export interface Desk {
   id: string
   campus: string
