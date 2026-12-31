@@ -155,6 +155,27 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 - [x] Fresh clone follows the README to a working demo
 - [x] Final review (Opus)
 
+## 10. New look: Browse and the item page (Opus)
+
+- [ ] `DESIGN.md` rewritten: photos lead, evergreen on off-white, no pill shapes
+- [ ] Tokens, fonts and shared components
+- [ ] Browse: calmer header, new cards; language and sign-in in the account sheet
+- [ ] Item page
+- [ ] Real photos for the demo, with their sources in `docs/photo-credits.md`
+- [ ] Owner has seen the real screens and agrees
+
+## 11. New look: every other screen (Sonnet)
+
+- [ ] Reports and claims: photo first, fields in cards
+- [ ] My items, claim, payment, pickup code
+- [ ] Desk and admin
+- [ ] Sign in, notifications, slip and the rest
+
+## 12. New look: review (Opus)
+
+- [ ] Every screen at 360, 390, 768 and 1280, in both languages
+- [ ] Screenshots, README, handover note
+
 ## Owner
 
 - [ ] Read the Swahili
