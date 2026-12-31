@@ -55,6 +55,8 @@ function Refused({ title, hint, publicPage }: { title: string; hint: string; pub
 /** What to do after an item is listed: the tag, then the next one. */
 function Listed({ item, walkIn }: { item: DeskItem; walkIn: boolean }) {
   const { search } = useLocation()
+  const incoming = new URLSearchParams(search)
+  incoming.set('view', 'incoming')
   return (
     <div role="status" className="mt-3">
       <p className="font-semibold">{t.desk.intake.done}</p>
@@ -63,7 +65,7 @@ function Listed({ item, walkIn }: { item: DeskItem; walkIn: boolean }) {
         {walkIn ? (
           <ButtonLink to={`/desk/walk-in${search}`}>{t.desk.intake.another}</ButtonLink>
         ) : (
-          <ButtonLink to="/desk?view=incoming">{t.desk.intake.next}</ButtonLink>
+          <ButtonLink to={`/desk?${incoming}`}>{t.desk.intake.next}</ButtonLink>
         )}
         <ButtonLink to={`/desk${search}`} variant="line">
           {t.desk.backToDesk}

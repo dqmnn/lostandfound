@@ -650,7 +650,7 @@ export const en = {
       refunded: 'Refunded',
       shares: (finder: string, desk: string) => `${finder} to finders, ${desk} to desks`,
       split: (finder: string, desk: string) => `${finder} to the finder, ${desk} to the desk`,
-      payer: (name: string) => `Paid by ${name}`,
+      payer: (name: string) => `Owner: ${name}`,
       finder: (name: string) => `Finder: ${name}`,
       status: {
         awaiting_payment: 'Not paid yet',

@@ -24,7 +24,7 @@ export function PersonLines({ person }: { person: Person }) {
 export function DeskPhoto({ id, alt }: { id: string | null; alt: string }) {
   const src = usePhoto(id, true)
   if (!src) return null
-  return <img src={src} alt={alt} className="my-2 max-h-64 w-full rounded-sm bg-page object-contain" />
+  return <img src={src} alt={alt} className="mx-auto my-2 max-h-64 max-w-full rounded-sm" />
 }
 
 /** What was recorded about a found item, on manila as on its tag. */
