@@ -49,8 +49,11 @@ export function PrintTagPage() {
     if (!hasTag(item.data, user)) return <Navigate to={back} replace />
     content = (
       <>
-        <PaperTag item={item.data} meta={meta.data} />
-        <div className="mt-5 grid print:hidden">
+        {/* A sheet to see the tag on. On paper there is only the tag. */}
+        <div className="rounded-lg bg-card px-4 py-8 shadow-card print:rounded-none print:bg-transparent print:p-0 print:shadow-none">
+          <PaperTag item={item.data} meta={meta.data} />
+        </div>
+        <div className="mt-4 grid print:hidden">
           <Button onClick={() => window.print()}>{t.desk.tag.print}</Button>
         </div>
       </>
@@ -62,7 +65,7 @@ export function PrintTagPage() {
       <div className="print:hidden">
         <PageHeader title={t.desk.tag.title(ref)} back={back} />
       </div>
-      <div className="px-4 pt-2 pb-8 print:p-0">{content}</div>
+      <div className="px-4 pt-4 pb-8 print:p-0">{content}</div>
     </div>
   )
 }

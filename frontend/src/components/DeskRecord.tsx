@@ -24,7 +24,7 @@ export function PersonLines({ person }: { person: Person }) {
 export function DeskPhoto({ id, alt }: { id: string | null; alt: string }) {
   const src = usePhoto(id, true)
   if (!src) return null
-  return <img src={src} alt={alt} className="mx-auto my-2 max-h-64 max-w-full rounded-sm" />
+  return <img src={src} alt={alt} className="mx-auto my-2 max-h-64 max-w-full rounded-md" />
 }
 
 /** What was recorded about a found item. */
@@ -40,29 +40,29 @@ export function DeskRecord({ item, title }: { item: DeskItem; title: string }) {
   ] as const
 
   return (
-    <section className="mt-6">
-      <h2 className="mb-2 text-heading font-bold">{reported ? words.reported : words.heading}</h2>
-      <div className="rounded-md bg-accent-soft px-3 py-1">
+    <>
+      <section className="mt-4 rounded-lg bg-accent-soft p-4">
+        <h2 className="mb-3 text-heading font-semibold">{reported ? words.reported : words.heading}</h2>
         <DeskPhoto id={item.photo} alt={t.item.photoOf(title)} />
-        <dl>
+        <dl className="-mb-2.5">
           {facts.map(
             ([term, value]) =>
               value && (
-                <div key={term} className="border-b-[1.5px] border-accent/20 py-2 last:border-0">
+                <div key={term} className="border-b border-accent/15 py-2.5">
                   <dt className="text-sm text-soft">{term}</dt>
-                  <dd className="font-semibold whitespace-pre-line">{value}</dd>
+                  <dd className="font-medium whitespace-pre-line">{value}</dd>
                 </div>
               ),
           )}
-          <div className="py-2">
+          <div className="py-2.5">
             <dt className="text-sm text-soft">{words.finder}</dt>
-            <dd className="font-semibold">
+            <dd className="font-medium">
               {item.reporter ? <PersonLines person={item.reporter} /> : words.walkInFinder}
             </dd>
           </div>
         </dl>
-      </div>
-      {item.privateMarks && <p className="mt-1.5 text-note text-soft">{words.neverShown}</p>}
-    </section>
+      </section>
+      {item.privateMarks && <p className="mt-2 text-note text-soft">{words.neverShown}</p>}
+    </>
   )
 }

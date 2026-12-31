@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { ButtonLink } from '../components/Button.tsx'
 import { buttonClass } from '../components/buttonClass.ts'
@@ -31,25 +31,34 @@ function statusLine(item: DeskItem): string {
   return words[item.status as Exclude<keyof typeof words, 'reported' | 'overdue'>] ?? ''
 }
 
+/** The band with "Back", and under it the name of the item once there is one. */
+function Head({ children }: { children?: ReactNode }) {
+  const { search } = useLocation()
+  return <PageHeader pane back={`/desk${search}`} under={children} />
+}
+
 /** Why the desk has nothing to do with this item, with a way on. */
 function Refused({ title, hint, publicPage }: { title: string; hint: string; publicPage?: string }) {
   const { search } = useLocation()
   return (
-    <EmptyState
-      as="h1"
-      title={title}
-      hint={hint}
-      action={
-        <div className="grid gap-2.5">
-          <ButtonLink to={`/desk${search}`}>{t.desk.backToDesk}</ButtonLink>
-          {publicPage && (
-            <Link to={publicPage} className={buttonClass({ variant: 'text' })}>
-              {t.desk.seeItem}
-            </Link>
-          )}
-        </div>
-      }
-    />
+    <>
+      <Head />
+      <EmptyState
+        as="h1"
+        title={title}
+        hint={hint}
+        action={
+          <div className="grid gap-2.5">
+            <ButtonLink to={`/desk${search}`}>{t.desk.backToDesk}</ButtonLink>
+            {publicPage && (
+              <Link to={publicPage} className={buttonClass({ variant: 'text' })}>
+                {t.desk.seeItem}
+              </Link>
+            )}
+          </div>
+        }
+      />
+    </>
   )
 }
 
@@ -62,8 +71,8 @@ function Listed({ item, walkIn }: { item: DeskItem; walkIn: boolean }) {
   // The form that was here has gone, with the focus that was in it.
   useEffect(() => box.current?.focus({ preventScroll: true }), [])
   return (
-    <div ref={box} tabIndex={-1} role="status" className="mt-3 outline-none">
-      <p className="font-semibold">{t.desk.intake.done}</p>
+    <div ref={box} tabIndex={-1} role="status" className="mt-3 rounded-lg bg-card p-4 shadow-card outline-none">
+      <p className="text-center font-semibold">{t.desk.intake.done}</p>
       <TagNumber>{item.ref}</TagNumber>
       <div className="grid gap-2.5">
         <ButtonLink to={`/desk/items/${item.ref}/tag${search}`}>{t.desk.tag.print}</ButtonLink>
@@ -89,7 +98,7 @@ function Earlier({ claims }: { claims: DeskClaim[] }) {
   if (!claims.length) return null
   return (
     <section className="mt-6">
-      <h2 className="mb-2 text-heading font-bold">{t.desk.claim.earlier}</h2>
+      <h2 className="mb-3 text-heading font-semibold">{t.desk.claim.earlier}</h2>
       <DataList
         label={t.desk.claim.earlier}
         rows={claims.map((claim) => ({
@@ -167,17 +176,19 @@ function ForDesk({ item, fetching, meta, user }: ForDeskProps) {
 
   return (
     <>
-      <div className="px-4">
-        <h1>
-          <span className="block text-title font-bold">{item.ref}</span>
-          <span className="block text-heading font-bold">{title}</span>
+      <Head>
+        <h1 className="pb-2">
+          <span className="block text-name font-bold tracking-tight">{title}</span>
+          <span className="mt-1 block text-button font-semibold">{item.ref}</span>
         </h1>
+      </Head>
+      <div className="px-4 pt-1">
         <DeskNotice notice={notice} />
         {listedNow ? (
           <Listed item={item} walkIn={done === 'walkIn'} />
         ) : (
           // What was just done says it already.
-          <p className={notice && item.status === 'returned' ? 'hidden' : 'mt-2'}>
+          <p className={notice && item.status === 'returned' ? 'hidden' : 'mt-3'}>
             {current?.expiresAt
               ? t.desk.claim.approvedFor(
                   current.claimant?.name ?? t.desk.claim.unnamed,
@@ -204,7 +215,7 @@ function ForDesk({ item, fetching, meta, user }: ForDeskProps) {
       <div className={checkingIn ? 'px-4' : 'px-4 pb-8'}>
         {!(item.status === 'at_desk' && pending.length > 0) && <DeskRecord item={item} title={title} />}
         {hasTag(item, user) && !listedNow && (
-          <div className="mt-5 grid">
+          <div className="mt-4 grid">
             <ButtonLink to={`/desk/items/${item.ref}/tag${search}`} variant="line">
               {t.desk.tag.print}
             </ButtonLink>
@@ -223,7 +234,6 @@ function ForDesk({ item, fetching, meta, user }: ForDeskProps) {
 
 export function DeskItemPage() {
   const { ref = '' } = useParams()
-  const { search } = useLocation()
   const item = useItem(ref)
   const meta = useMeta()
   const user = useUser()
@@ -234,13 +244,13 @@ export function DeskItemPage() {
   return (
     // One column, so that "Back" lines up with the page on a wide screen.
     <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">
-      <PageHeader back={`/desk${search}`} />
       {gone ? (
         <Refused title={t.desk.notHere(ref)} hint={t.desk.notHereHint} />
       ) : item.data && meta.data && user ? (
         <ForDesk key={ref} item={item.data} fetching={item.isFetching} meta={meta.data} user={user} />
       ) : (
         <>
+          <Head />
           <h1 className="sr-only">{ref}</h1>
           {failed ? (
             <ErrorState

@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { hold, itemTitle, queueLine, steady } from '../lib/desk.ts'
 import { t } from '../lib/i18n/index.ts'
 import type { Meta, QueueRow, QueueView } from '../lib/types.ts'
-import { buttonClass } from './buttonClass.ts'
 import { DataList } from './DataList.tsx'
+import { RowLink } from './RowLink.tsx'
+import { RowPhoto } from './RowPhoto.tsx'
 import { EmptyState } from './States.tsx'
 
 interface Props {
@@ -47,6 +48,7 @@ export function QueueList({ rows, more, view, meta, showDesk, main, read, resetK
         const shown = gone ? [t.desk.gone] : [added ? t.desk.added : '', desk ? t.desk.row.atDesk(desk.name) : '', ...lines]
         return {
           key: row.ref,
+          picture: <RowPhoto item={row} />,
           reference: row.ref,
           title: itemTitle(row),
           detail: shown.filter(Boolean).map((line) => (
@@ -55,13 +57,13 @@ export function QueueList({ rows, more, view, meta, showDesk, main, read, resetK
             </span>
           )),
           action: !gone && (
-            <Link
+            <RowLink
               to={{ pathname: to, search }}
               aria-current={pathname === to ? 'page' : undefined}
-              className={`${buttonClass({ variant: 'text' })} whitespace-nowrap`}
-            >
-              {action} <span className="sr-only">{row.ref}</span>
-            </Link>
+              action={action}
+              about={row.ref}
+              plain={action === t.desk.actions.open}
+            />
           ),
         }
       })}

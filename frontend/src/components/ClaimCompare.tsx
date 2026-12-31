@@ -36,17 +36,17 @@ interface Answer {
 }
 
 /**
- * One question: the desk's record on the soft green, then the claimant's words. The answers of two
- * claimants stand side by side under the record.
+ * One question: the desk's record on the soft grey, then the claimant's words on white. The answers
+ * of two claimants stand side by side under the record.
  */
 function Question({ title, desk, answers }: { title: string; desk?: ReactNode; answers: Answer[] }) {
   const several = answers.length > 1
   return (
-    <section className="border-t border-line pt-3 pb-1 first:border-t-2 first:border-ink">
-      <h3 className="mb-1.5 font-bold">{title}</h3>
-      <div className={`grid gap-px ${several ? 'grid-cols-2' : 'mid:grid-cols-2'}`}>
+    <section>
+      <h3 className="mb-2 font-semibold">{title}</h3>
+      <div className={`grid gap-2 ${several ? 'grid-cols-2' : 'mid:grid-cols-2'}`}>
         {desk && (
-          <div className={`bg-accent-soft px-3 py-2 ${several ? 'col-span-2' : ''}`}>
+          <div className={`rounded-lg bg-accent-soft px-3 py-2.5 ${several ? 'col-span-2' : ''}`}>
             <p className="text-sm text-soft">{words.atDesk}</p>
             <div className="font-semibold whitespace-pre-line">{desk}</div>
           </div>
@@ -54,7 +54,7 @@ function Question({ title, desk, answers }: { title: string; desk?: ReactNode; a
         {answers.map(({ id, name, text, chosen }) => (
           <div
             key={id}
-            className={`border px-3 py-2 wrap-anywhere ${several && chosen ? 'border-ink' : 'border-line'} ${desk || several ? '' : 'mid:col-span-2'}`}
+            className={`rounded-lg border-2 bg-card px-3 py-2.5 wrap-anywhere shadow-card ${several && chosen ? 'border-accent' : 'border-transparent'} ${desk || several ? '' : 'mid:col-span-2'}`}
           >
             <p className="text-sm text-soft">{words.wrote(name)}</p>
             <div className={`whitespace-pre-line ${text ? '' : 'text-soft'}`}>{text || words.nothing}</div>
@@ -90,7 +90,7 @@ export function ClaimCompare({ claims, item, meta, onDone, onOvertaken }: Props)
   return (
     <>
       <div className="px-4">
-        <h2 className="mt-5 mb-2 text-heading font-bold">{words.heading(claims.length)}</h2>
+        <h2 className="mt-6 mb-2 text-heading font-semibold">{words.heading(claims.length)}</h2>
         {claims.length > 1 && (
           // Held at the top with two, so that they can be switched between from any place,
           // unless the screen is too short to spare the room.
@@ -105,56 +105,62 @@ export function ClaimCompare({ claims, item, meta, onDone, onOvertaken }: Props)
                 type="button"
                 aria-pressed={each === claim}
                 onClick={() => setChosen(each.id)}
-                className={`min-h-11 cursor-pointer rounded-md border-2 p-2 text-left text-sm text-soft ${
-                  each === claim ? 'border-ink' : 'border-line hover:bg-wash'
+                className={`press flex min-h-11 cursor-pointer flex-col rounded-lg border-2 bg-card p-2.5 text-left text-sm text-soft shadow-card ${
+                  each === claim ? 'border-accent' : 'border-transparent hover:bg-wash'
                 }`}
               >
-                <span className="block text-base font-bold text-ink">{nameOf(each)}</span>
+                <span className={`block text-base text-ink ${each === claim ? 'font-bold' : 'font-medium'}`}>
+                  {nameOf(each)}
+                </span>
                 <Facts claim={each} item={item} />
               </button>
             ))}
           </div>
         )}
-        <h3 className="mt-3 text-heading font-bold">{words.by(name)}</h3>
-        <div className="mt-1 mb-3 text-note text-soft">
-          {claims.length === 1 && <Facts claim={claim} item={item} />}
-          {claim.claimant && claim.claimant.email !== undefined && (
-            <div className="text-ink">
-              <PersonLines person={claim.claimant} />
-            </div>
-          )}
-          {lost.reward !== null && <p>{words.reward(formatKes(lost.reward))}</p>}
-          {claim.waiverRequest && (
-            <p className="mt-1 font-semibold text-ink">
-              {words.waiverAsked(words.waiveReasons[claim.waiverRequest.reason])}
-              {claim.waiverRequest.note && <span className="block font-normal">{claim.waiverRequest.note}</span>}
-            </p>
-          )}
+        <div className="mt-2 rounded-lg bg-card p-4 shadow-card">
+          <h3 className="text-heading font-semibold">{words.by(name)}</h3>
+          <div className="mt-1 text-note text-soft empty:hidden">
+            {claims.length === 1 && <Facts claim={claim} item={item} />}
+            {claim.claimant && claim.claimant.email !== undefined && (
+              <div className="text-ink">
+                <PersonLines person={claim.claimant} />
+              </div>
+            )}
+            {lost.reward !== null && <p>{words.reward(formatKes(lost.reward))}</p>}
+            {claim.waiverRequest && (
+              <p className="mt-1 font-semibold text-ink">
+                {words.waiverAsked(words.waiveReasons[claim.waiverRequest.reason])}
+                {claim.waiverRequest.note && <span className="block font-normal">{claim.waiverRequest.note}</span>}
+              </p>
+            )}
+          </div>
         </div>
 
-        <Question title={words.marks} desk={item.privateMarks || t.desk.record.none} answers={answers((report) => report.details?.marks)} />
-        <Question title={words.contents} answers={answers((report) => report.details?.contents)} />
-        <Question title={words.what} desk={itemTitle(item)} answers={answers((report) => report.title)} />
-        <Question
-          title={words.where}
-          desk={[t.locations[item.location], item.exactSpot].filter(Boolean).join(', ')}
-          answers={answers((report) => [t.locations[report.location], report.details?.lastSpot].filter(Boolean).join(', '))}
-        />
-        <Question title={words.when} desk={formatDay(item.date)} answers={answers((report) => formatDay(report.date))} />
-        <Question title={words.description} desk={item.description} answers={answers((report) => report.description)} />
-        <div className="mt-3 grid gap-3 mid:grid-cols-2">
-          <div className="rounded-md bg-accent-soft px-3 py-2">
-            <p className="text-sm text-soft">{words.atDesk}</p>
-            <DeskPhoto id={item.photo} alt={t.item.photoOf(itemTitle(item))} />
-          </div>
-          {lost.photo && (
-            <div className="rounded-md border border-line px-3 py-2">
-              <p className="text-sm text-soft">{words.theirPhoto(name)}</p>
-              <DeskPhoto id={lost.photo} alt={words.theirPhoto(name)} />
+        <div className="mt-5 grid gap-5">
+          <Question title={words.marks} desk={item.privateMarks || t.desk.record.none} answers={answers((report) => report.details?.marks)} />
+          <Question title={words.contents} answers={answers((report) => report.details?.contents)} />
+          <Question title={words.what} desk={itemTitle(item)} answers={answers((report) => report.title)} />
+          <Question
+            title={words.where}
+            desk={[t.locations[item.location], item.exactSpot].filter(Boolean).join(', ')}
+            answers={answers((report) => [t.locations[report.location], report.details?.lastSpot].filter(Boolean).join(', '))}
+          />
+          <Question title={words.when} desk={formatDay(item.date)} answers={answers((report) => formatDay(report.date))} />
+          <Question title={words.description} desk={item.description} answers={answers((report) => report.description)} />
+          <div className="grid gap-2 mid:grid-cols-2">
+            <div className="rounded-lg bg-accent-soft px-3 py-2.5">
+              <p className="text-sm text-soft">{words.atDesk}</p>
+              <DeskPhoto id={item.photo} alt={t.item.photoOf(itemTitle(item))} />
             </div>
-          )}
+            {lost.photo && (
+              <div className="rounded-lg bg-card px-3 py-2.5 shadow-card">
+                <p className="text-sm text-soft">{words.theirPhoto(name)}</p>
+                <DeskPhoto id={lost.photo} alt={words.theirPhoto(name)} />
+              </div>
+            )}
+          </div>
         </div>
-        <div className="h-4" />
+        <div className="h-5" />
       </div>
       <ClaimDecision
         key={claim.id}

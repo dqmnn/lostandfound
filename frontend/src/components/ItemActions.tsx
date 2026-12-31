@@ -68,7 +68,7 @@ export function ItemActions(props: Props) {
   const words = t.desk.dispose
 
   return (
-    <div className="mt-6 grid gap-2.5">
+    <div className="mt-2.5 grid gap-2.5">
       <Move {...props} />
       {item.disposable && user.role !== 'admin' && (
         <p className="text-soft">{words.waiting(meta.limits.disposalAfterDays)}</p>

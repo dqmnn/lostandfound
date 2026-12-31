@@ -6,6 +6,7 @@ import { t } from '../lib/i18n/index.ts'
 import { splitReward } from '../lib/money.ts'
 import type { DeskClaim, DeskItem, Meta, WaiverReason } from '../lib/types.ts'
 import { ActionBar } from './ActionBar.tsx'
+import { Card } from './Card.tsx'
 import { ConfirmAction } from './ConfirmAction.tsx'
 import { Field } from './Field.tsx'
 import { ReasonAction } from './ReasonAction.tsx'
@@ -103,9 +104,11 @@ export function ClaimDecision(props: Props) {
 
   if (item.status !== 'at_desk') {
     return (
-      <div className="px-4 pb-4">
-        <p className="mb-2 font-semibold">{words.held}</p>
-        <Reject {...props} />
+      <div className="px-4 pt-3 pb-4">
+        <Card>
+          <p className="mb-3 font-semibold">{words.held}</p>
+          <Reject {...props} />
+        </Card>
       </div>
     )
   }

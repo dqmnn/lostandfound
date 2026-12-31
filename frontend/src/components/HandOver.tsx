@@ -11,6 +11,7 @@ import { forgetScan, useScanned } from '../lib/scan.ts'
 import type { DeskClaim, DeskItem, Meta, User } from '../lib/types.ts'
 import { Button } from './Button.tsx'
 import { buttonClass } from './buttonClass.ts'
+import { Card } from './Card.tsx'
 import { ConfirmAction } from './ConfirmAction.tsx'
 import { Dialog } from './Dialog.tsx'
 import { Field } from './Field.tsx'
@@ -97,71 +98,72 @@ export function HandOver({ item, claim, meta, user, onDone, onOvertaken }: Props
 
   return (
     <>
-      <div className="px-4 pb-6">
-        <h2 className="mt-5 mb-2 text-heading font-bold">{words.heading}</h2>
-        {claim.uncollected && (
-          <p className="mb-2 font-semibold">{words.uncollected(meta.limits.collectionFlagDays)}</p>
-        )}
-        {disputed ? (
-          <>
-            <p className="font-semibold text-red">{words.disputed}</p>
-            {claim.dispute && <p className="mt-2">{words.reason(claim.dispute.reason)}</p>}
-            {user.role === 'admin' && (
-              <Link to="/admin/disputes" className={buttonClass({ variant: 'text' })}>
-                {words.decide}
-              </Link>
-            )}
-          </>
-        ) : claim.locked ? (
-          <>
-            <p className="mb-3 font-semibold text-red">{words.locked}</p>
-            {reissue}
-          </>
-        ) : (
-          <>
-            <p className="mb-3">{words.look(name)}</p>
-            <form
-              noValidate
-              onSubmit={(event) => {
-                event.preventDefault()
-                const complete = code.length === digits
-                setShort(!complete)
-                if (complete) setAsking(true)
-                else box.current?.focus()
-              }}
-            >
-              <Field
-                label={words.code}
-                hint={words.codeHint(digits)}
-                error={short ? words.codeShort(digits) : failure ? errorMessage(failure) : undefined}
+      <div className="px-4 pt-4 pb-4">
+        <Card title={words.heading}>
+          {claim.uncollected && (
+            <p className="mb-2 font-semibold">{words.uncollected(meta.limits.collectionFlagDays)}</p>
+          )}
+          {disputed ? (
+            <>
+              <p className="font-semibold text-red">{words.disputed}</p>
+              {claim.dispute && <p className="mt-2">{words.reason(claim.dispute.reason)}</p>}
+              {user.role === 'admin' && (
+                <Link to="/admin/disputes" className={buttonClass({ variant: 'text' })}>
+                  {words.decide}
+                </Link>
+              )}
+            </>
+          ) : claim.locked ? (
+            <>
+              <p className="mb-3 font-semibold text-red">{words.locked}</p>
+              {reissue}
+            </>
+          ) : (
+            <>
+              <p className="mb-3">{words.look(name)}</p>
+              <form
+                noValidate
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  const complete = code.length === digits
+                  setShort(!complete)
+                  if (complete) setAsking(true)
+                  else box.current?.focus()
+                }}
               >
-                {(control) => (
-                  <input
-                    {...control}
-                    ref={box}
-                    value={code}
-                    // Spaces and dashes in a pasted code are dropped before it is cut to length.
-                    onChange={(event) => {
-                      setCode(event.target.value.replace(/\D/g, '').slice(0, digits))
-                      setShort(false)
-                    }}
-                    inputMode="numeric"
-                    autoComplete="off"
-                    className="control text-center text-code! font-extrabold"
-                  />
-                )}
-              </Field>
-              <div className="mt-3">
-                <Button type="submit" busy={busy}>
-                  {words.send}
-                </Button>
-              </div>
-            </form>
-            <p className="mt-2 text-note text-soft">{amount ? words.held(formatKes(amount)) : words.free}</p>
-          </>
-        )}
+                <Field
+                  label={words.code}
+                  hint={words.codeHint(digits)}
+                  error={short ? words.codeShort(digits) : failure ? errorMessage(failure) : undefined}
+                >
+                  {(control) => (
+                    <input
+                      {...control}
+                      ref={box}
+                      value={code}
+                      // Spaces and dashes in a pasted code are dropped before it is cut to length.
+                      onChange={(event) => {
+                        setCode(event.target.value.replace(/\D/g, '').slice(0, digits))
+                        setShort(false)
+                      }}
+                      inputMode="numeric"
+                      autoComplete="off"
+                      className="control text-center text-code! font-extrabold"
+                    />
+                  )}
+                </Field>
+                <div className="mt-3">
+                  <Button type="submit" busy={busy}>
+                    {words.send}
+                  </Button>
+                </div>
+              </form>
+              <p className="mt-2 text-note text-soft">{amount ? words.held(formatKes(amount)) : words.free}</p>
+            </>
+          )}
+        </Card>
         {!disputed && (
-          <div className="mt-5 grid gap-2.5">
+          <div className="mt-3 grid gap-2.5">
             {open && reissue}
             <ReasonAction
               action={amount ? words.refund : words.cancel}
