@@ -48,7 +48,7 @@ function LostForm({ meta, report }: { meta: Meta; report: Item | null }) {
         await navigate(`/items/${item.ref}`, { replace: true, state: { saved: true } })
       })}
     >
-      <div className="mx-auto grid w-full max-w-md gap-4 px-4 pt-1 pb-6">
+      <div className="mx-auto grid w-full max-w-md gap-4 px-4 pt-5 pb-6">
         <LostFields
           meta={meta}
           category={category || 'other'}

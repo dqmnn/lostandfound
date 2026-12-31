@@ -10,8 +10,9 @@ import type { Meta } from '../lib/types.ts'
 import { useUnsavedWarning } from '../lib/unsaved.ts'
 import { ActionBar } from './ActionBar.tsx'
 import { Button } from './Button.tsx'
+import { Card } from './Card.tsx'
 import { FormError } from './FormError.tsx'
-import { IntakeFields } from './IntakeFields.tsx'
+import { DeskPhotoField, MarksField } from './IntakeFields.tsx'
 import { LeaveDialog } from './LeaveDialog.tsx'
 
 interface Props {
@@ -56,7 +57,10 @@ export function CheckInForm({ refNo, meta, onUnsure }: Props) {
     >
       <div className="grid gap-4 px-4 pt-6 pb-6">
         <h2 className="text-heading font-bold">{t.desk.intake.heading}</h2>
-        <IntakeFields meta={meta} photo={photo} errors={errors} />
+        <DeskPhotoField photo={photo} errors={errors} />
+        <Card title={t.report.privateDetails}>
+          <MarksField meta={meta} errors={errors} />
+        </Card>
         <FormError error={failure} />
       </div>
       <ActionBar>

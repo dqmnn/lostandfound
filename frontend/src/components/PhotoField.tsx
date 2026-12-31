@@ -3,7 +3,6 @@ import { useId, useRef } from 'react'
 import { t } from '../lib/i18n/index.ts'
 import type { PhotoUpload } from '../lib/photoUpload.ts'
 import { Button } from './Button.tsx'
-import { buttonClass } from './buttonClass.ts'
 
 interface Props {
   photo: PhotoUpload
@@ -15,6 +14,7 @@ interface Props {
   required?: boolean
 }
 
+/** A large 4:3 area that opens the picker, and shows what was chosen. */
 export function PhotoField({ photo, hint, error, current = null, required = false }: Props) {
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
@@ -26,18 +26,29 @@ export function PhotoField({ photo, hint, error, current = null, required = fals
       <p id={`${id}-hint`} className="mb-2 text-note text-soft">
         {hint}
       </p>
-      {shown && <img src={shown} alt={t.photo.preview} className="mb-2.5 max-h-60 w-full rounded-md bg-wash object-contain" />}
       <label
-        className={`${buttonClass({ variant: 'line' })} has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent`}
+        className={`press relative flex aspect-4/3 w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-lg bg-card text-center font-semibold shadow-card has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${
+          shown ? '' : `border border-dashed p-4 hover:bg-wash ${problem ? 'border-red' : 'border-field'}`
+        }`}
       >
-        <Camera aria-hidden className="shrink-0" />
-        {photo.working ? t.photo.working : shown ? t.photo.another : t.photo.choose}
+        {shown && <img src={shown} alt={t.photo.preview} className="absolute inset-0 size-full object-cover" />}
+        {photo.working ? (
+          <span className="relative rounded-md bg-card px-3 py-2">{t.photo.working}</span>
+        ) : (
+          !shown && (
+            <>
+              <Camera aria-hidden className="size-10 text-soft" strokeWidth={1.5} />
+              {t.photo.choose}
+            </>
+          )
+        )}
         <input
           ref={input}
           type="file"
           name="photo"
           accept="image/*"
           className="sr-only"
+          aria-label={t.photo.choose}
           aria-describedby={`${id}-hint${problem ? ` ${id}-error` : ''}`}
           aria-invalid={problem ? true : undefined}
           onChange={(event) => {
@@ -47,17 +58,24 @@ export function PhotoField({ photo, hint, error, current = null, required = fals
           }}
         />
       </label>
-      {photo.url && (
-        <Button
-          variant="text"
-          onClick={() => {
-            // The button goes with the photo, so the focus goes to where another is chosen.
-            input.current?.focus()
-            photo.remove()
-          }}
-        >
-          {t.photo.remove}
-        </Button>
+      {shown && (
+        <div className="mt-1 flex flex-wrap justify-between gap-x-4">
+          <Button variant="text" onClick={() => input.current?.click()}>
+            {t.photo.another}
+          </Button>
+          {photo.url && (
+            <Button
+              variant="text"
+              onClick={() => {
+                // The button goes with the photo, so the focus goes to where another is chosen.
+                input.current?.focus()
+                photo.remove()
+              }}
+            >
+              {t.photo.remove}
+            </Button>
+          )}
+        </div>
       )}
       {problem && (
         <p id={`${id}-error`} role="alert" className="mt-1.5 text-note font-semibold text-red">

@@ -1,5 +1,6 @@
 import { Navigate, useParams } from 'react-router-dom'
 import { ButtonLink } from '../components/Button.tsx'
+import { Card, Facts } from '../components/Card.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { ErrorState, Loading } from '../components/States.tsx'
 import { formatDayTime, formatHours } from '../lib/format.ts'
@@ -13,7 +14,7 @@ export function SlipPage() {
   const { ref = '' } = useParams()
   const item = useItem(ref)
   const meta = useMeta()
-  const header = <PageHeader title={t.slip.title} back="/mine" />
+  const header = <PageHeader title={t.slip.title} back="/mine" width="form" />
 
   if (!item.data || !meta.data) {
     const error = item.error ?? meta.error
@@ -36,24 +37,32 @@ export function SlipPage() {
   return (
     <>
       {header}
-      <div className="mx-auto w-full max-w-md pb-8">
-        <div className="bg-accent px-4 pt-5 pb-6 text-center text-card wide:rounded-md">
-          <p>{t.slip.give}</p>
-          <p className="my-2 text-code font-extrabold whitespace-nowrap">{ref}</p>
-          <p className="text-heading font-bold">{desk.name}</p>
-          <p>{desk.place}</p>
-          <p className="mt-1">{formatHours(desk.hours)}</p>
-        </div>
-        <div className="px-4">
-          <h2 className="mt-6 mb-2 text-heading font-bold">{t.slip.limitTitle(meta.data.limits.reportExpiryHours)}</h2>
+      <div className="mx-auto grid w-full max-w-md gap-4 px-4 pt-5 pb-8">
+        <Card>
+          <div className="py-2 text-center">
+            <p>{t.slip.give}</p>
+            <p className="mt-2 text-code font-extrabold whitespace-nowrap">{ref}</p>
+          </div>
+        </Card>
+        <Card title={t.slip.limitTitle(meta.data.limits.reportExpiryHours)}>
+          <Facts
+            facts={[
+              { term: t.slip.desk, value: desk.name },
+              { term: t.slip.place, value: desk.place },
+              { term: t.slip.hours, value: formatHours(desk.hours) },
+              { term: t.slip.deadline, value: expiresAt ? formatDayTime(expiresAt) : '' },
+            ].filter(({ value }) => value)}
+          />
+        </Card>
+        <div>
           <p>{expiresAt && t.slip.limit(formatDayTime(expiresAt))}</p>
           <p className="mt-2 text-soft">{t.slip.then}</p>
-          <div className="mt-5 grid gap-2.5">
-            <ButtonLink to="/mine">{t.slip.mine}</ButtonLink>
-            <ButtonLink to="/report/found" variant="line">
-              {t.slip.another}
-            </ButtonLink>
-          </div>
+        </div>
+        <div className="grid gap-2.5 print:hidden">
+          <ButtonLink to="/mine">{t.slip.mine}</ButtonLink>
+          <ButtonLink to="/report/found" variant="line">
+            {t.slip.another}
+          </ButtonLink>
         </div>
       </div>
     </>

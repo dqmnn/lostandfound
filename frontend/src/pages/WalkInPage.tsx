@@ -3,11 +3,12 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ActionBar } from '../components/ActionBar.tsx'
 import { Button } from '../components/Button.tsx'
 import { buttonClass } from '../components/buttonClass.ts'
+import { Card } from '../components/Card.tsx'
 import { CategorySelect } from '../components/CategorySelect.tsx'
 import { Field } from '../components/Field.tsx'
 import { FormError } from '../components/FormError.tsx'
 import { FoundFields } from '../components/FoundFields.tsx'
-import { IntakeFields } from '../components/IntakeFields.tsx'
+import { DeskPhotoField, MarksField } from '../components/IntakeFields.tsx'
 import { LeaveDialog } from '../components/LeaveDialog.tsx'
 import { MetaGate } from '../components/MetaGate.tsx'
 import { EmptyState, Loading } from '../components/States.tsx'
@@ -74,33 +75,40 @@ function WalkInForm({ meta, user }: { meta: Meta; user: User }) {
         )
       })}
     >
-      <div className="grid gap-4 px-4 pt-1 pb-6">
+      <div className="mx-auto grid w-full max-w-md gap-4 px-4 pt-5 pb-6">
         <p>{words.walkInHint}</p>
-        <CategorySelect meta={meta} value={category} onChange={setCategory} error={errors.category} />
-        <Field label={words.title} hint={category === 'id_card' ? t.report.idTitleHint : words.titleHint} error={errors.title}>
-          {(control) => <input {...control} name="title" required maxLength={meta.limits.text.titleMax} />}
-        </Field>
-        {admin && (
-          <Field label={words.desk} error={errors.desk}>
-            {(control) => (
-              <select {...control} name="desk" required value={deskId} onChange={(event) => setDeskId(event.target.value)}>
-                <option value="">{t.report.chooseDesk}</option>
-                {meta.desks.map((each) => (
-                  <option key={each.id} value={each.id}>
-                    {each.name}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Field>
-        )}
+        <DeskPhotoField photo={photo} errors={errors} />
+        <Card title={t.report.aboutItem}>
+          <div className="grid gap-4">
+            <CategorySelect meta={meta} value={category} onChange={setCategory} error={errors.category} />
+            <Field label={words.title} hint={category === 'id_card' ? t.report.idTitleHint : words.titleHint} error={errors.title}>
+              {(control) => <input {...control} name="title" required maxLength={meta.limits.text.titleMax} />}
+            </Field>
+          </div>
+        </Card>
         <FoundFields
           words={{ where: words.where, when: words.when, spot: words.spot, note: words.note, hint: words.staffOnly }}
           places={places}
           text={meta.limits.text}
           errors={errors}
+          desk={
+            admin && (
+              <Field label={words.desk} error={errors.desk}>
+                {(control) => (
+                  <select {...control} name="desk" required value={deskId} onChange={(event) => setDeskId(event.target.value)}>
+                    <option value="">{t.report.chooseDesk}</option>
+                    {meta.desks.map((each) => (
+                      <option key={each.id} value={each.id}>
+                        {each.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </Field>
+            )
+          }
+          marks={<MarksField meta={meta} errors={errors} />}
         />
-        <IntakeFields meta={meta} photo={photo} errors={errors} />
         <FormError error={failure}>
           {unsure && (
             <p>
@@ -113,7 +121,7 @@ function WalkInForm({ meta, user }: { meta: Meta; user: User }) {
         </FormError>
       </div>
       <ActionBar>
-        <div className="wide:px-4">
+        <div className="mx-auto w-full max-w-md wide:px-4">
           <Button type="submit" busy={busy}>
             {busy ? words.sending : words.walkInSend}
           </Button>
@@ -131,8 +139,8 @@ export function WalkInPage() {
   const search = params.toString()
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">
-      <MetaGate title={t.desk.intake.walkInTitle} back={search ? `/desk?${search}` : '/desk'}>
+    <div className="mx-auto flex w-full max-w-xl flex-1 flex-col wide:max-w-md">
+      <MetaGate pane title={t.desk.intake.walkInTitle} back={search ? `/desk?${search}` : '/desk'}>
         {(meta) => (user ? <WalkInForm meta={meta} user={user} /> : <Loading />)}
       </MetaGate>
     </div>

@@ -3,11 +3,13 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { ActionBar } from '../components/ActionBar.tsx'
 import { Button, ButtonLink } from '../components/Button.tsx'
 import { buttonClass } from '../components/buttonClass.ts'
+import { Card, Facts } from '../components/Card.tsx'
 import { Checkbox, Field } from '../components/Field.tsx'
 import { FormError } from '../components/FormError.tsx'
 import { LeaveDialog } from '../components/LeaveDialog.tsx'
 import { LostFields } from '../components/LostFields.tsx'
 import { MetaGate } from '../components/MetaGate.tsx'
+import { RowPhoto } from '../components/RowPhoto.tsx'
 import { EmptyState, ErrorState, Loading } from '../components/States.tsx'
 import { api, ApiError } from '../lib/api.ts'
 import { claimOn } from '../lib/claimView.ts'
@@ -23,29 +25,21 @@ import { useTitle } from '../lib/useTitle.ts'
 
 /** What an existing report says, so that the person knows what staff will compare. */
 function ReportSummary({ report }: { report: MyItem }) {
-  const rows = [
-    [t.report.lostWhen, `${formatDay(report.date)}, ${t.locations[report.location]}`],
-    [t.report.reward, formatKes(report.reward ?? 0)],
-    [t.report.marks, report.details?.marks],
-    [t.report.contents, report.details?.contents],
-    [t.report.lastSpot, report.details?.lastSpot],
-  ] as const
+  const facts = [
+    { term: t.report.lostWhen, value: `${formatDay(report.date)}, ${t.locations[report.location]}` },
+    { term: t.report.reward, value: formatKes(report.reward ?? 0) },
+    { term: t.report.marks, value: report.details?.marks ?? '' },
+    { term: t.report.contents, value: report.details?.contents ?? '' },
+    { term: t.report.lastSpot, value: report.details?.lastSpot ?? '' },
+  ]
   return (
-    <div>
-      <dl>
-        {rows.map(
-          ([term, value]) =>
-            value && (
-              <div key={term} className="border-t border-line py-2">
-                <dt className="text-sm text-soft">{term}</dt>
-                <dd className="whitespace-pre-line">{value}</dd>
-              </div>
-            ),
-        )}
-      </dl>
-      <Link to={`/items/${report.ref}/edit`} className={buttonClass({ variant: 'text' })}>
-        {t.claim.editReport}
-      </Link>
+    <div className="mt-4">
+      <Facts stacked facts={facts.filter(({ value }) => value)} />
+      <div className="mt-3">
+        <Link to={`/items/${report.ref}/edit`} className={buttonClass({ variant: 'text' })}>
+          {t.claim.editReport}
+        </Link>
+      </div>
     </div>
   )
 }
@@ -92,32 +86,39 @@ function ClaimForm({ meta, item, reports }: { meta: Meta; item: Item; reports: M
         }
       })}
     >
-      <div className="mx-auto grid w-full max-w-md gap-4 px-4 pt-1 pb-6">
-        <div>
-          <p className="font-semibold">
-            {item.ref}: {item.title ?? t.item.idCardTitle('found')}
-          </p>
-          <p className="mt-1.5">{t.claim.intro(desk)}</p>
-        </div>
+      <div className="mx-auto grid w-full max-w-md gap-4 px-4 pt-5 pb-6">
+        <Card>
+          <div className="flex items-center gap-3">
+            <div className="shrink-0">
+              <RowPhoto item={item} />
+            </div>
+            <div>
+              <p className="font-semibold">{item.title ?? t.item.idCardTitle('found')}</p>
+              <p className="text-sm text-soft">{item.ref}</p>
+            </div>
+          </div>
+          <p className="mt-3">{t.claim.intro(desk)}</p>
+        </Card>
         {reports.length > 0 && (
-          <Field label={t.claim.yourReport}>
-            {(control) => (
-              <select {...control} value={lostRef} onChange={(event) => setLostRef(event.target.value)}>
-                {reports.map((report) => (
-                  <option key={report.ref} value={report.ref}>
-                    {report.ref}: {report.title}
-                  </option>
-                ))}
-                <option value="">{t.claim.writeNew}</option>
-              </select>
-            )}
-          </Field>
+          <Card>
+            <Field label={t.claim.yourReport}>
+              {(control) => (
+                <select {...control} value={lostRef} onChange={(event) => setLostRef(event.target.value)}>
+                  {reports.map((report) => (
+                    <option key={report.ref} value={report.ref}>
+                      {report.ref}: {report.title}
+                    </option>
+                  ))}
+                  <option value="">{t.claim.writeNew}</option>
+                </select>
+              )}
+            </Field>
+            {chosen && <ReportSummary report={chosen} />}
+          </Card>
         )}
-        {chosen ? (
-          <ReportSummary report={chosen} />
-        ) : (
+        {!chosen && (
           <fieldset className="grid gap-4">
-            <legend className="mb-1 text-heading font-bold">{t.claim.newReport}</legend>
+            <legend className="mb-1 text-heading font-semibold">{t.claim.newReport}</legend>
             <p className="text-note text-soft">{t.claim.newReportHint}</p>
             <LostFields
               meta={meta}
@@ -129,7 +130,7 @@ function ClaimForm({ meta, item, reports }: { meta: Meta; item: Item; reports: M
             />
           </fieldset>
         )}
-        <div className="border-t border-line pt-3">
+        <Card>
           <p>
             {item.walkIn
               ? t.claim.costWalkIn
@@ -139,31 +140,31 @@ function ClaimForm({ meta, item, reports }: { meta: Meta; item: Item; reports: M
             {meta.demo && ` ${t.item.demoMoney}`}
           </p>
           <Checkbox label={t.claim.waive} hint={t.claim.waiveHint} checked={waive} onChange={(event) => setWaive(event.target.checked)} />
-        </div>
-        {waive && (
-          <>
-            <fieldset>
-              <legend className="font-semibold">{t.claim.why}</legend>
-              {reasons.map((reason, index) => (
-                <label key={reason} className="flex min-h-11 cursor-pointer items-center gap-2.5">
-                  <input
-                    type="radio"
-                    name="waiver.reason"
-                    value={reason}
-                    defaultChecked={index === 0}
-                    className="size-6 shrink-0 accent-accent"
-                  />
-                  <span>{t.claim.reasons[reason]}</span>
-                </label>
-              ))}
-            </fieldset>
-            <Field label={t.claim.waiveNote} error={errors['waiver.note']}>
-              {(control) => (
-                <textarea {...control} name="waiver.note" rows={2} maxLength={meta.limits.text.reasonMax} />
-              )}
-            </Field>
-          </>
-        )}
+          {waive && (
+            <div className="mt-4 grid gap-4">
+              <fieldset>
+                <legend className="font-semibold">{t.claim.why}</legend>
+                {reasons.map((reason, index) => (
+                  <label key={reason} className="flex min-h-11 cursor-pointer items-center gap-2.5">
+                    <input
+                      type="radio"
+                      name="waiver.reason"
+                      value={reason}
+                      defaultChecked={index === 0}
+                      className="size-6 shrink-0 accent-accent"
+                    />
+                    <span>{t.claim.reasons[reason]}</span>
+                  </label>
+                ))}
+              </fieldset>
+              <Field label={t.claim.waiveNote} error={errors['waiver.note']}>
+                {(control) => (
+                  <textarea {...control} name="waiver.note" rows={2} maxLength={meta.limits.text.reasonMax} />
+                )}
+              </Field>
+            </div>
+          )}
+        </Card>
         <FormError error={failure}>
           {failure instanceof ApiError && failure.code === 'CLAIM_LIMIT' && (
             <ButtonLink to="/mine" variant="text">

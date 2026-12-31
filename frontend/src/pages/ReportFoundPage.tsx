@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ActionBar } from '../components/ActionBar.tsx'
 import { Button } from '../components/Button.tsx'
+import { Card } from '../components/Card.tsx'
 import { CategorySelect } from '../components/CategorySelect.tsx'
 import { Field } from '../components/Field.tsx'
 import { FormError } from '../components/FormError.tsx'
@@ -63,32 +64,25 @@ function FoundForm({ meta, lost }: { meta: Meta; lost: Item | null }) {
         await navigate(`/items/${item.ref}/slip`, { replace: true })
       })}
     >
-      <div className="mx-auto grid w-full max-w-md gap-4 px-4 pt-1 pb-6">
+      <div className="mx-auto grid w-full max-w-md gap-4 px-4 pt-5 pb-6">
         {lost && <p className="rounded-md bg-wash p-3">{t.report.filledFrom(lost.ref)}</p>}
-        <CategorySelect meta={meta} value={category} onChange={setCategory} error={errors.category} />
-        {rule && (
-          <p className="-mt-2 text-note text-soft">
-            {t.report.finderTerms(formatKes(rule.minReward), meta.finderSharePercent)}
-            {meta.demo && ` ${t.item.demoMoney}`}
-          </p>
-        )}
-        <Field label={t.report.title} hint={idCard ? t.report.idTitleHint : t.report.titleHint} error={errors.title}>
-          {(control) => (
-            <input {...control} name="title" required maxLength={text.titleMax} defaultValue={lost?.title ?? ''} />
-          )}
-        </Field>
-        <Field label={t.report.desk} hint={t.report.deskHint} error={errors.desk}>
-          {(control) => (
-            <select {...control} name="desk" required value={deskId} onChange={(event) => setDeskId(event.target.value)}>
-              <option value="">{t.report.chooseDesk}</option>
-              {meta.desks.map((desk) => (
-                <option key={desk.id} value={desk.id}>
-                  {desk.name}, {meta.campuses.find((each) => each.key === desk.campus)?.name}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
+        <PhotoField photo={photo} hint={idCard ? t.photo.idCard : t.photo.foundHint} error={errors.photo} />
+        <Card title={t.report.aboutItem}>
+          <div className="grid gap-4">
+            <CategorySelect meta={meta} value={category} onChange={setCategory} error={errors.category} />
+            {rule && (
+              <p className="-mt-2 text-note text-soft">
+                {t.report.finderTerms(formatKes(rule.minReward), meta.finderSharePercent)}
+                {meta.demo && ` ${t.item.demoMoney}`}
+              </p>
+            )}
+            <Field label={t.report.title} hint={idCard ? t.report.idTitleHint : t.report.titleHint} error={errors.title}>
+              {(control) => (
+                <input {...control} name="title" required maxLength={text.titleMax} defaultValue={lost?.title ?? ''} />
+              )}
+            </Field>
+          </div>
+        </Card>
         <FoundFields
           words={{
             where: t.report.foundWhere,
@@ -101,8 +95,21 @@ function FoundForm({ meta, lost }: { meta: Meta; lost: Item | null }) {
           location={lost?.location}
           text={text}
           errors={errors}
+          desk={
+            <Field label={t.report.desk} hint={t.report.deskHint} error={errors.desk}>
+              {(control) => (
+                <select {...control} name="desk" required value={deskId} onChange={(event) => setDeskId(event.target.value)}>
+                  <option value="">{t.report.chooseDesk}</option>
+                  {meta.desks.map((desk) => (
+                    <option key={desk.id} value={desk.id}>
+                      {desk.name}, {meta.campuses.find((each) => each.key === desk.campus)?.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+          }
         />
-        <PhotoField photo={photo} hint={idCard ? t.photo.idCard : t.photo.foundHint} error={errors.photo} />
         <FormError error={failure} />
       </div>
       <ActionBar>
