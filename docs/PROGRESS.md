@@ -4,8 +4,8 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## Handover
 
-- **Last done:** stage 6: desk lists and reference search, check-in and walk-in, claim comparison, hand-over, refund, reissue, move, disposal, and the admin pages.
-- **Next:** Review B, then stage 7, QR codes. A tag page belongs on the desk item page (`DeskItemPage.tsx`; `TagNumber` shows the reference after check-in). The pickup QR opens `/desk/items/:ref`, and `HandOver.tsx` can take the code from the part after `#`.
+- **Last done:** Review B, the review of stages 4 to 6: every screen at four widths, and the code. Its fixes are in.
+- **Next:** stage 7, QR codes. A tag page belongs on the desk item page (`DeskItemPage.tsx`; `TagNumber` shows the reference after check-in). The pickup QR opens `/desk/items/:ref`, and `HandOver.tsx` can take the code from the part after `#`.
 - **Known problems:**
   - The first three stage 2 commits each have one unused import, so lint and types fail on those commits alone. The later commits are fine.
   - `check` takes about 80 seconds, set by type-aware lint and the backend tests while everything runs at once.
@@ -124,8 +124,8 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## Review B (Opus)
 
-- [ ] Every screen at 360px against `DESIGN.md`, then 768 and 1280
-- [ ] Code review of stages 4 to 6, fixes made
+- [x] Every screen at 360px against `DESIGN.md`, then 768 and 1280
+- [x] Code review of stages 4 to 6, fixes made
 
 ## 7. QR codes (Sonnet)
 
