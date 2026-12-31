@@ -1,5 +1,6 @@
 // Starts the API on a temporary database, then the web app. Ctrl+C stops everything.
 // Ports: API_PORT (default 5000) and WEB_PORT (default 5173).
+// WEB_BUILD: a folder under `frontend` with a built app to serve, as the browser test does.
 import { spawn, type ChildProcess } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
@@ -28,7 +29,9 @@ function stop(exitCode = 0) {
 api.on('message', (message) => {
   if (message !== 'ready' || stopping) return
   // Without the flag Vite refuses a second server, so the browser test could not run beside a demo.
-  web = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--bypass-lock'], {
+  const built = process.env.WEB_BUILD
+  const args = built ? ['preview', '--outDir', built] : []
+  web = spawn(process.execPath, ['node_modules/vite/bin/vite.js', ...args, '--bypass-lock'], {
     cwd: folder('frontend'),
     stdio: ['ignore', 'inherit', 'inherit'],
   })

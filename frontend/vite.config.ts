@@ -14,7 +14,8 @@ export default defineConfig({
     strictPort: true,
     proxy: { '/api': `http://127.0.0.1:${apiPort}` },
   },
-  preview: { host: '127.0.0.1' },
+  // Forwards `/api` as the server above does.
+  preview: { host: '127.0.0.1', port: webPort, strictPort: true },
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
     environment: 'jsdom',
