@@ -4,17 +4,28 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## Handover
 
-- **Last done:** Review A, the security review of stages 1 to 3. Its fixes are in, each with a test.
-- **Next:** stage 4, design base.
+- **Last done:** stage 4, design base: tokens, the English dictionary, shared components, the frame, Browse and the item page.
+- **Next:** stage 5, user side.
 - **Known problems:**
   - The first three stage 2 commits each have one unused import, so lint and types fail on those commits alone. The later commits are fine.
   - The backend tests take about 40 seconds, most of it database work.
   - A real payment provider would need a route for its answers, and a refund for money that arrives after an approval ended.
+  - The item page does not know that the signed-in person already claimed the item, so it still offers "This is mine" (the API would answer `ALREADY_CLAIMED`). Stage 5 can check `GET /me/claims`.
+  - A banned person's token answers `BANNED`, which does not sign them out.
+- **Built in stage 4** (all under `frontend/src`; look in the file before writing a new one):
+  - **Routes** are in `routes.tsx`. Links already point to these, which show "Page not found" until built: `/items/:ref/claim`, `/report`, `/report/found` (also with `?lost=LF-0001`), `/report/lost`, `/mine`, `/desk`. Nothing links to sign-in yet.
+  - **Text:** `t` from `lib/i18n`. Values and plurals are functions. `t.next[status](facts)` says what happens next, `t.errors` has every API code, and `errorMessage(error)` in `lib/errors.ts` picks one. Field messages for `VALIDATION` are still to write. A new language is a `Dictionary` added in `lib/i18n/index.ts`; `t` is chosen when the app loads.
+  - **Formats** (`lib/format.ts`): `formatDay`, `formatRelativeDay`, `formatDayTime`, `formatHours`, `formatNumber`, `formatKes`, in campus time. `splitReward` is in `lib/money.ts`.
+  - **API and session:** `api()` sends the token itself and signs out on `UNAUTHENTICATED`. `signIn(token)`, `signOut()`, `useToken()` in `lib/session.ts`; `useUser()`, `useMeta()`, `useItem()`, `useFeed()` in `lib/queries.ts`. Put the token in the key of any private query (all but `meta` and `feed` are dropped when the session changes). `usePhoto(id, isPrivate)` in `lib/photo.ts` gives an address to show; uploading still needs its own helper.
+  - **Components:** `Button`, `ButtonLink` (`variant`: solid, line, danger, text; `inline`; `busy`), `IconButton`, `Field` (draws your input, select or textarea from the props it passes), `Checkbox`, `Sheet`, `Dialog` (only for what cannot be undone), `ActionBar`, `PageHeader` (`title`, `back`, `end`), `Tag`, `TagLarge`, `Stamp` (`fresh` after a change), `TagPicture`, `DataList`, `Timeline`, `EmptyState`, `ErrorState`, `Loading`, `Split`.
+  - **Page rules:** one `h1`; call `useTitle()`. A page with an `ActionBar` loses the bottom navigation on phones: make it the last child of a column that fills the page (see `ItemPage.tsx`, which uses `contents` for this). Breakpoints are `mid` (600px), `wide` (900px) and `full` (1100px). Only the colours in `index.css` exist.
+  - **Tests:** `test/app.tsx` renders the whole app on a made-up API (`fakeApi`, `renderApp`, sample `meta` and `item`). jsdom has a stand-in for `showModal`; check real focus behaviour in `e2e/`.
 - **From Review A, for the screens:**
   - Someone who registers in demo mode has their email and phone hidden from admins (`null`), because anyone can be a demo admin. Their name still shows, so in demo mode the register form should ask people to use made-up details.
   - Desk claims also carry `claimantWorksHere`: the claimant works at that desk and could have read its notes. Show it as a fact, like the timing facts.
   - Visitors share the demo accounts and their data until the daily reset, so the demo student can reach the limit of 3 open claims. The message for `CLAIM_LIMIT` should help there.
 - **API for the web app** (routes in `backend/src/routes/index.ts`, inputs in `schemas.ts`, answers in `serializers.ts`):
+  - The first page of `GET /items` has `counts: {found, lost}`, whatever `type` asks for.
   - Items carry `view` (`public`, `owner`, `staff`, `admin`), `walkIn` and `photo` (an id or null). Staff and admins also get `privateMarks`, `reporter`, `disposable`. `GET /me/items` adds `earning: {status, amount}` for a finder, or null. An ID card's public `title` and `photo` are null.
   - Claim bodies: `{lostRef}` or `{lostReport}`, each with an optional `waiver: {reason: 'id_card'|'hardship', note?}`. Approve takes `{waiver?}`; a waived claim answers `paid` with amount 0.
   - `GET /me/claims` rows, and the answers of pay, withdraw, dispute: `{id, status, createdAt, lostRef, item, payment: {status, amount}|null, waiverRequest, waiver, dispute, rejectReason, rejectCode, paidAt, expiresAt}`. `rejectCode` is `returned_to_other` when the system rejected it.
@@ -31,7 +42,6 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
   - TypeScript is 6.0.3 in both apps: `typescript-eslint` does not run on 7.
   - API: routes go in `backend/src/routes/index.ts` with schemas in `routes/schemas.ts`; throw `AppError` for error codes, and a `ZodError` becomes `VALIDATION`. New variables go in `config/env.ts` and `.env.example`.
   - Tests call `useTestDatabase()` for a database per file, and `world()` for their own campus, desks and people.
-  - Web: call the API with `api()` from `src/lib/api.ts`; text comes from `t` in `src/lib/i18n`. No design tokens yet.
   - Deploying needs `HOST=0.0.0.0`, a `JWT_SECRET`, and `TRUST_PROXY` set to the number of proxies (usually 1). Rate limit counts are kept in memory.
   - `check` includes the browser test, which needs Edge and uses ports 5100 and 5174. The backend has no build step: Node runs the `.ts` files.
 
