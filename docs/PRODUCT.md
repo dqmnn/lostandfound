@@ -71,7 +71,7 @@ Campus locations belong to a campus. Categories and locations keep the coursewor
 
 ## API
 
-JSON under `/api`. Bearer token. Errors: `{ "error": { "code": "CLAIM_LIMIT", "fields": {} } }`; the frontend translates codes. Lists: `{ items, nextCursor }`.
+JSON under `/api`. Bearer token. Errors: `{ "error": { "code": "CLAIM_LIMIT", "fields": {} } }`; the frontend translates codes. Lists: `{ items, nextCursor }`; the first page of `GET /items` adds `counts: { found, lost }`.
 
 | Route | Who | Purpose |
 |---|---|---|
