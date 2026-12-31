@@ -146,7 +146,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 ## 9. Finish (Sonnet, then Opus)
 
 - [x] Browser test of the whole flow with three accounts, plus a waiver and a walk-in
-- [ ] Accessibility and keyboard check
+- [x] Accessibility and keyboard check
 - [ ] README: problem, screenshots, flow, decisions, limits, M-Pesa concept, what changed since the coursework
 - [ ] Remove `docs/mockups/`
 - [ ] Fresh clone follows the README to a working demo
