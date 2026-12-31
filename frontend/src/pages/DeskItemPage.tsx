@@ -143,7 +143,7 @@ function ForDesk({ item, meta, user }: { item: DeskItem; meta: Meta; user: User 
   )
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">
+    <>
       <div className="px-4">
         <h1>
           <span className="block text-title font-bold condensed-ref">{item.ref}</span>
@@ -187,7 +187,7 @@ function ForDesk({ item, meta, user }: { item: DeskItem; meta: Meta; user: User 
       </div>
       {item.status !== 'at_desk' && compare}
       {checkingIn && <CheckInForm refNo={item.ref} meta={meta} onUnsure={(text) => setNotice({ text, problem: true })} />}
-    </div>
+    </>
   )
 }
 
@@ -202,7 +202,8 @@ export function DeskItemPage() {
 
   const failed = item.error ?? meta.error
   return (
-    <>
+    // One column, so that "Back" lines up with the page on a wide screen.
+    <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">
       <PageHeader back={`/desk${search}`} />
       {gone ? (
         <Refused title={t.desk.notHere(ref)} hint={t.desk.notHereHint} />
@@ -222,6 +223,6 @@ export function DeskItemPage() {
           )}
         </>
       )}
-    </>
+    </div>
   )
 }

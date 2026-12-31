@@ -71,11 +71,12 @@ export function ClaimCompare({ claims, item, meta, onDone, onOvertaken }: Props)
       <div className="px-4">
         <h2 className="mt-5 mb-2 text-heading font-bold">{words.heading(claims.length)}</h2>
         {claims.length > 1 && (
-          // Held at the top with two, so that they can be switched between from any place.
+          // Held at the top with two, so that they can be switched between from any place,
+          // unless the screen is too short to spare the room.
           <div
             role="group"
             aria-label={words.claimants}
-            className={`grid grid-cols-2 gap-2 bg-page py-2 ${claims.length === 2 ? 'sticky top-0 z-10' : ''}`}
+            className={`grid grid-cols-2 gap-2 bg-page py-2 ${claims.length === 2 ? 'top-0 z-10 [@media(min-height:40rem)]:sticky' : ''}`}
           >
             {inOrder.map((each) => (
               <button

@@ -39,8 +39,10 @@ function DeskForm({ meta, desk }: { meta: Meta; desk?: Desk }) {
           hours: { days, open, close },
           ...(!desk && { campus: data.get('campus') }),
         }
-        await api(desk ? `/admin/desks/${desk.id}` : '/admin/desks', { method: desk ? 'PATCH' : 'POST', body })
-        await refresh()
+        // Read again even if no answer came, so that the list shows whether it was saved.
+        await api(desk ? `/admin/desks/${desk.id}` : '/admin/desks', { method: desk ? 'PATCH' : 'POST', body }).finally(
+          refresh,
+        )
         await navigate('/admin/desks', { replace: true })
       })}
     >
