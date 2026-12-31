@@ -17,6 +17,9 @@ jobs:
     # Windows has Edge for the browser test, and is what the project is developed on.
     runs-on: windows-latest
     timeout-minutes: 20
+    env:
+      # Setup keeps the database program in the user folder, where the cache below looks.
+      MONGOMS_PREFER_GLOBAL_PATH: 'true'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
