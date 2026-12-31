@@ -101,7 +101,7 @@ It would also need a verified phone number for anyone who pays or is paid, which
 
 ## Since the coursework
 
-The coursework version is on the `main` branch, and its report and slides are in [docs/coursework/](docs/coursework/).
+The coursework version is kept in the history as [`93e3f2d`](https://github.com/dqmnn/lostandfound/tree/93e3f2d), and its report and slides are in [docs/coursework/](docs/coursework/).
 
 | Coursework | Now |
 |---|---|
