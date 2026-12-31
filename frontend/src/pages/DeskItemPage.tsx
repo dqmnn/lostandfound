@@ -3,16 +3,20 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { ButtonLink } from '../components/Button.tsx'
 import { buttonClass } from '../components/buttonClass.ts'
 import { CheckInForm } from '../components/CheckInForm.tsx'
+import { ClaimCompare } from '../components/ClaimCompare.tsx'
+import { DataList } from '../components/DataList.tsx'
+import { DeskNotice, type Notice } from '../components/DeskNotice.tsx'
 import { DeskRecord } from '../components/DeskRecord.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { EmptyState, ErrorState, Loading } from '../components/States.tsx'
 import { TagNumber } from '../components/TagNumber.tsx'
 import { ApiError } from '../lib/api.ts'
 import { isDeskView, itemTitle } from '../lib/desk.ts'
-import { formatDayTime } from '../lib/format.ts'
+import { overtakenMessage } from '../lib/errors.ts'
+import { formatDay, formatDayTime, formatKes } from '../lib/format.ts'
 import { t } from '../lib/i18n/index.ts'
-import { useItem, useMeta, useUser } from '../lib/queries.ts'
-import type { DeskItem, Meta, User } from '../lib/types.ts'
+import { useDeskClaims, useItem, useMeta, useUser } from '../lib/queries.ts'
+import type { DeskClaim, DeskItem, Meta, User } from '../lib/types.ts'
 import { useTitle } from '../lib/useTitle.ts'
 
 function statusLine(item: DeskItem): string {
@@ -67,10 +71,35 @@ function Listed({ item, walkIn }: { item: DeskItem; walkIn: boolean }) {
   )
 }
 
+/** Claims that have ended, for the record. */
+function Earlier({ claims }: { claims: DeskClaim[] }) {
+  if (!claims.length) return null
+  return (
+    <section className="mt-6">
+      <h2 className="mb-2 text-heading font-bold">{t.desk.claim.earlier}</h2>
+      <DataList
+        label={t.desk.claim.earlier}
+        rows={claims.map((claim) => ({
+          key: claim.id,
+          reference: formatDay(claim.createdAt),
+          title: claim.claimant?.name ?? t.desk.claim.unnamed,
+          detail:
+            claim.rejectCode === 'returned_to_other'
+              ? t.desk.claim.returnedToOther
+              : [t.desk.claim.status[claim.status], claim.rejectReason].filter(Boolean).join(': '),
+        }))}
+      />
+    </section>
+  )
+}
+
 function ForDesk({ item, meta, user }: { item: DeskItem; meta: Meta; user: User }) {
   const title = itemTitle(item)
   const done = (useLocation().state as { done?: string } | null)?.done
-  const [unsure, setUnsure] = useState<string | null>(null)
+  const [notice, setNotice] = useState<Notice | null>(null)
+  const deskView = item.type === 'found' && isDeskView(item) && (user.role === 'admin' || item.desk === user.desk)
+  // Nothing can have been claimed before it was listed.
+  const claims = useDeskClaims(item.ref, deskView && item.listedAt != null)
   const publicPage = `/items/${item.ref}`
 
   if (item.type === 'lost') {
@@ -89,7 +118,21 @@ function ForDesk({ item, meta, user }: { item: DeskItem; meta: Meta; user: User 
     )
   }
 
-  const checkingIn = item.status === 'reported' && new Date(item.expiresAt ?? 0) > new Date()
+  const listedNow = done === 'checkedIn' || done === 'walkIn'
+  const checkingIn = !done && item.status === 'reported' && new Date(item.expiresAt ?? 0) > new Date()
+  const pending = claims.data?.filter((claim) => claim.status === 'pending') ?? []
+  const current = claims.data?.find((claim) => claim.status === 'approved')
+  const earlier = claims.data?.filter((claim) => !['pending', 'approved', 'paid'].includes(claim.status)) ?? []
+  const overtakenBy = (error: unknown) => setNotice({ text: overtakenMessage(error), problem: true })
+  const compare = pending.length > 0 && (
+    <ClaimCompare
+      claims={pending}
+      item={item}
+      meta={meta}
+      onDone={(text) => setNotice({ text })}
+      onOvertaken={overtakenBy}
+    />
+  )
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">
@@ -98,21 +141,32 @@ function ForDesk({ item, meta, user }: { item: DeskItem; meta: Meta; user: User 
           <span className="block text-title font-bold condensed-ref">{item.ref}</span>
           <span className="block text-heading font-bold">{title}</span>
         </h1>
-        {unsure && (
-          <p role="alert" className="mt-3 font-semibold text-red">
-            {unsure}
-          </p>
-        )}
-        {done === 'checkedIn' || done === 'walkIn' ? (
+        <DeskNotice notice={notice} />
+        {listedNow ? (
           <Listed item={item} walkIn={done === 'walkIn'} />
         ) : (
-          <p className="mt-2">{statusLine(item)}</p>
+          <p className="mt-2">
+            {current?.expiresAt
+              ? t.desk.claim.approvedFor(
+                  current.claimant?.name ?? t.desk.claim.unnamed,
+                  formatKes(current.payment?.amount ?? 0),
+                  formatDayTime(current.expiresAt),
+                )
+              : statusLine(item)}
+          </p>
         )}
-        <div className={checkingIn && !done ? undefined : 'pb-8'}>
-          <DeskRecord item={item} title={title} />
-        </div>
+        {claims.error && !claims.data && (
+          <ErrorState error={claims.error} busy={claims.isFetching} onRetry={() => void claims.refetch()} />
+        )}
+        {claims.isLoading && <Loading />}
       </div>
-      {checkingIn && !done && <CheckInForm refNo={item.ref} meta={meta} onUnsure={setUnsure} />}
+      {item.status === 'at_desk' && compare}
+      <div className={checkingIn ? 'px-4' : 'px-4 pb-8'}>
+        {!(item.status === 'at_desk' && pending.length > 0) && <DeskRecord item={item} title={title} />}
+        <Earlier claims={earlier} />
+      </div>
+      {item.status !== 'at_desk' && compare}
+      {checkingIn && <CheckInForm refNo={item.ref} meta={meta} onUnsure={(text) => setNotice({ text, problem: true })} />}
     </div>
   )
 }

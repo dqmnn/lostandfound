@@ -118,7 +118,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 - [x] Desk queue and search box
 - [x] Check-in and walk-in
-- [ ] Claim comparison: approve, waive, reject
+- [x] Claim comparison: approve, waive, reject
 - [ ] Hand over, refund, reissue, move
 - [ ] Admin: ledger, disputes, users, desks, disposal, a few useful numbers
 

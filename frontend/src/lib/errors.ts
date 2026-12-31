@@ -11,3 +11,15 @@ export function errorMessage(error: unknown): string {
 
 /** A request that got no clear answer may or may not have gone through. */
 export const unclear = (error: unknown) => !(error instanceof ApiError) || error.status === 0 || error.status >= 500
+
+/** Whether a desk action was refused because things are no longer as they were on screen. */
+export const overtaken = (error: unknown) =>
+  unclear(error) || (error instanceof ApiError && (error.status === 409 || error.status === 404))
+
+/** What to say once the page has been read again after such a refusal. */
+export function overtakenMessage(error: unknown): string {
+  if (unclear(error)) return t.desk.unsure
+  const code = (error as ApiError).code
+  const moved = ['INVALID_STATE', 'ITEM_NOT_AVAILABLE', 'NOT_FOUND'].includes(code)
+  return moved ? t.desk.changed : errorMessage(error)
+}

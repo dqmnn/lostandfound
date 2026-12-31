@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { t } from '../lib/i18n/index.ts'
 import { signIn, signOut } from '../lib/session.ts'
-import type { QueueRow, Role } from '../lib/types.ts'
+import type { DeskClaim, QueueRow, Role } from '../lib/types.ts'
 import { failure, fakeApi, item, renderApp } from '../test/app.tsx'
 
 beforeEach(() => signIn('abc'))
@@ -127,5 +127,105 @@ describe('checking an item in', () => {
     await userEvent.click(screen.getByRole('button', { name: t.desk.intake.send }))
     expect(await screen.findByText(t.desk.intake.photoNeeded)).toBeInTheDocument()
     expect(asked.some((path) => path.includes('check-in'))).toBe(false)
+  })
+})
+
+const claim = (id: string, name: string, changes: Partial<DeskClaim> = {}): DeskClaim => ({
+  id,
+  status: 'pending',
+  createdAt: '2026-01-16T09:00:00Z',
+  rejectReason: null,
+  rejectCode: null,
+  claimant: { name },
+  claimantWorksHere: false,
+  waiverRequest: null,
+  waiver: null,
+  lostReport: {
+    ...item({ ref: 'LF-0002', type: 'lost', status: 'matched', title: `${name}'s phone`, reward: 700 }),
+    details: { contents: '', marks: `${name} says cracked`, lastSpot: '' },
+    createdAt: '2026-01-14T09:00:00Z',
+  },
+  dispute: null,
+  paidAt: null,
+  expiresAt: null,
+  payment: null,
+  uncollected: false,
+  locked: false,
+  reportedBeforeListing: true,
+  editedAfterListing: false,
+  ...changes,
+})
+
+describe('comparing claims', () => {
+  const held = queued({ listedAt: '2026-01-15T09:00:00Z' })
+  // Newest first, as the API sends them.
+  const two = [
+    claim('c2', 'Brian', {
+      reportedBeforeListing: false,
+      editedAfterListing: true,
+      claimantWorksHere: true,
+      lostReport: { ...claim('x', 'Brian').lostReport, createdAt: '2026-01-15T11:00:00Z' },
+    }),
+    claim('c1', 'Achieng'),
+  ]
+  const claimsApi = (decide: () => Response, claims: () => DeskClaim[] = () => two) =>
+    desk('staff', (url, init) => {
+      if (url.pathname === '/api/items/LF-0001') return Response.json(held)
+      if (url.pathname === '/api/desk/items/LF-0001/claims') return Response.json({ items: claims(), nextCursor: null })
+      return init?.method === 'POST' ? decide() : undefined
+    })
+
+  it('shows each claimant’s words beside the record, with the facts about timing', async () => {
+    claimsApi(() => Response.json({}))
+    renderApp('/desk/items/LF-0001')
+
+    const who = await screen.findByRole('group', { name: t.desk.claim.claimants })
+    const [first, second] = within(who).getAllByRole('button')
+    expect(first).toHaveTextContent(`Achieng${t.desk.claim.before('1 day')}`)
+    expect(second).toHaveTextContent(t.desk.claim.after('2 hours'))
+    expect(second).toHaveTextContent(t.desk.claim.edited)
+    expect(second).toHaveTextContent(t.desk.claim.worksHere)
+    expect(screen.getByText('Achieng says cracked')).toBeInTheDocument()
+    expect(screen.getByText('A nick')).toBeInTheDocument()
+
+    await userEvent.click(second!)
+    expect(screen.getByText('Brian says cracked')).toBeInTheDocument()
+    expect(screen.queryByText('Achieng says cracked')).not.toBeInTheDocument()
+  })
+
+  it('asks before rejecting, needs a reason, and shows the new state if someone got there first', async () => {
+    let left = two
+    const asked = claimsApi(
+      () => {
+        left = [two[0]!, claim('c1', 'Achieng', { status: 'withdrawn' })]
+        return failure(409, 'INVALID_STATE')
+      },
+      () => left,
+    )
+    renderApp('/desk/items/LF-0001')
+
+    await userEvent.click(await screen.findByRole('button', { name: t.desk.claim.reject }))
+    const dialog = screen.getByRole('dialog', { name: t.desk.claim.rejectTitle('Achieng') })
+    await userEvent.click(within(dialog).getByRole('button', { name: t.desk.claim.reject }))
+    expect(asked.some((path) => path.includes('reject'))).toBe(false)
+
+    await userEvent.type(within(dialog).getByRole('textbox'), 'Marks do not match')
+    await userEvent.click(within(dialog).getByRole('button', { name: t.desk.claim.reject }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(t.desk.changed)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: t.desk.claim.by('Brian') })).toBeInTheDocument()
+  })
+
+  it('says why someone with an interest cannot decide', async () => {
+    claimsApi(() => failure(403, 'CONFLICT_OF_INTEREST'))
+    renderApp('/desk/items/LF-0001')
+
+    await userEvent.click(await screen.findByRole('button', { name: t.desk.claim.approve }))
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveTextContent(t.desk.claim.approveText('KES 700', 48))
+    await userEvent.click(within(dialog).getByRole('button', { name: t.desk.claim.approve }))
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(t.errors.CONFLICT_OF_INTEREST)
   })
 })

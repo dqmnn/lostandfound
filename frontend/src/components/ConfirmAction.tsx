@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { errorMessage } from '../lib/errors.ts'
+import { errorMessage, overtaken } from '../lib/errors.ts'
 import { useAction } from '../lib/form.ts'
 import { useRefresh } from '../lib/queries.ts'
 import { Button } from './Button.tsx'
@@ -10,7 +10,8 @@ interface Props {
   action: string
   /** Words for the button that asks, where they differ. */
   opener?: string
-  variant?: 'danger' | 'text'
+  /** `solid` and `line` are for what takes nothing away. */
+  variant?: 'danger' | 'text' | 'solid' | 'line'
   title: string
   keep: string
   children: ReactNode
@@ -18,10 +19,16 @@ interface Props {
   ready?: () => boolean
   /** Throws if it is refused. */
   perform: () => Promise<void>
+  /**
+   * Told, in place of the dialog, when what was on screen may be out of date. The page reads it
+   * again and may no longer have this button, so it says so itself.
+   */
+  onOvertaken?: (error: unknown) => void
 }
 
 /** A button for something that cannot be undone, which asks first and is sent once. */
-export function ConfirmAction({ action, opener = action, variant = 'danger', title, keep, children, ready, perform }: Props) {
+export function ConfirmAction(props: Props) {
+  const { action, opener = action, variant = 'danger', title, keep, children, ready, perform, onOvertaken } = props
   const [asking, setAsking] = useState(false)
   const { busy, failure, run, reset } = useAction()
   const refresh = useRefresh()
@@ -36,7 +43,7 @@ export function ConfirmAction({ action, opener = action, variant = 'danger', tit
         title={title}
         confirmLabel={action}
         cancelLabel={keep}
-        danger
+        danger={variant === 'danger' || variant === 'text'}
         busy={busy}
         error={failure ? errorMessage(failure) : undefined}
         onClose={() => {
@@ -49,6 +56,10 @@ export function ConfirmAction({ action, opener = action, variant = 'danger', tit
             try {
               await perform()
               setAsking(false)
+            } catch (error) {
+              if (!onOvertaken || !overtaken(error)) throw error
+              setAsking(false)
+              onOvertaken(error)
             } finally {
               // Also after a refusal: it may have changed under us.
               await refresh()

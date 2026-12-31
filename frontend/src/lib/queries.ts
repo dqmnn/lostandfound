@@ -2,7 +2,7 @@ import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-quer
 import { useCallback } from 'react'
 import { allPages, api } from './api.ts'
 import { useToken } from './session.ts'
-import type { Claim, Feed, Item, Meta, Notice, User } from './types.ts'
+import type { Claim, DeskClaim, Feed, Item, Meta, Notice, User } from './types.ts'
 
 /** Campuses, desks and the rules the screens need. It changes rarely. */
 export const useMeta = () =>
@@ -21,6 +21,16 @@ export function useMe() {
 
 /** The signed-in person, or undefined while unknown and for a visitor. */
 export const useUser = () => useMe().data
+
+/** Every claim on a found item, for its desk. */
+export function useDeskClaims(ref: string, enabled: boolean) {
+  const token = useToken()
+  return useQuery({
+    queryKey: ['desk-claims', ref, token],
+    queryFn: ({ signal }) => allPages<DeskClaim>(`/desk/items/${encodeURIComponent(ref)}/claims`, signal),
+    enabled: enabled && token !== null,
+  })
+}
 
 export interface Page<Row> {
   items: Row[]

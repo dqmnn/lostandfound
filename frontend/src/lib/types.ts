@@ -197,6 +197,29 @@ export interface DeskItem extends Item {
   reporter?: Person | null
 }
 
+/** A claim as the desk compares it with the item. */
+export interface DeskClaim {
+  id: string
+  status: ClaimStatus
+  createdAt: string
+  rejectReason: string | null
+  rejectCode: 'returned_to_other' | null
+  claimant: Person | null
+  /** They work at this desk, so could have read what it recorded. */
+  claimantWorksHere: boolean
+  waiverRequest: { reason: WaiverReason; note?: string | null } | null
+  waiver: { reason: WaiverReason; note?: string | null } | null
+  lostReport: Omit<Item, 'view'> & { createdAt: string }
+  dispute: { reason: string; openedAt: string; resolution: 'refunded' | 'dismissed' | null; note: string | null } | null
+  paidAt: string | null
+  expiresAt: string | null
+  payment: { status: string; amount: number; finderShare: number; deskShare: number } | null
+  uncollected: boolean
+  locked: boolean
+  reportedBeforeListing: boolean
+  editedAfterListing: boolean
+}
+
 export const queueViews = ['claims', 'incoming', 'pickup', 'shelf', 'disposal'] as const
 export type QueueView = (typeof queueViews)[number]
 
