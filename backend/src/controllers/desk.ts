@@ -8,7 +8,7 @@ import { openClaimStatuses, type ClaimStatus } from '../models/statuses.ts'
 import { Transaction } from '../models/Transaction.ts'
 import { User } from '../models/User.ts'
 import type { checkInBody, moveBody, pageQuery, queueQuery, reasonBody, walkInBody } from '../routes/schemas.ts'
-import { deskClaim, pickupRow } from '../serializers.ts'
+import { deskClaim, pendingRow, pickupRow } from '../serializers.ts'
 import { assertMayDecide, audienceOf } from '../services/access.ts'
 import { daysBefore } from '../services/flags.ts'
 import * as lifecycle from '../services/lifecycle.ts'
@@ -70,15 +70,20 @@ export async function getQueue(input: Input<undefined, z.infer<typeof queueQuery
   })
     .sort(newestFirst('date'))
     .limit(pageLimit)
-  const waiting = await waitingClaims(rows)
+  const [waiting, pending] = await Promise.all([
+    waitingClaims(rows),
+    Claim.find({ item: { $in: rows.map((item) => item._id) }, status: 'pending' }),
+  ])
 
   // Each row is shown as this person may see it: less for items they found or are claiming.
   const shown = new Map(
     await Promise.all(
       rows.map(async (item) => {
         const audience = (await audienceOf(user, item))!
-        const pickup = audience === 'staff' || audience === 'admin' ? waiting(item, audience) : null
-        return [item.ref, { ...(await show(item, audience)), pickup }] as const
+        const desk = audience === 'staff' || audience === 'admin'
+        const pickup = desk ? waiting(item, audience) : null
+        const claims = desk ? pendingRow(pending.filter((claim) => claim.item.equals(item._id))) : null
+        return [item.ref, { ...(await show(item, audience)), pickup, claims }] as const
       }),
     ),
   )

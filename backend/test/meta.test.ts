@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { categories, categoryKeys, claims, locationKeys } from '../src/config/rules.ts'
+import { categories, categoryKeys, claims, locationKeys, reference, time } from '../src/config/rules.ts'
 import { testApp } from './app.ts'
 import { useTestDatabase } from './db.ts'
 import { world } from './world.ts'
@@ -17,7 +17,8 @@ describe('GET /meta', () => {
       demo: true,
       categories: categoryKeys.map((key) => ({ key, minReward: categories[key].minReward })),
       locations: locationKeys,
-      limits: { maxOpenClaims: claims.maxOpenPerPerson },
+      reference,
+      limits: { maxOpenClaims: claims.maxOpenPerPerson, disposalAfterDays: time.disposalAfterDays },
       campuses: [{ key: w.campus }],
       desks: [{ campus: w.campus }, { campus: w.campus }],
     })

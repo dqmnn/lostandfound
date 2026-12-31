@@ -96,6 +96,16 @@ const disputeOf = (dispute: ClaimDoc['dispute']) =>
 
 type Payment = { status: string; amount: number; finderShare: number; deskShare: number }
 
+/** The claims waiting for a decision, as the desk's list counts them. */
+export function pendingRow(claims: ClaimDoc[]) {
+  if (!claims.length) return null
+  return {
+    count: claims.length,
+    oldestAt: new Date(Math.min(...claims.map((claim) => claim.createdAt.getTime()))),
+    waiverAsked: claims.some((claim) => claim.waiverRequest?.reason),
+  }
+}
+
 /** A claim waiting to be collected, as the desk's list shows it. */
 export function pickupRow(claim: ClaimDoc, payment: Payment, claimant: UserDoc | null, audience: Audience) {
   return {
@@ -156,6 +166,8 @@ export function deskClaim(
     lostReport: { ...ownerItem(lost), createdAt: lost.createdAt },
     dispute: disputeOf(claim.dispute),
     paidAt: claim.paidAt,
+    /** When an approval ends if nothing is paid. */
+    expiresAt: claim.expiresAt,
     payment: payment && {
       status: payment.status,
       amount: payment.amount,

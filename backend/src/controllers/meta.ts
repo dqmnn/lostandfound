@@ -11,6 +11,7 @@ export async function getMeta(demo: boolean) {
     demo,
     currency: rules.money.currency,
     finderSharePercent: rules.money.finderSharePercent,
+    reference: rules.reference,
     categories: rules.categoryKeys.map((key) => ({ key, minReward: rules.categories[key].minReward })),
     locations: rules.locationKeys,
     campuses: campuses.map(({ key, name, locations }) => ({ key, name, locations })),
@@ -33,6 +34,7 @@ export async function getMeta(demo: boolean) {
       reportExpiryHours: rules.time.reportExpiryHours,
       approvalExpiryHours: rules.time.approvalExpiryHours,
       collectionFlagDays: rules.time.collectionFlagDays,
+      disposalAfterDays: rules.time.disposalAfterDays,
       pickupCodeDigits: rules.pickup.codeDigits,
     },
   }

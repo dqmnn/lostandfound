@@ -221,6 +221,29 @@ describe('the desk views', () => {
     expect((await w.get('/desk/queue', await person('staff'))).status).toBe(403)
   })
 
+  it('counts the claims waiting on each queued item, for the desk only', async () => {
+    const w = await world(app)
+    const ref = await w.listed({ category: 'electronics' })
+    await w.claimed(ref)
+    const second = await person()
+    const lost = await w.lost(second)
+    await w.post(`/items/${ref}/claims`, second, { lostRef: lost, waiver: { reason: 'hardship' } })
+
+    const rows = async () => (await w.get('/desk/queue?view=claims', w.staff)).body as { items: object[] }
+    expect((await rows()).items).toMatchObject([{ claims: { count: 2, waiverAsked: true } }])
+    // A member of staff who claimed it learns nothing about the others.
+    await w.claimed(ref, w.staff)
+    expect((await rows()).items).toMatchObject([{ view: 'public', claims: null, pickup: null }])
+  })
+
+  it('says when an approval ends', async () => {
+    const w = await world(app)
+    const { ref } = await w.approved()
+
+    const [claim] = ((await w.get(`/desk/items/${ref}/claims`, w.staff)).body as { items: { expiresAt: string }[] }).items
+    expect(Date.parse(claim!.expiresAt)).toBeGreaterThan(Date.now())
+  })
+
   it.each([
     ['edited after listing', 'after', { details: { marks: 'copied from the listing' } }, true],
     ['edited before listing', 'before', { title: 'Grey bag' }, false],
