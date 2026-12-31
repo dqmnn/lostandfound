@@ -54,7 +54,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
   - TypeScript is 6.0.3 in both apps: `typescript-eslint` does not run on 7.
   - API: routes go in `backend/src/routes/index.ts` with schemas in `routes/schemas.ts`; throw `AppError` for error codes, and a `ZodError` becomes `VALIDATION`. New variables go in `config/env.ts` and `.env.example`.
   - Tests call `useTestDatabase()` for a database per file, and `world()` for their own campus, desks and people.
-  - Deploying needs `HOST=0.0.0.0`, a `JWT_SECRET`, and `TRUST_PROXY` set to the number of proxies (usually 1). Rate limit counts are kept in memory.
+  - Deploying needs `HOST=0.0.0.0`, a `JWT_SECRET`, and `TRUST_PROXY` set to the number of proxies (3 on Render, checked against the address in the rate limit headers). Rate limit counts are kept in memory.
   - `check` includes the browser test, which needs Edge and uses ports 5100 and 5174. The backend has no build step: Node runs the `.ts` files.
 
 ## 0. Setup (Opus)
