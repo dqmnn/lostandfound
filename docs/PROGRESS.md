@@ -4,7 +4,7 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## Handover
 
-- **Last done:** stages 10 to 12, the graphite look on every screen, with real photos in the demo. **The owner has not read the Swahili yet**, including the short lines added for the new look (`mine`, `report`, `slip`, `admin.desks`, `statusAt`).
+- **Last done:** every stage. The rebuild was merged and went live on 31 December 2026 (pull request 1). **The owner has not read the Swahili yet**, including the short lines added for the new look (`mine`, `report`, `slip`, `admin.desks`, `statusAt`).
 - **Next:** the owner's list at the end of this file.
 - **Where it runs** (all free plans, in Frankfurt where there is a choice):
   - **Web app:** Vercel, from `frontend/`. A push to `main` replaces the live site, https://lostandfound-livid.vercel.app; other branches make previews. `VITE_API_URL` is read when it builds.
@@ -188,4 +188,4 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 - [ ] Read the Swahili
 - [x] Try the demo
-- [ ] Merge and deploy with a new, empty database
+- [x] Merge and deploy with a new, empty database
