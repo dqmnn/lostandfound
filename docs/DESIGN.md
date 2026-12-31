@@ -26,6 +26,7 @@ About 60% `page`, 30% `card` and `ink`, 10% `accent`. The photos bring the rest.
 | `soft` | `#62625f` | Secondary text |
 | `accent` / `accent-deep` | `#1f5f4f` / `#174a3d` | The one strong colour: the main action, links, where you are |
 | `accent-soft` | `#e3eeea` | Placeholders, the badge of something available, what the desk recorded |
+| `accent-soft-deep` | `#d3e4de` | A soft green button under the pointer |
 | `line` | `#e4e4e0` | Dividers |
 | `wash` | `#ededea` | Hover, disabled, loading |
 | `field` | `#85857f` | The edge of a text box, where `line` is too faint |
