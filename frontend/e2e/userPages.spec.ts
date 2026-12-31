@@ -1,32 +1,10 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { t } from '../src/lib/i18n/index.ts'
-import { faults } from './faults.ts'
+import { fits, fitsLargeText, session, useSession } from './pages.ts'
 
 // The demo student's pages are only looked at. The long texts belong to someone new, whose found
 // item is never handed in, so it is not listed.
 const long = 'Unbrokenwordthatgoesonandonandonwithoutanyspaceatall'
-
-async function session(request: APIRequestContext, path: string, data: unknown) {
-  const answer = await request.post(`/api/auth/${path}`, { data })
-  const { token } = (await answer.json()) as { token: string }
-  return { Authorization: `Bearer ${token}` }
-}
-
-const useSession = (page: Page, { Authorization }: { Authorization: string }) =>
-  page.addInitScript((token) => localStorage.setItem('token', token), Authorization.split(' ')[1])
-
-/** Each page is loaded once and then given each width, as when a window is resized. */
-async function fits(page: Page, paths: string[], widths = [360, 390, 768, 1280]) {
-  for (const path of paths) {
-    await page.goto(path)
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await expect(page.getByRole('status').filter({ hasText: t.loading }), path).toHaveCount(0)
-    for (const width of widths) {
-      await page.setViewportSize({ width, height: 800 })
-      expect(await faults(page), `${path} at ${width}`).toEqual({ sideways: false, small: [] })
-    }
-  }
-}
 
 test("a student's pages fit every width", async ({ page, request }) => {
   const headers = await session(request, 'demo', { role: 'user' })
@@ -47,7 +25,7 @@ test("a student's pages fit every width", async ({ page, request }) => {
   ])
 })
 
-test('long words and large text do not push anything sideways', async ({ page, request }) => {
+test('long words and large text do not push anything sideways', async ({ page, browser, request }) => {
   const headers = await session(request, 'register', {
     name: long,
     email: `${long.toLowerCase()}.${Date.now()}@example.test`,
@@ -69,13 +47,15 @@ test('long words and large text do not push anything sideways', async ({ page, r
   const paths = [`/items/${found}`, `/items/${found}/slip`, `/items/${lost}`, `/items/${lost}/edit`, '/mine']
   await fits(page, paths, [360, 1280])
 
-  await page.setViewportSize({ width: 360, height: 800 })
-  for (const path of [...paths, '/report/found', '/mine/notifications']) {
-    await page.goto(path)
-    await page.addStyleTag({ content: 'html { font-size: 200% }' })
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    expect((await faults(page)).sideways, `${path} with large text`).toBe(false)
-  }
+  await fitsLargeText(page, [...paths, '/report/found', '/mine/notifications'])
+
+  // The same words as the desk sees them.
+  const counter = await (await browser.newContext({ viewport: { width: 360, height: 800 } })).newPage()
+  await useSession(counter, await session(request, 'demo', { role: 'staff' }))
+  const desks = ['/desk?view=incoming', `/desk/items/${found}`]
+  await fits(counter, desks)
+  await fitsLargeText(counter, desks)
+  await counter.context().close()
 })
 
 test('a report can be written and withdrawn from the keyboard', async ({ page, request }) => {
