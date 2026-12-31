@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { ButtonLink } from '../components/Button.tsx'
 import { buttonClass } from '../components/buttonClass.ts'
+import { CheckInForm } from '../components/CheckInForm.tsx'
 import { DeskRecord } from '../components/DeskRecord.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { EmptyState, ErrorState, Loading } from '../components/States.tsx'
+import { TagNumber } from '../components/TagNumber.tsx'
 import { ApiError } from '../lib/api.ts'
 import { isDeskView, itemTitle } from '../lib/desk.ts'
 import { formatDayTime } from '../lib/format.ts'
@@ -43,8 +46,31 @@ function Refused({ title, hint, publicPage }: { title: string; hint: string; pub
   )
 }
 
+/** What to do after an item is listed: the tag, then the next one. */
+function Listed({ item, walkIn }: { item: DeskItem; walkIn: boolean }) {
+  const { search } = useLocation()
+  return (
+    <div role="status" className="mt-3">
+      <p className="font-semibold">{t.desk.intake.done}</p>
+      <TagNumber>{item.ref}</TagNumber>
+      <div className="grid gap-2.5">
+        {walkIn ? (
+          <ButtonLink to={`/desk/walk-in${search}`}>{t.desk.intake.another}</ButtonLink>
+        ) : (
+          <ButtonLink to="/desk?view=incoming">{t.desk.intake.next}</ButtonLink>
+        )}
+        <ButtonLink to={`/desk${search}`} variant="line">
+          {t.desk.backToDesk}
+        </ButtonLink>
+      </div>
+    </div>
+  )
+}
+
 function ForDesk({ item, meta, user }: { item: DeskItem; meta: Meta; user: User }) {
   const title = itemTitle(item)
+  const done = (useLocation().state as { done?: string } | null)?.done
+  const [unsure, setUnsure] = useState<string | null>(null)
   const publicPage = `/items/${item.ref}`
 
   if (item.type === 'lost') {
@@ -63,16 +89,30 @@ function ForDesk({ item, meta, user }: { item: DeskItem; meta: Meta; user: User 
     )
   }
 
+  const checkingIn = item.status === 'reported' && new Date(item.expiresAt ?? 0) > new Date()
+
   return (
     <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">
-      <div className="px-4 pb-8">
+      <div className="px-4">
         <h1>
           <span className="block text-title font-bold condensed-ref">{item.ref}</span>
           <span className="block text-heading font-bold">{title}</span>
         </h1>
-        <p className="mt-2">{statusLine(item)}</p>
-        <DeskRecord item={item} title={title} />
+        {unsure && (
+          <p role="alert" className="mt-3 font-semibold text-red">
+            {unsure}
+          </p>
+        )}
+        {done === 'checkedIn' || done === 'walkIn' ? (
+          <Listed item={item} walkIn={done === 'walkIn'} />
+        ) : (
+          <p className="mt-2">{statusLine(item)}</p>
+        )}
+        <div className={checkingIn && !done ? undefined : 'pb-8'}>
+          <DeskRecord item={item} title={title} />
+        </div>
       </div>
+      {checkingIn && !done && <CheckInForm refNo={item.ref} meta={meta} onUnsure={setUnsure} />}
     </div>
   )
 }

@@ -185,6 +185,7 @@ export const en = {
 
   photo: {
     label: 'Photo (optional)',
+    required: 'Photo',
     choose: 'Take or choose a photo',
     another: 'Choose another photo',
     remove: 'Remove photo',
@@ -464,6 +465,34 @@ export const en = {
       none: 'Nothing recorded',
     },
     contact: { hidden: 'Contact details are hidden in the demo.' },
+    intake: {
+      heading: 'Check it in',
+      marks: 'Private marks',
+      marksHint:
+        'These prove who owns it, and claimants never see them. Note what only an owner would know: scratches, what is inside, a serial number.',
+      photoHint: 'Take your own photo now. It is shown with the listing, except for an ID card, which stays private.',
+      photoNeeded: 'Take or choose a photo of the item.',
+      title: 'What is it?',
+      titleHint: 'A few words, such as "Black laptop bag". Everyone can see this.',
+      where: 'Where was it found?',
+      when: 'When was it found?',
+      spot: 'Exact spot (optional)',
+      note: 'Note about finding it (optional)',
+      staffOnly: 'Only desk staff see this.',
+      send: 'Check in',
+      sending: 'Checking in…',
+      walkInTitle: 'Walk-in item',
+      walkInHint:
+        "For a finder with no account. The item is listed at once, and its owner pays only the desk's share of the reward.",
+      walkInSend: 'Log and list it',
+      desk: 'Desk that holds it',
+      unsureCheckIn: 'The connection was lost. This page now shows where the item stands.',
+      unsureWalkIn: 'The connection was lost, so the item may already be logged. Look on the shelf before you send again.',
+      done: 'Checked in and listed. Write this on the tag:',
+      next: 'Check in the next one',
+      another: 'Log another walk-in',
+      leaveTitle: 'Leave this check-in?',
+    },
   },
 
   browse: {

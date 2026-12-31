@@ -1,6 +1,8 @@
 // What the desk screens work out for themselves.
+import { FieldError } from './form.ts'
 import { formatAgo, formatDayTime } from './format.ts'
 import { t } from './i18n/index.ts'
+import type { PhotoUpload } from './photoUpload.ts'
 import type { DeskItem, Meta, QueueRow, QueueView } from './types.ts'
 
 /** Whether the desk may act on this item: false for one the person found or is claiming. */
@@ -89,4 +91,11 @@ export function steady<Row extends Pick<DeskItem, 'ref' | 'date'>>(
       before.has(row.ref) ? [] : [{ row, gone: false, added: shown.length > 0 && index < lastKnown }],
     ),
   ]
+}
+
+/** Uploads the desk's photo, which must have been chosen. */
+export async function deskPhoto(photo: PhotoUpload) {
+  const photoId = await photo.upload()
+  if (!photoId) throw new FieldError('photo', t.desk.intake.photoNeeded)
+  return photoId
 }

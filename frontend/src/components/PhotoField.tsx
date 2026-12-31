@@ -12,15 +12,16 @@ interface Props {
   error?: string | undefined
   /** The photo the report already has. */
   current?: string | null
+  required?: boolean
 }
 
-export function PhotoField({ photo, hint, error, current = null }: Props) {
+export function PhotoField({ photo, hint, error, current = null, required = false }: Props) {
   const id = useId()
   const shown = photo.url ?? current
   const problem = error ?? photo.problem
   return (
     <div>
-      <p className="mb-1.5 font-semibold">{t.photo.label}</p>
+      <p className="mb-1.5 font-semibold">{required ? t.photo.required : t.photo.label}</p>
       <p id={`${id}-hint`} className="mb-2 text-note text-soft">
         {hint}
       </p>

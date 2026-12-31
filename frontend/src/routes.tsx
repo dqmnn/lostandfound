@@ -17,6 +17,7 @@ import { ReportFoundPage } from './pages/ReportFoundPage.tsx'
 import { EditReportPage, ReportLostPage } from './pages/ReportLostPage.tsx'
 import { ReportPage } from './pages/ReportPage.tsx'
 import { SlipPage } from './pages/SlipPage.tsx'
+import { WalkInPage } from './pages/WalkInPage.tsx'
 
 export const routes: RouteObject[] = [
   {
@@ -47,7 +48,10 @@ export const routes: RouteObject[] = [
                   {
                     path: '/desk',
                     element: <DeskPage />,
-                    children: [{ path: 'items/:ref', element: <DeskItemPage /> }],
+                    children: [
+                      { path: 'items/:ref', element: <DeskItemPage /> },
+                      { path: 'walk-in', element: <WalkInPage /> },
+                    ],
                   },
                 ],
               },

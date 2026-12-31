@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { api, ApiError } from '../lib/api.ts'
+import { api } from '../lib/api.ts'
+import { unclear } from '../lib/errors.ts'
 import { useAction } from '../lib/form.ts'
 import { formatKes, formatNumber } from '../lib/format.ts'
 import { t } from '../lib/i18n/index.ts'
@@ -10,9 +11,6 @@ import { ActionBar } from './ActionBar.tsx'
 import { Button } from './Button.tsx'
 import { FormError } from './FormError.tsx'
 import { Split } from './Split.tsx'
-
-/** A request that got no clear answer may or may not have gone through. */
-const unclear = (error: unknown) => !(error instanceof ApiError) || error.status === 0 || error.status >= 500
 
 interface Props {
   claim: Claim

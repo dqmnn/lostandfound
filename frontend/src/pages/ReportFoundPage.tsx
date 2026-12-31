@@ -5,13 +5,14 @@ import { Button } from '../components/Button.tsx'
 import { CategorySelect } from '../components/CategorySelect.tsx'
 import { Field } from '../components/Field.tsx'
 import { FormError } from '../components/FormError.tsx'
+import { FoundFields } from '../components/FoundFields.tsx'
 import { LeaveDialog } from '../components/LeaveDialog.tsx'
 import { MetaGate } from '../components/MetaGate.tsx'
 import { PhotoField } from '../components/PhotoField.tsx'
 import { Loading } from '../components/States.tsx'
 import { api, ApiError } from '../lib/api.ts'
 import { textOf, useForm } from '../lib/form.ts'
-import { campusToday, formatKes } from '../lib/format.ts'
+import { formatKes } from '../lib/format.ts'
 import { t } from '../lib/i18n/index.ts'
 import { usePhotoUpload } from '../lib/photoUpload.ts'
 import { useItem, useRefresh } from '../lib/queries.ts'
@@ -88,29 +89,19 @@ function FoundForm({ meta, lost }: { meta: Meta; lost: Item | null }) {
             </select>
           )}
         </Field>
-        <Field label={t.report.foundWhere} error={errors.location}>
-          {(control) => (
-            <select {...control} name="location" required defaultValue={lost?.location ?? ''}>
-              <option value="">{t.report.choosePlace}</option>
-              {places.map((key) => (
-                <option key={key} value={key}>
-                  {t.locations[key]}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
-        <Field label={t.report.foundWhen} error={errors.date}>
-          {(control) => (
-            <input {...control} type="date" name="date" required max={campusToday()} defaultValue={campusToday()} />
-          )}
-        </Field>
-        <Field label={t.report.exactSpot} hint={t.report.privateHint} error={errors.exactSpot}>
-          {(control) => <input {...control} name="exactSpot" maxLength={text.spotMax} />}
-        </Field>
-        <Field label={t.report.foundDescription} hint={t.report.privateHint} error={errors.description}>
-          {(control) => <textarea {...control} name="description" rows={2} maxLength={text.descriptionMax} />}
-        </Field>
+        <FoundFields
+          words={{
+            where: t.report.foundWhere,
+            when: t.report.foundWhen,
+            spot: t.report.exactSpot,
+            note: t.report.foundDescription,
+            hint: t.report.privateHint,
+          }}
+          places={places}
+          location={lost?.location}
+          text={text}
+          errors={errors}
+        />
         <PhotoField photo={photo} hint={idCard ? t.photo.idCard : t.photo.foundHint} error={errors.photo} />
         <FormError error={failure} />
       </div>

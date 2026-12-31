@@ -111,3 +111,21 @@ describe('the desk lists', () => {
     expect(screen.getByText(t.desk.conflict.hint)).toBeInTheDocument()
   })
 })
+
+describe('checking an item in', () => {
+  it('asks for the private marks and a photo before anything is sent', async () => {
+    const reported = queued({ status: 'reported', expiresAt: new Date(Date.now() + 3_600_000).toISOString() })
+    const asked = desk('staff', (url) =>
+      url.pathname === '/api/items/LF-0001' ? Response.json(reported) : undefined,
+    )
+    renderApp('/desk/items/LF-0001')
+
+    await userEvent.click(await screen.findByRole('button', { name: t.desk.intake.send }))
+    expect(screen.getByRole('textbox', { name: t.desk.intake.marks })).toHaveFocus()
+
+    await userEvent.type(screen.getByRole('textbox', { name: t.desk.intake.marks }), 'A nick')
+    await userEvent.click(screen.getByRole('button', { name: t.desk.intake.send }))
+    expect(await screen.findByText(t.desk.intake.photoNeeded)).toBeInTheDocument()
+    expect(asked.some((path) => path.includes('check-in'))).toBe(false)
+  })
+})
