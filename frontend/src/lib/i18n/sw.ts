@@ -137,7 +137,7 @@ export const sw: Dictionary = {
     tooShort: (min: number) => `Tumia angalau herufi ${min}.`,
     tooLow: (min: string) => `Andika ${min} au zaidi.`,
     tooHigh: (max: string) => `Andika ${max} au chini.`,
-    tooEarly: 'Chagua tarehe ya baadaye.',
+    tooEarly: 'Tarehe hiyo ni ya zamani mno. Chagua ya karibuni zaidi.',
     inFuture: 'Chagua leo au tarehe iliyopita.',
     wholeNumber: 'Andika nambari kamili.',
     server: {
@@ -629,7 +629,7 @@ export const sw: Dictionary = {
       where: 'Kilipatikana wapi?',
       when: 'Kilipatikana lini?',
       spot: 'Sehemu kamili (si lazima)',
-      note: 'Maelezo kuhusu kilivyopatikana (si lazima)',
+      note: 'Maelezo ya jinsi kilivyopatikana (si lazima)',
       staffOnly: 'Wahudumu wa dawati pekee ndio wanaoona haya.',
       send: 'Pokea',
       sending: 'Inapokea…',

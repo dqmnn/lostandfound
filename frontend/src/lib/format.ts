@@ -36,12 +36,23 @@ export function formatRelativeDay(value: string, lang: Language = language, now 
   return formatDay(value, lang, now)
 }
 
+/**
+ * Hours run to 23. Swahili writes 02:45, never 2:45, which its readers could take for the spoken
+ * time six hours later.
+ */
+const formatClock = (date: Date, lang: Language, zone: string) =>
+  new Intl.DateTimeFormat(locales[lang], {
+    timeZone: zone,
+    hour: lang === 'sw' ? '2-digit' : 'numeric',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(date)
+
 /** "Friday, 9:40", for a moment within the coming week. */
 export function formatDayTime(value: string, lang: Language = language) {
   const date = toDate(value)
-  const part = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(locales[lang], { timeZone, ...options }).format(date)
-  return t.dates.dayAndTime(part({ weekday: 'long' }), part({ hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }))
+  const day = new Intl.DateTimeFormat(locales[lang], { timeZone, weekday: 'long' }).format(date)
+  return t.dates.dayAndTime(day, formatClock(date, lang, timeZone))
 }
 
 const units: ['day' | 'hour' | 'minute', number][] = [
@@ -82,9 +93,7 @@ export const formatWeekday = (day: number, lang: Language = language) =>
 export const formatMoment = (value: string, lang: Language = language) =>
   t.dates.dayAndTime(
     formatDay(value, lang),
-    new Intl.DateTimeFormat(locales[lang], { timeZone, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).format(
-      toDate(value),
-    ),
+    formatClock(toDate(value), lang, timeZone),
   )
 
 /** "Mon to Fri, 8:00 to 17:00". Day 1 is Monday. */
@@ -97,6 +106,6 @@ export function formatHours(hours: { days: number[]; open: string; close: string
   const said = unbroken
     ? t.dates.dayRange(name(first), name(last))
     : new Intl.ListFormat(locales[lang]).format(days.map(name))
-  const clock = (time: string) => time.replace(/^0/, '')
+  const clock = (time: string) => formatClock(new Date(`2024-01-01T${time}Z`), lang, 'UTC')
   return t.dates.deskHours(said, clock(hours.open), clock(hours.close))
 }
