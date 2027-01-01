@@ -105,9 +105,9 @@ export const formatWeekday = (day: number, lang: Language = language) =>
   new Intl.DateTimeFormat(locales[lang], { weekday: 'short', timeZone: 'UTC' }).format(Date.UTC(2024, 0, day))
 
 /** "Wed 14 Oct, 9:40". */
-export const formatMoment = (value: string, lang: Language = language) =>
+export const formatMoment = (value: string, lang: Language = language, now = new Date()) =>
   t.dates.dayAndTime(
-    formatDay(value, lang),
+    formatDay(value, lang, now),
     formatClock(toDate(value), lang, timeZone),
   )
 
