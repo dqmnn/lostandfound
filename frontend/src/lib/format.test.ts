@@ -33,7 +33,7 @@ describe('dates and amounts', () => {
 
   it('writes them in Swahili, on a 24-hour clock', () => {
     expect(formatDay('2027-01-04', 'sw', now)).toBe('Jumatatu 4 Jan')
-    expect(formatMoment('2026-09-04T11:05:00Z', 'sw')).toBe('Ijumaa 4 Sep, 14:05')
+    expect(formatMoment('2026-09-04T11:05:00Z', 'sw', new Date('2026-09-05T09:00:00Z'))).toBe('Ijumaa 4 Sep, 14:05')
     expect(formatDayTime('2026-01-16T06:40:00Z', 'sw')).toBe('Ijumaa, 09:40')
     expect(formatHours({ days: [1], open: '08:00', close: '17:00' }, 'sw')).toContain('08:00')
     expect(formatKes(100_000, 'sw')).toBe('KES 100,000')

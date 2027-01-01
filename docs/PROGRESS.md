@@ -4,11 +4,11 @@ Progress page: https://claude.ai/artifact/McqdkawiVN7zkb5kKYF1si (private to the
 
 ## Handover
 
-- **Last done:** every stage. The rebuild was merged and went live on 31 December 2026 (pull request 1). **The owner has not read the Swahili yet**, including the short lines added for the new look (`mine`, `report`, `slip`, `admin.desks`, `statusAt`), and the waking-up notice (`waking`), which is on `rebuild` and not live yet.
-- **Next:** a pull request for the waking-up notice, then the owner's list at the end of this file.
+- **Last done:** every stage. The rebuild was merged and went live on 31 December 2026 (pull request 1). **The owner has not read the Swahili yet**, including the short lines added for the new look (`mine`, `report`, `slip`, `admin.desks`, `statusAt`), and of the waking-up notice (`waking`, pull request 2, live since the same day).
+- **Next:** the owner's list at the end of this file.
 - **Where it runs** (all free plans, in Frankfurt where there is a choice):
   - **Web app:** Vercel, from `frontend/`. A push to `main` replaces the live site, https://lostandfound-livid.vercel.app; other branches make previews. `VITE_API_URL` is read when it builds.
-  - **API:** Render, service `lostandfound-api`, https://lostandfound-api-0zwb.onrender.com, from `backend/`. Render is not connected to GitHub, so a change to the API needs Manual Deploy there. It sleeps when unused and then takes about a minute to answer.
+  - **API:** Render, service `lostandfound-api`, https://lostandfound-api-0zwb.onrender.com, from `backend/`. Render is not connected to GitHub, so a change to the API needs Manual Deploy there. It sleeps after about 15 minutes unused and then takes up to a minute to answer; `lib/waking.ts` and `WakingNotice` tell visitors so.
   - **Database:** MongoDB Atlas, project `lostandfound`, open only to Render's addresses. Demo mode is on, so its data is made again each day.
   - The coursework version's API (Render, service `lostandfound`) and database are separate. Its automatic deploys are off, so that the rebuild cannot reach them.
 - **Focus and announcements:** `lib/focus.ts`; a control that its own action removes uses `useKeepFocus`. `e2e/a11y.spec.ts` runs axe over one page of each kind (two rules left out, said there why).

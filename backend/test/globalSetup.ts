@@ -18,6 +18,8 @@ export default async function setup(project: TestProject) {
     // A normal stop first saves every database, which takes over ten seconds, only to delete them.
     for (const { instance, dbPath } of servers) {
       const mongod = instance.mongodProcess
+      // The library lets Node end while it runs, which would be before its folder is deleted.
+      mongod?.ref()
       if (mongod?.kill()) await once(mongod, 'exit')
       await rm(dbPath, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 })
     }
